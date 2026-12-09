@@ -143,6 +143,18 @@
     if (!keRingan()) tutup();
   });
 
-  video.src = pilihSumber();
-  mainkan();
+  // Tunda unduhan video sampai halaman selesai digambar. Tanpa ini, video
+  // 3,8 MB berebut jaringan dengan CSS/font dan menjadi beban terberat pada
+  // muat pertama — padahal poster sudah tampil seketika. Bila pengunjung
+  // menekan "Lewati" sebelum timer habis, video tidak diunduh sama sekali.
+  var mulai = false;
+  function muatDanMain() {
+    if (mulai || ditutup) return;
+    mulai = true;
+    video.src = pilihSumber();
+    mainkan();
+  }
+  if (document.readyState === 'complete') setTimeout(muatDanMain, 350);
+  else window.addEventListener('load', function () { setTimeout(muatDanMain, 350); }, { once: true });
+  setTimeout(muatDanMain, 2000); // jaring pengaman bila `load` tidak datang
 })();

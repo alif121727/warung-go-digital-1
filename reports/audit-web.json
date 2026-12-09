@@ -1,0 +1,465 @@
+{
+  "dasar": "http://localhost:12000/warung-go-digital/",
+  "halaman": [
+    {
+      "nama": "landing",
+      "url": "http://localhost:12000/warung-go-digital/",
+      "status": 200,
+      "judul": "Warung Go Digital — Etalase Digital untuk Warung & UMKM",
+      "meta_deskripsi": "Warung Go Digital membuatkan QR menu, katalog WhatsApp, profil Google Maps, dan QR ulasan bintang untuk warung & UMKM. Beres dalam satu kunjungan.",
+      "galat_konsol": [],
+      "permintaan_gagal": [],
+      "byte_terkirim": 1215113,
+      "gambar_tanpa_alt": [],
+      "input_tanpa_label": [],
+      "judul_halaman": [
+        "H1:Warung Anda,\n        naik kelas\n        digital.",
+        "H2:Bagaimana satu sore berbenah mengubah Warung Bu Tini",
+        "H3:Warung yang sepi",
+        "H3:Buku utang",
+        "H3:Satu sore berbenah",
+        "H3:Bunyi pertama",
+        "H3:Pesanan berdatangan",
+        "H3:Malam di warung",
+        "H2:Kebiasaan pelanggan sudah pindah.Warung belum.",
+        "H3:Kurang waktu",
+        "H3:Kurang paham teknologi",
+        "H3:Takut biaya mahal",
+        "H3:Kami menjembatani celah itu",
+        "H2:Pilih sesuai kebutuhan warung",
+        "H3:Gratis",
+        "H3:Hemat",
+        "H3:Plus",
+        "H4:Langganan bulanan Hemat & Plus",
+        "H2:Lihat jelas apa yang Anda dapat",
+        "H2:Inovasi yang terasa langsung",
+        "H3:Pembayaran nontunai — semua paket",
+        "H3:Kartu QR ulasan Google Maps",
+        "H3:Pantauan kepuasan pelanggan",
+        "H3:Promosi digital",
+        "H3:Semua dalam satu kunjungan",
+        "H3:Pelatihan 30 menit",
+        "H3:Laporan bulanan sederhana",
+        "H2:Dari kunjungan pertama sampai mandiri",
+        "H3:Kunjungan awal",
+        "H3:Foto & menu digital",
+        "H3:Katalog & Maps",
+        "H3:Pemasangan",
+        "H3:Pelatihan & modul",
+        "H3:Pendampingan bulanan",
+        "H2:Empat sahabat warung digital",
+        "H3:Pak Warung",
+        "H3:Si QR",
+        "H3:Mbak Es Teh",
+        "H3:Si Meong",
+        "H2:Aplikasi untuk pemilik, panel untuk pengelola",
+        "H3:Warung Go",
+        "H3:Panel Pengelola",
+        "H3:Sinkron Otomatis",
+        "H3:Pasang di HP (aplikasi mandiri)",
+        "H2:Angka yang kami kejar",
+        "H3:Target pasar kami",
+        "H2:Warung Anda bisa mulai terlihat hari ini.",
+        "H3:Hubungi langsung",
+        "H2:Apa itu Warung Go Digital?",
+        "H3:Pertanyaan yang sering muncul",
+        "H4:Layanan",
+        "H4:Program",
+        "H4:Kontak"
+      ],
+      "jumlah_h1": 1,
+      "tombol_tanpa_nama": [],
+      "target_kecil": [],
+      "overflow": {
+        "320": {
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "meluber": false
+        },
+        "360": {
+          "scrollWidth": 360,
+          "innerWidth": 360,
+          "meluber": false
+        },
+        "390": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "meluber": false
+        },
+        "768": {
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "meluber": false
+        },
+        "1024": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "meluber": false
+        },
+        "1440": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "meluber": false
+        },
+        "1920": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "meluber": false
+        }
+      },
+      "lcp_ms": 296,
+      "dom_content_ms": 296
+    },
+    {
+      "nama": "unduh",
+      "url": "http://localhost:12000/warung-go-digital/unduh.html",
+      "status": 200,
+      "judul": "Unduh Aplikasi — Warung Go Digital",
+      "meta_deskripsi": "Unduh aplikasi Warung Go Digital untuk Android (APK) dan iPhone/iPad (IPA). Gratis, tetap jalan tanpa internet setelah dipasang.",
+      "galat_konsol": [],
+      "permintaan_gagal": [],
+      "byte_terkirim": 266433,
+      "gambar_tanpa_alt": [],
+      "input_tanpa_label": [],
+      "judul_halaman": [
+        "H1:Pasang di HP, pakai tiap hari.",
+        "H2:Pilih sistem HP Anda",
+        "H3:Android",
+        "H3:iPhone & iPad",
+        "H2:Cara memasang",
+        "H3:Android (APK)",
+        "H3:iPhone & iPad (IPA, lewat komputer)",
+        "H2:Pasang di iPhone & iPad",
+        "H3:Pastikan terbuka di Safari",
+        "H3:Ketuk tombol Bagikan",
+        "H3:Pilih \"Tambahkan ke Layar Utama\"",
+        "H3:Ketuk \"Tambah\"",
+        "H3:Buka tanpa internet",
+        "H3:Tanpa alamat web",
+        "H3:Tanpa biaya",
+        "H3:Pertanyaan yang sering muncul",
+        "H2:Mau buka di HP?",
+        "H3:Pindai dari HP",
+        "H2:Rincian berkas"
+      ],
+      "jumlah_h1": 1,
+      "tombol_tanpa_nama": [],
+      "target_kecil": [
+        "Pasang di iPhone & iPad 153x16",
+        "langkah pemasangan APK 173x17",
+        "panduan iPhone 108x17",
+        "Beranda 55x17",
+        "Kebijakan privasi 112x17",
+        "Semua rilis 73x17"
+      ],
+      "overflow": {
+        "320": {
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "meluber": false
+        },
+        "360": {
+          "scrollWidth": 360,
+          "innerWidth": 360,
+          "meluber": false
+        },
+        "390": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "meluber": false
+        },
+        "768": {
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "meluber": false
+        },
+        "1024": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "meluber": false
+        },
+        "1440": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "meluber": false
+        },
+        "1920": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "meluber": false
+        }
+      },
+      "lcp_ms": 213,
+      "dom_content_ms": 213
+    },
+    {
+      "nama": "privasi",
+      "url": "http://localhost:12000/warung-go-digital/privasi.html",
+      "status": 200,
+      "judul": "Kebijakan Privasi — Warung Go Digital",
+      "meta_deskripsi": "Kebijakan privasi aplikasi dan situs Warung Go Digital: data disimpan di perangkat Anda, tidak ada pelacakan, tidak ada iklan.",
+      "galat_konsol": [],
+      "permintaan_gagal": [],
+      "byte_terkirim": 229582,
+      "gambar_tanpa_alt": [],
+      "input_tanpa_label": [],
+      "judul_halaman": [
+        "H1:Kebijakan Privasi",
+        "H2:Ringkas",
+        "H2:1. Data yang disimpan",
+        "H2:2. Izin perangkat",
+        "H2:3. Membagikan data (tindakan Anda sendiri)",
+        "H2:4. Pihak ketiga",
+        "H2:5. Anak-anak",
+        "H2:6. Menghapus data Anda",
+        "H2:7. Keamanan",
+        "H2:8. Perubahan kebijakan",
+        "H2:9. Hubungi kami"
+      ],
+      "jumlah_h1": 1,
+      "tombol_tanpa_nama": [],
+      "target_kecil": [
+        "0815-6332-4546 130x19"
+      ],
+      "overflow": {
+        "320": {
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "meluber": false
+        },
+        "360": {
+          "scrollWidth": 360,
+          "innerWidth": 360,
+          "meluber": false
+        },
+        "390": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "meluber": false
+        },
+        "768": {
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "meluber": false
+        },
+        "1024": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "meluber": false
+        },
+        "1440": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "meluber": false
+        },
+        "1920": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "meluber": false
+        }
+      },
+      "lcp_ms": 30,
+      "dom_content_ms": 30
+    },
+    {
+      "nama": "panel-mitra",
+      "url": "http://localhost:12000/warung-go-digital/app/",
+      "status": 200,
+      "judul": "Ringkasan Usaha — Warung Go Digital",
+      "meta_deskripsi": "Panel pengelolaan mitra Warung Go Digital: transaksi, rating Google Maps, katalog WhatsApp Business, promosi digital, foto produk, dan laporan bulanan.",
+      "galat_konsol": [],
+      "permintaan_gagal": [],
+      "byte_terkirim": 448268,
+      "gambar_tanpa_alt": [],
+      "input_tanpa_label": [],
+      "judul_halaman": [
+        "H1:Ringkasan Usaha",
+        "H3:Belum ada warung terdaftar"
+      ],
+      "jumlah_h1": 1,
+      "tombol_tanpa_nama": [],
+      "target_kecil": [],
+      "overflow": {
+        "320": {
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "meluber": false
+        },
+        "360": {
+          "scrollWidth": 360,
+          "innerWidth": 360,
+          "meluber": false
+        },
+        "390": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "meluber": false
+        },
+        "768": {
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "meluber": false
+        },
+        "1024": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "meluber": false
+        },
+        "1440": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "meluber": false
+        },
+        "1920": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "meluber": false
+        }
+      },
+      "lcp_ms": 63,
+      "dom_content_ms": 63
+    },
+    {
+      "nama": "pemilik",
+      "url": "http://localhost:12000/warung-go-digital/pemilik/",
+      "status": 200,
+      "judul": "Warung Go — Catatan Warung",
+      "meta_deskripsi": "Catat penjualan dan pendapatan harian warung Anda, lalu kirim laporannya ke pengelola Warung Go Digital.",
+      "galat_konsol": [],
+      "permintaan_gagal": [],
+      "byte_terkirim": 174799,
+      "gambar_tanpa_alt": [],
+      "input_tanpa_label": [],
+      "judul_halaman": [
+        "H1:Warung Saya",
+        "H2:Masuk ke aplikasi"
+      ],
+      "jumlah_h1": 1,
+      "tombol_tanpa_nama": [],
+      "target_kecil": [],
+      "overflow": {
+        "320": {
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "meluber": false
+        },
+        "360": {
+          "scrollWidth": 360,
+          "innerWidth": 360,
+          "meluber": false
+        },
+        "390": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "meluber": false
+        },
+        "768": {
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "meluber": false
+        },
+        "1024": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "meluber": false
+        },
+        "1440": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "meluber": false
+        },
+        "1920": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "meluber": false
+        }
+      },
+      "lcp_ms": 53,
+      "dom_content_ms": 53
+    },
+    {
+      "nama": "pengelola",
+      "url": "http://localhost:12000/warung-go-digital/admin/",
+      "status": 200,
+      "judul": "Warung Go — Panel Pengelola",
+      "meta_deskripsi": "Panel pengelola Warung Go Digital: lihat rekap penjualan, pendapatan, dan lokasi seluruh warung mitra.",
+      "galat_konsol": [],
+      "permintaan_gagal": [],
+      "byte_terkirim": 137064,
+      "gambar_tanpa_alt": [],
+      "input_tanpa_label": [],
+      "judul_halaman": [
+        "H1:Ringkasan Mitra",
+        "H2:Masuk ke aplikasi"
+      ],
+      "jumlah_h1": 1,
+      "tombol_tanpa_nama": [],
+      "target_kecil": [],
+      "overflow": {
+        "320": {
+          "scrollWidth": 320,
+          "innerWidth": 320,
+          "meluber": false
+        },
+        "360": {
+          "scrollWidth": 360,
+          "innerWidth": 360,
+          "meluber": false
+        },
+        "390": {
+          "scrollWidth": 390,
+          "innerWidth": 390,
+          "meluber": false
+        },
+        "768": {
+          "scrollWidth": 768,
+          "innerWidth": 768,
+          "meluber": false
+        },
+        "1024": {
+          "scrollWidth": 1024,
+          "innerWidth": 1024,
+          "meluber": false
+        },
+        "1440": {
+          "scrollWidth": 1440,
+          "innerWidth": 1440,
+          "meluber": false
+        },
+        "1920": {
+          "scrollWidth": 1920,
+          "innerWidth": 1920,
+          "meluber": false
+        }
+      },
+      "lcp_ms": 52,
+      "dom_content_ms": 52
+    }
+  ],
+  "tautan_internal": [
+    {
+      "url": "http://localhost:12000/warung-go-digital/",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:12000/warung-go-digital/admin/",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:12000/warung-go-digital/app/",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:12000/warung-go-digital/pemilik/",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:12000/warung-go-digital/privasi.html",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:12000/warung-go-digital/unduh.html",
+      "status": 200
+    }
+  ]
+}

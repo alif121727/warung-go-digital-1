@@ -32,6 +32,10 @@
           updateViaCache: 'none',
         })
         .then((daftar) => {
+          // `updatefound` juga menyala pada pemasangan pertama. Tanpa penanda
+          // ini, `clients.claim()` membuat `controller` terisi lalu halaman
+          // memuat ulang sendiri di kunjungan pertama.
+          const adaPengendali = !!navigator.serviceWorker.controller;
           // Saat ada versi baru, service worker baru mengambil alih. Muat ulang
           // sekali supaya pengunjung langsung melihat tampilan terbaru, tanpa
           // perlu membersihkan cache sendiri.
@@ -39,9 +43,7 @@
             const baru = daftar.installing;
             if (!baru) return;
             baru.addEventListener('statechange', () => {
-              // Hanya bila sudah ada halaman yang terkendali sebelumnya;
-              // pada kunjungan pertama tidak perlu memuat ulang.
-              if (baru.state === 'activated' && navigator.serviceWorker.controller) {
+              if (baru.state === 'activated' && adaPengendali) {
                 location.reload();
               }
             });

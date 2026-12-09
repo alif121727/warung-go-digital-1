@@ -1,0 +1,65 @@
+# Peta Jalan Perbaikan
+
+Urutan berdasarkan risiko dan biaya. Yang sudah selesai dicoret dari daftar
+aktif.
+
+## Sudah selesai (2026-12-09)
+
+1. ~~XSS pada tautan pembayaran menu~~ (`tautanAman`).
+2. ~~Perbandingan kunci server tidak waktu-tetap~~ (`timingSafeEqual`).
+3. ~~Pembatas laju `POST /api/pesanan`~~.
+4. ~~`/api/status` tanpa kunci~~.
+5. ~~Video pembuka mengunduh saat parse~~ (tunda setelah `load`).
+6. ~~Bilah tab menu menutupi tombol aksi~~.
+7. ~~Label aksesibel tombol tong sampah & input berkas~~.
+8. ~~Area tekan tombol lompat adegan~~.
+9. ~~Uji satuan rumus uang~~ (`uji/uji-hitung.py`, 51 uji).
+10. ~~Dokumentasi audit, desain, pengujian, dan video~~.
+
+## 0–2 minggu
+
+| Prioritas | Pekerjaan | Alasan |
+|---|---|---|
+| P1 | Stok produk + peringatan menipis | Diminta pengguna; mencegah kehabisan saat ramai |
+| P1 | Kategori pengeluaran | Laba saat ini hanya satu angka; tanpa kategori tidak bisa dianalisis |
+| P1 | Log audit panel pengelola | Siapa mengimpor/menghapus apa |
+| P2 | Token penerbitan: opsi sesi + validasi cakupan | Mengurangi dampak bila ada XSS baru |
+| P2 | `ASAL` eksplisit di server sinkron | CORS produksi |
+| P2 | Uji satuan untuk `Data` admin | Saat ini `uji-hitung` fokus `Store` + fungsi `Data` murni |
+
+## 2–6 minggu
+
+| Prioritas | Pekerjaan |
+|---|---|
+| P2 | Peran `pendamping` vs `admin` + redaksi kolom sensitif |
+| P2 | Ekspor CSV rekap semua mitra |
+| P3 | Self-host font + preload font utama |
+| P3 | Poster video AVIF/WebP |
+| P3 | Onboarding berpanduan untuk pemilik baru |
+| P3 | Kuitansi cetak di aplikasi Pemilik |
+
+## 6–12 minggu
+
+| Prioritas | Pekerjaan |
+|---|---|
+| P3 | Peta tertanam dengan pemuatan malas (atau tetap tautan) |
+| P3 | Laporan mingguan eksplisit (Senin–Minggu) |
+| P4 | Tanda tangan digital laporan (deteksi laporan palsu) |
+| P4 | Backend nyata (Supabase/Firebase) bila jumlah mitra >100 |
+
+## Yang sengaja tidak dikerjakan
+
+- **Testimoni fiktif.** Tidak ada testimoni terverifikasi; membuatnya berarti
+  mengarang bukti sosial.
+- **Klaim kenaikan penjualan.** Tidak ada data sebelum/sesudah yang sah.
+- **AR/VR.** Tidak menambah manfaat bagi pengunjung warung dan menambah berat.
+- **Peta tertanam sekarang.** Menambah permintaan pihak ketiga dan bobot;
+  tautan ke Google Maps sudah memadai.
+
+## Ukuran keberhasilan
+
+- `uji/uji-hitung.py` tetap 100% lulus setiap ada perubahan rumus.
+- Transfer awal beranda ≤ 2,5 MB.
+- Tidak ada `ERR_ABORTED` pada pemuatan awal.
+- Tidak ada overflow horizontal 320–1920 px.
+- Semua temuan Tinggi di audit tertutup sebelum rilis berikutnya.

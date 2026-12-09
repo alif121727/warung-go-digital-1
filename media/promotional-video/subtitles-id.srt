@@ -1,0 +1,75 @@
+1
+00:00:00,620 --> 00:00:04,107
+Setiap hari, warung kecil mencatat penjualan di buku.
+
+2
+00:00:04,107 --> 00:00:10,028
+Stok tidak terpantau, promosi hanya dari mulut ke mulut, dan pembeli sulit menemukan menu.
+
+3
+00:00:11,478 --> 00:00:15,239
+Warung Go Digital mengubah cara warung Anda berjualan.
+
+4
+00:00:15,239 --> 00:00:19,974
+Satu platform untuk mencatat, mempromosikan, dan melayani pelanggan.
+
+5
+00:00:21,424 --> 00:00:24,097
+Pelanggan cukup memindai satu kode QR.
+
+6
+00:00:24,097 --> 00:00:30,640
+Menu digital langsung terbuka, lengkap dengan harga, rating, dan tombol pesan lewat WhatsApp.
+
+7
+00:00:32,090 --> 00:00:36,525
+Di aplikasi Pemilik, catat penjualan harian dalam hitungan detik.
+
+8
+00:00:36,525 --> 00:00:42,120
+Pantau produk terlaris, catat pengeluaran, dan lihat laporan laba secara otomatis.
+
+9
+00:00:42,120 --> 00:00:45,122
+Semua rekap tersusun rapi dan siap diekspor.
+
+10
+00:00:46,572 --> 00:00:50,134
+Panel Pengelola menampilkan rekap seluruh mitra.
+
+11
+00:00:50,134 --> 00:00:54,660
+Pendapatan, transaksi, dan performa warung dalam satu dasbor.
+
+12
+00:00:56,110 --> 00:00:57,037
+Mulai gratis.
+
+13
+00:00:57,037 --> 00:01:02,599
+Naik ke paket Hemat tiga puluh lima ribu, atau Plus seratus ribu sekali bayar.
+
+14
+00:01:02,599 --> 00:01:05,950
+Langganan bulanan hanya lima belas ribu rupiah.
+
+15
+00:01:07,400 --> 00:01:10,800
+Lebih rapi, lebih cepat, lebih terpercaya.
+
+16
+00:01:10,800 --> 00:01:14,120
+Warung Anda siap bersaing di era digital.
+
+17
+00:01:15,570 --> 00:01:16,935
+Warung Go Digital.
+
+18
+00:01:16,935 --> 00:01:20,119
+Warung lebih modern, bisnis lebih terarah.
+
+19
+00:01:20,119 --> 00:01:25,122
+Kunjungi alif satu dua satu tujuh dua tujuh titik github titik io.

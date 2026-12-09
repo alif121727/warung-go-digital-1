@@ -17,7 +17,7 @@ sebagai teks.
 6. **Ukuran PNG.** Tiap PNG harus seukuran yang tertulis di namanya.
 7. **Mandiri.** SVG tidak boleh merujuk font eksternal (teks sudah jadi kurva).
 
-Jalankan dari /workspace/repo dengan server lokal aktif di port 12000:
+Jalankan dari akar repo dengan server lokal aktif di port 12000:
     python3 uji/uji-logo.py
 """
 import os
@@ -28,7 +28,7 @@ import xml.etree.ElementTree as ET
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-AKAR = "/workspace/repo"
+AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(AKAR, "warung-go-digital", "logo")
 PNG = os.path.join(FOLDER, "png")
 CHROMIUM = "/usr/bin/chromium"

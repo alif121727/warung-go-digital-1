@@ -1160,3 +1160,44 @@ Data safety, dan catatan rilis ada di `playstore/teks-listing.md`.
   mengisi email kontak pengembang, lalu mengunggah AAB dan menekan "Start rollout".
   Ini hanya bisa dilakukan pemilik akun — agen tidak punya akses ke pembayaran atau
   akun Google.
+
+## Video promosi & audit kualitas (2026-12-09)
+
+Video promosi dibuat dari **studio HTML** (`media/promotional-video/studio.html`)
+yang dirender bingkai demi bingkai lewat Chromium, lalu disusun ffmpeg.
+Tangkapan aplikasi asli ada di `media/promotional-video/shots/` — jangan
+menggambar ulang UI secara manual.
+
+```bash
+python3 scripts/video/build-video.py            # utama + 16:9 + 9:16
+python3 scripts/video/build-video.py --mode main
+python3 scripts/video/build-video.py --reuse    # bingkai lama, campur audio & encode saja
+```
+
+Aturan yang mudah dilanggar:
+
+- **Audio dinormalisasi ke −14 LUFS** di `normalkan_audio()`. `ebur128`
+  mencetak nilai berjalan tiap 0,1 dtk; ambil kemunculan **terakhir**
+  (`re.findall(...)[-1]`), bukan yang pertama — yang pertama masih −70 LUFS
+  dan membuat seluruh video tetap keras.
+- **Jangan menaikkan gain tanh** untuk mengejar loudness; normalisasi linier
+  sesudahnya sudah cukup dan menjaga dinamika.
+- Mockup desktop 16:9 memakai **1080×675** (bukan 1280×596) agar dasbor tidak
+  terpotong. Varian 9:16 memakai tinggi layar 580.
+- `frames/` dan `audio/mix-*.wav` diabaikan git (ratusan MB); `shots/`,
+  narasi, MP4, dan dokumen tetap di-commit.
+- Video utama: 85,97 dtk, 1920×1080, 30 fps, ±13 MB. Potongan: 17,93 dtk,
+  16:9 dan 9:16, ±3,7 MB.
+- Subtitle, naskah, storyboard, kredit musik, dan catatan produksi ada di
+  `media/promotional-video/`.
+
+Audit web: `python3 scripts/quality-check/audit-web.py` (6 halaman × 7 lebar;
+galat konsol, alt, label, target sentuh, overflow, LCP, tautan rusak). Hasil
+JSON di `reports/audit-web.json`.
+
+Uji satuan rumus uang: `python3 uji/uji-hitung.py` (51 uji).
+`uji/uji-logo.py` sekarang menghitung akar repo dari `__file__`, jadi tidak
+lagi bergantung pada `/workspace/repo`.
+
+Dokumen: `docs/audit/`, `docs/design/`, `docs/testing/`, `docs/release/`,
+`reports/FINAL_REPORT.md`.

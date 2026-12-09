@@ -86,6 +86,15 @@
     return await r.json();
   };
 
+  // Data etalase bisa datang dari berkas/Server yang diunggah pemilik. Jangan
+  // pernah memercayainya sebagai HTML atau URL: `javascript:` pada tautan
+  // pembayaran akan berjalan di halaman pelanggan bila tidak disaring.
+  const tautanAman = (u) => {
+    const s = String(u || '').trim();
+    return /^https?:\/\//i.test(s) ? s : '';
+  };
+  const nomorAman = (n) => String(n || '').replace(/[^0-9]/g, '').slice(0, 18);
+
   const muatLokal = () => {
     if (typeof Store === 'undefined') throw new Error('tidak ada data lokal');
     Store.load();
@@ -175,7 +184,7 @@
   const gambarMenu = () => {
     const w = data.warung || {};
     const daftar = data.menu || [];
-    const waBase = w.wa ? 'https://wa.me/' + w.wa : '';
+    const waBase = nomorAman(w.wa) ? 'https://wa.me/' + nomorAman(w.wa) : '';
 
     // Semua item diurutkan: paling laris di atas.
     const urut = [...daftar].sort((a, b) => larisDari(b) - larisDari(a));
@@ -300,7 +309,15 @@
   /* ── Gambar: tab Bayar ────────────────────────────────── */
   const tujuanBayar = () => {
     const b = (data.warung && data.warung.bayar) || null;
-    return b && (b.nomor || b.qris || b.tautan) ? b : null;
+    if (!b) return null;
+    const bersih = {
+      bank: b.bank || '',
+      nomor: b.nomor || '',
+      atasNama: b.atasNama || '',
+      tautan: tautanAman(b.tautan),
+      qris: typeof b.qris === 'string' && b.qris.startsWith('data:image/') ? b.qris : '',
+    };
+    return bersih.nomor || bersih.qris || bersih.tautan ? bersih : null;
   };
 
   const gambarBayar = () => {
@@ -368,7 +385,7 @@
             ${!t.bank && t.nomor ? `<div class="baris"><span>Nomor</span><b>${esc(t.nomor)}</b></div>` : ''}
             ${t.atasNama ? `<div class="baris"><span>Atas nama</span><b>${esc(t.atasNama)}</b></div>` : ''}
             ${t.qris ? `<div style="margin-top:10px;text-align:center"><img src="${esc(t.qris)}" alt="QRIS" style="max-width:210px;width:100%;border-radius:12px"></div>` : ''}
-            ${t.tautan ? `<div style="margin-top:10px"><a class="btn btn--ink" style="width:100%" href="${esc(t.tautan)}" target="_blank" rel="noopener">Buka tautan pembayaran</a></div>` : ''}
+            ${tautanAman(t.tautan) ? `<div style="margin-top:10px"><a class="btn btn--ink" style="width:100%" href="${esc(tautanAman(t.tautan))}" target="_blank" rel="noopener">Buka tautan pembayaran</a></div>` : ''}
           </div>` : `
           <div class="notis notis--kuning">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
@@ -460,7 +477,7 @@
       return;
     }
 
-    const waBase = w.wa ? 'https://wa.me/' + w.wa : '';
+    const waBase = nomorAman(w.wa) ? 'https://wa.me/' + nomorAman(w.wa) : '';
     const pesanUmum = encodeURIComponent('Halo ' + (w.pemilik || w.nama) + ', saya mau pesan dari menu ' + w.nama + '.');
     if (waBase) {
       btnPesan.href = waBase + '?text=' + pesanUmum;

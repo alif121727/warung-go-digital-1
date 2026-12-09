@@ -1,0 +1,104 @@
+{
+  "layout": "wide",
+  "scenes": [
+    {
+      "id": "masalah",
+      "dur": 10.858
+    },
+    {
+      "id": "solusi",
+      "dur": 9.946
+    },
+    {
+      "id": "qr",
+      "dur": 10.666
+    },
+    {
+      "id": "app",
+      "dur": 14.482
+    },
+    {
+      "id": "admin",
+      "dur": 9.538
+    },
+    {
+      "id": "paket",
+      "dur": 11.29
+    },
+    {
+      "id": "manfaat",
+      "dur": 8.17
+    },
+    {
+      "id": "penutup",
+      "dur": 11.002
+    }
+  ],
+  "angka": {
+    "omzet": 195000,
+    "rating": 4.48,
+    "transaksi": 35,
+    "mitra": 6,
+    "omzetMitra": 12650000,
+    "hari": 21
+  },
+  "rinci": [
+    {
+      "id": "masalah",
+      "dur": 10.858,
+      "mulai": 0.0,
+      "narasi_mulai": 0.62,
+      "narasi_dur": 9.408
+    },
+    {
+      "id": "solusi",
+      "dur": 9.946,
+      "mulai": 10.858,
+      "narasi_mulai": 11.478,
+      "narasi_dur": 8.496
+    },
+    {
+      "id": "qr",
+      "dur": 10.666,
+      "mulai": 20.804,
+      "narasi_mulai": 21.424,
+      "narasi_dur": 9.216
+    },
+    {
+      "id": "app",
+      "dur": 14.482,
+      "mulai": 31.47,
+      "narasi_mulai": 32.09,
+      "narasi_dur": 13.032
+    },
+    {
+      "id": "admin",
+      "dur": 9.538,
+      "mulai": 45.952,
+      "narasi_mulai": 46.572,
+      "narasi_dur": 8.088
+    },
+    {
+      "id": "paket",
+      "dur": 11.29,
+      "mulai": 55.49,
+      "narasi_mulai": 56.11,
+      "narasi_dur": 9.84
+    },
+    {
+      "id": "manfaat",
+      "dur": 8.17,
+      "mulai": 66.78,
+      "narasi_mulai": 67.4,
+      "narasi_dur": 6.72
+    },
+    {
+      "id": "penutup",
+      "dur": 11.002,
+      "mulai": 74.95,
+      "narasi_mulai": 75.57,
+      "narasi_dur": 9.552
+    }
+  ],
+  "total": 85.952
+}

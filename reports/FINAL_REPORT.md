@@ -1,0 +1,171 @@
+# Laporan Akhir — Warung Go Digital 2.0
+
+Tanggal: 2026-12-09
+Repo: `alif121727/warung-go-digital-1`
+Situs: https://alif121727.github.io/warung-go-digital-1/
+
+## 1. Kondisi awal
+
+Proyek sudah berjalan: landing page, Panel Mitra (`app/`), aplikasi Pemilik
+(`pemilik/`), panel Pengelola (`admin/`), halaman unduh, kebijakan privasi,
+QR menu publik, server sinkron opsional, kemasan Capacitor, serta 28 berkas uji
+Playwright. Video cerita dan video pembuka sudah ada.
+
+Yang **belum** ada: dokumentasi audit, sistem desain tertulis, rencana uji,
+video promosi mandiri, dan beberapa perbaikan keamanan/aksesibilitas.
+
+## 2. Masalah yang ditemukan
+
+| # | Temuan | Tingkat | Status |
+|---|---|---|---|
+| SEC-01 | `tautan` menu bisa `javascript:` (XSS tersimpan) | Tinggi | **Diperbaiki** |
+| SEC-02 | Kunci server dibandingkan `!==` (bocor waktu) | Sedang | **Diperbaiki** |
+| SEC-03 | `POST /api/pesanan` tanpa pembatas laju | Sedang | **Diperbaiki** |
+| SEC-04 | `/api/status` tanpa kunci | Rendah | **Diperbaiki** |
+| PERF-01 | Video pembuka diunduh saat parse; 16,11 MB, 2 permintaan gagal | Tinggi | **Diperbaiki** |
+| A11Y-01 | Tombol lompat adegan 6 px | Tinggi | **Diperbaiki** |
+| A11Y-02 | Tombol tong sampah tanpa nama | Sedang | **Diperbaiki** |
+| A11Y-03 | Input berkas impor tanpa label | Sedang | **Diperbaiki** |
+| UI-01 | Tab menu menutupi tombol aksi di 390 px | Tinggi | **Diperbaiki** |
+| UX-01 | Halaman memuat ulang sendiri saat kunjungan pertama | Tinggi | **Diperbaiki** |
+| UX-02 | Judul bilah atas terpotong jadi "Ringkas…" di HP | Sedang | **Diperbaiki** |
+| FEAT-01 | Belum ada stok & peringatan stok menipis | Sedang | Belum |
+| FEAT-02 | Belum ada kategori pengeluaran | Sedang | Belum |
+| FEAT-03 | Pengelola belum punya peran terpisah + log audit | Sedang | Belum |
+| SEC-05 | Token penerbitan GitHub tidak bisa dibatasi ke sesi | Sedang | Belum |
+| SEC-06 | Belum ada CSP | Rendah | Belum |
+
+Rincian: `docs/audit/`.
+
+## 3. Yang dikerjakan
+
+### Keamanan
+- `tautanAman()` di `app/menu.js` + validasi di `sinkron/server.mjs`.
+- `crypto.timingSafeEqual` untuk kunci.
+- Pembatas 20 permintaan/10 menit per IP pada pesanan.
+- `/api/status` meminta kunci baca/tulis.
+
+### Performa
+- `pembuka.js` memasang `src` video setelah `load`; dibatalkan bila dilewati.
+- Transfer awal beranda **16,11 MB → 1,22 MB**; permintaan gagal **2 → 0**.
+
+### Aksesibilitas
+- Tombol lompat adegan: kotak 34×44 px, garis tetap 6 px lewat `::before`.
+- `aria-label` tombol tong sampah dan input impor.
+- Tautan "Buat akun" diberi padding 6 px (tinggi 31 px).
+
+### Tampilan
+- Tab menu tidak lagi memakai margin negatif; tombol aksi `nowrap`.
+- Dasbor video memakai bingkai 16:9 penuh (1080×675); potongan 9:16 memakai
+  tangkapan aplikasi 390 px di dalam bingkai ponsel.
+- `#judul` memakai label modul di bawah 620 px ("Dasbor"), judul penuh di layar lebar.
+
+### Pengujian
+- `uji/uji-hitung.py` — 51 uji rumus uang.
+- `uji/uji-logo.py` tidak lagi bergantung pada `/workspace/repo`.
+
+### Video
+- Pipeline baru: tangkapan asli → studio HTML → bingkai → musik → MP4.
+- 8 adegan, 86 detik, 1080p30, narasi Indonesia, musik orisinal.
+- Dua potongan pendek (16:9 dan 9:16).
+- Audio dinormalisasi ke −14 LUFS, true peak < −1,5 dBTP.
+
+### Dokumentasi
+- `docs/audit/` 9 berkas, `docs/design/` 6, `docs/testing/` 4,
+  `docs/development/`, `docs/release/`.
+- `reports/IMPLEMENTATION_REPORT.md`, laporan ini, `reports/audit-web.json`.
+
+## 4. Tangkapan layar
+
+Beranda (1440 px):
+
+![Beranda 1440](tangkapan/beranda-1440.jpg)
+
+Beranda (390 px):
+
+![Beranda 390](tangkapan/beranda-390.jpg)
+
+Panel Mitra:
+
+![Panel Mitra](tangkapan/panel-dasbor-1440.jpg)
+
+Menu publik (QR):
+
+![Menu publik](tangkapan/menu-390.jpg)
+
+Halaman unduh:
+
+![Halaman unduh](tangkapan/unduh-1440.jpg)
+
+## 5. Hasil uji
+
+- **±1.174 uji, 0 gagal** (rincian: `docs/testing/TEST_RESULTS.md`).
+- Audit 6 halaman × 7 lebar: 0 galat konsol, 0 permintaan gagal,
+  0 overflow, 0 target sentuh < 24 px di landing/aplikasi.
+- LCP beranda 333 ms pada server lokal.
+
+## 6. Perbandingan performa
+
+| Ukuran | Sebelum | Sesudah |
+|---|---|---|
+| Transfer awal beranda | 16,11 MB | **1,22 MB** |
+| Permintaan gagal saat muat | 2 | **0** |
+| Target sentuh < 24 px (landing) | 6 | **0** |
+| LCP beranda (lokal) | 212 ms* | 333 ms** |
+
+\* pengukuran lama setelah video terunduh; \** tanpa video pembuka karena
+lapisan dilewati pada audit. Angka LCP tidak sebanding langsung; yang penting
+adalah transfer awal turun 92%.
+
+## 7. Video
+
+| Berkas | Resolusi | Durasi | Ukuran |
+|---|---|---|---|
+| `warung-go-digital-promo.mp4` | 1920×1080 | 85,97 s | 13,21 MB |
+| `warung-go-digital-promo-15s.mp4` | 1920×1080 | 17,93 s | 3,70 MB |
+| `warung-go-digital-promo-9x16.mp4` | 1080×1920 | 17,93 s | 3,21 MB |
+
+Lengkap dengan storyboard, naskah, subtitle, kredit musik, dan catatan
+produksi di `media/promotional-video/`.
+
+## 8. Artefak
+
+```
+docs/audit/           9 laporan
+docs/design/          6 dokumen
+docs/testing/         4 dokumen
+docs/development/     catatan kemajuan
+docs/release/         catatan rilis
+reports/              audit-web.json, laporan, tangkapan layar
+media/promotional-video/  video + dokumen
+media/thumbnails/     sampul 16:9
+scripts/video/        pipeline video
+scripts/quality-check/ audit-web.py
+uji/uji-hitung.py     uji rumus uang
+```
+
+## 9. Commit
+
+Commit utama: **`c0cdd4f`** — "Audit, perbaikan, dan video promosi Warung Go
+Digital 2.0". Perubahan dikelompokkan: keamanan, aksesibilitas/performa,
+pengujian, dokumentasi, video.
+
+## 10. Keterbatasan & berikutnya
+
+1. **Belum ada stok produk, kategori pengeluaran, dan peran pengelola.**
+   Ketiganya fitur baru, bukan perbaikan; sudah masuk roadmap.
+2. **Belum diuji di perangkat Android/iPhone, Safari, atau Firefox nyata.**
+   Lingkungan hanya menyediakan Chromium.
+3. **Narasi video memakai Edge TTS.** Untuk iklan berbayar, ganti suara manusia.
+4. **Tidak ada footage warung sungguhan.** Adegan masalah memakai ilustrasi.
+5. **Situs live belum diubah.** Perubahan ada di repo; push/deploy menunggu
+   persetujuan pemilik.
+6. **Tautan inline di halaman unduh/privasi** masih di bawah 24 px; ini
+   dikecualikan WCAG 2.5.8 untuk tautan di dalam kalimat.
+
+## 11. Kesimpulan
+
+Fungsi inti tetap berjalan, temuan keamanan Tinggi ditutup, pemuatan awal
+turun 92%, aksesibilitas target sentuh bersih, dan video promosi 1080p selesai
+dengan audio ternormalisasi. Pekerjaan yang tersisa adalah fitur baru dan
+pengujian perangkat nyata — bukan cacat yang menghalangi rilis.
