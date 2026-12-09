@@ -28,6 +28,7 @@ video promosi mandiri, dan beberapa perbaikan keamanan/aksesibilitas.
 | A11Y-03 | Input berkas impor tanpa label | Sedang | **Diperbaiki** |
 | UI-01 | Tab menu menutupi tombol aksi di 390 px | Tinggi | **Diperbaiki** |
 | UX-01 | Halaman memuat ulang sendiri saat kunjungan pertama | Tinggi | **Diperbaiki** |
+| UX-02 | Judul bilah atas terpotong jadi "Ringkas…" di HP | Sedang | **Diperbaiki** |
 | FEAT-01 | Belum ada stok & peringatan stok menipis | Sedang | Belum |
 | FEAT-02 | Belum ada kategori pengeluaran | Sedang | Belum |
 | FEAT-03 | Pengelola belum punya peran terpisah + log audit | Sedang | Belum |
@@ -55,7 +56,9 @@ Rincian: `docs/audit/`.
 
 ### Tampilan
 - Tab menu tidak lagi memakai margin negatif; tombol aksi `nowrap`.
-- Dasbor video memakai bingkai 16:9 penuh (1120×700).
+- Dasbor video memakai bingkai 16:9 penuh (1080×675); potongan 9:16 memakai
+  tangkapan aplikasi 390 px di dalam bingkai ponsel.
+- `#judul` memakai label modul di bawah 620 px ("Dasbor"), judul penuh di layar lebar.
 
 ### Pengujian
 - `uji/uji-hitung.py` — 51 uji rumus uang.
