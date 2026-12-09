@@ -143,8 +143,9 @@ uji/uji-hitung.py     uji rumus uang
 
 ## 9. Commit
 
-Lihat `git log --oneline` pada cabang kerja. Perubahan dikelompokkan:
-keamanan, aksesibilitas/performa, pengujian, dokumentasi, video.
+Commit utama: **`c0cdd4f`** — "Audit, perbaikan, dan video promosi Warung Go
+Digital 2.0". Perubahan dikelompokkan: keamanan, aksesibilitas/performa,
+pengujian, dokumentasi, video.
 
 ## 10. Keterbatasan & berikutnya
 
