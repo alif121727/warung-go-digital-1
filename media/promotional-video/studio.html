@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Warung Go Digital — Studio Video Promosi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<div id="stage">
+
+  <!-- Latar: aurora, kisi, butir, dan bayangan tepi -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg__base"></div>
+    <div class="bg__aurora a1"></div>
+    <div class="bg__aurora a2"></div>
+    <div class="bg__aurora a3"></div>
+    <div class="bg__grid"></div>
+    <div class="bg__grain"></div>
+    <div class="bg__vignette"></div>
+  </div>
+
+  <!-- ═══ 1. MASALAH ═══ -->
+  <section class="scene" id="s-masalah">
+    <div class="split">
+      <div class="copy">
+        <div class="kicker"><span class="kicker__line"></span><span>MASALAHNYA</span></div>
+        <h1 class="h1">
+          <span class="line" data-i="0">Catat di buku.</span>
+          <span class="line" data-i="1">Stok tak terpantau.</span>
+          <span class="line" data-i="2">Promosi</span>
+          <span class="line" data-i="3"><em>mulut ke mulut.</em></span>
+        </h1>
+        <p class="lead" data-i="4">Warung kecil bekerja keras setiap hari — tetapi datanya hilang begitu buku ditutup.</p>
+      </div>
+      <div class="visual">
+        <div class="buku">
+          <div class="buku__kiri">
+            <div class="buku__judul">CATATAN HARIAN</div>
+            <div class="buku__baris" style="width:82%"></div>
+            <div class="buku__baris" style="width:64%"></div>
+            <div class="buku__baris" style="width:74%"></div>
+            <div class="buku__baris" style="width:46%"></div>
+            <div class="buku__baris" style="width:69%"></div>
+            <div class="buku__coret"></div>
+          </div>
+          <div class="buku__kanan">
+            <div class="buku__baris" style="width:58%"></div>
+            <div class="buku__baris" style="width:77%"></div>
+            <div class="buku__baris" style="width:41%"></div>
+            <div class="buku__baris" style="width:66%"></div>
+          </div>
+        </div>
+        <div class="nota n1"><b>Rp 87.000</b><span>omzet hari ini?</span></div>
+        <div class="nota n2"><b>Stok habis</b><span>tanpa peringatan</span></div>
+        <div class="nota n3"><b>Menu?</b><span>pelanggan bertanya</span></div>
+      </div>
+    </div>
+    <div class="lower"><span>01</span> Tantangan warung hari ini</div>
+  </section>
+
+  <!-- ═══ 2. SOLUSI ═══ -->
+  <section class="scene" id="s-solusi">
+    <div class="center">
+      <div class="logo-reveal">
+        <div class="logo-ring"></div>
+        <img class="logo-img" src="../../warung-go-digital/logo/logo-lambang.svg" alt="Warung Go Digital">
+      </div>
+      <div class="brand-word"><span>WARUNG</span><span class="go">GO</span><span>DIGITAL</span></div>
+      <div class="brand-sub">Etalase digital untuk warung &amp; UMKM</div>
+      <div class="brand-chips">
+        <span>QR Menu</span><span>Katalog WhatsApp</span><span>Google Maps</span><span>QR Ulasan</span>
+      </div>
+    </div>
+    <div class="lower"><span>02</span> Satu platform, semua kebutuhan</div>
+  </section>
+
+  <!-- ═══ 3. QR MENU ═══ -->
+  <section class="scene" id="s-qr">
+    <div class="split split--qr">
+      <div class="copy">
+        <div class="kicker"><span class="kicker__line"></span><span>QR MENU DIGITAL</span></div>
+        <h2 class="h2">Satu pindai,<br><em>menu terbuka.</em></h2>
+        <p class="lead">Pelanggan melihat menu, harga, rating, dan memesan lewat WhatsApp — tanpa memasang aplikasi apa pun.</p>
+        <div class="steps">
+          <div class="step" data-i="0"><i>1</i><span>Pindai QR di meja</span></div>
+          <div class="step" data-i="1"><i>2</i><span>Pilih menu &amp; jumlah</span></div>
+          <div class="step" data-i="2"><i>3</i><span>Pesan langsung ke WhatsApp</span></div>
+        </div>
+      </div>
+      <div class="visual visual--phone">
+        <div class="phone-wrap">
+        <div class="phone" id="phoneQR">
+          <div class="phone__notch"></div>
+          <div class="phone__screen">
+            <img class="shot" id="shotMenu" src="shots/menu-publik.png" alt="">
+            <img class="shot" id="shotMenu2" src="shots/menu-bayar.png" alt="" style="opacity:0">
+          </div>
+          <div class="phone__glare"></div>
+        </div>
+        <div class="qr-chip" id="qrChip">
+          <img src="shots/qr-menu.png" alt="QR menu">
+          <div class="qr-chip__scan"></div>
+        </div>
+        <div class="callout c1">Menu lengkap</div>
+        <div class="callout c2">Rating Google</div>
+        <div class="callout c3">Pesan via WhatsApp</div>
+        </div>
+      </div>
+    </div>
+    <div class="lower"><span>03</span> Pelanggan memindai, menu langsung tampil</div>
+  </section>
+
+  <!-- ═══ 4. APLIKASI WARUNG GO ═══ -->
+  <section class="scene" id="s-app">
+    <div class="app-head">
+      <div class="app-head__teks">
+        <div class="kicker"><span class="kicker__line"></span><span>APLIKASI WARUNG GO</span></div>
+        <h2 class="h2">Catat, pantau, <em>putuskan.</em></h2>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi"><b id="kpiOmzet">Rp 0</b><span>omzet bulan ini</span></div>
+        <div class="kpi"><b id="kpiLaba">0</b><span>rating Google Maps</span></div>
+        <div class="kpi"><b id="kpiTrx">0</b><span>transaksi tercatat</span></div>
+      </div>
+    </div>
+    <div class="app-body">
+      <div class="app-nav">
+        <div class="app-nav__item" data-i="0"><i></i>Dasbor penjualan</div>
+        <div class="app-nav__item" data-i="1"><i></i>Transaksi &amp; pembayaran</div>
+        <div class="app-nav__item" data-i="2"><i></i>Produk &amp; katalog</div>
+        <div class="app-nav__item" data-i="3"><i></i>Laporan bulanan</div>
+      </div>
+      <div class="desktop" id="desktopApp">
+        <div class="desktop__bar"><i></i><i></i><i></i><span>warung-go-digital/app</span></div>
+        <div class="desktop__screen">
+          <img class="shot" id="shotDash" src="shots/app-dasbor.png" alt="">
+          <img class="shot" id="shotTrx" src="shots/app-transaksi.png" alt="">
+          <img class="shot" id="shotKat" src="shots/app-katalog.png" alt="">
+          <img class="shot" id="shotLap" src="shots/app-laporan.png" alt="">
+        </div>
+      </div>
+    </div>
+    <div class="lower"><span>04</span> Aplikasi pemilik warung</div>
+  </section>
+
+  <!-- ═══ 5. PANEL PENGELOLA ═══ -->
+  <section class="scene" id="s-admin">
+    <div class="app-head">
+      <div class="app-head__teks">
+        <div class="kicker"><span class="kicker__line"></span><span>PANEL PENGELOLA</span></div>
+        <h2 class="h2">Semua mitra, <em>satu dasbor.</em></h2>
+      </div>
+      <div class="admin-stats">
+        <div class="stat"><b id="stMitra">0</b><span>mitra terpantau</span></div>
+        <div class="stat"><b id="stOmzet">Rp 0</b><span>pendapatan tercatat</span></div>
+        <div class="stat"><b id="stHari">0</b><span>hari laporan</span></div>
+      </div>
+    </div>
+    <div class="admin-wrap">
+      <div class="desktop desktop--admin" id="desktopAdmin">
+        <div class="desktop__bar"><i></i><i></i><i></i><span>warung-go-digital/admin</span></div>
+        <div class="desktop__screen">
+          <img class="shot" src="shots/admin-dasbor.png" alt="">
+        </div>
+      </div>
+    </div>
+    <div class="lower"><span>05</span> Rekap penjualan seluruh mitra</div>
+  </section>
+
+  <!-- ═══ 6. PAKET ═══ -->
+  <section class="scene" id="s-paket">
+    <div class="center center--top">
+      <div class="kicker kicker--center"><span class="kicker__line"></span><span>PAKET LAYANAN</span></div>
+      <h2 class="h2">Mulai gratis, <em>naik saat siap.</em></h2>
+      <div class="plans">
+        <div class="plan" data-i="0">
+          <div class="plan__tag">Pintu masuk</div>
+          <div class="plan__nama">Gratis</div>
+          <div class="plan__harga"><b>Rp 0</b><span>selamanya</span></div>
+          <ul><li>Pembayaran digital QRIS</li><li>Profil warung dasar</li><li>Tanpa biaya awal</li></ul>
+        </div>
+        <div class="plan plan--utama" data-i="1">
+          <div class="plan__badge">Paling dicari</div>
+          <div class="plan__tag">Untuk naik peringkat</div>
+          <div class="plan__nama">Hemat</div>
+          <div class="plan__harga"><b>Rp 35.000</b><span>sekali bayar</span></div>
+          <ul><li>QR menu digital</li><li>Katalog WhatsApp</li><li>QR ulasan &amp; rating</li></ul>
+        </div>
+        <div class="plan" data-i="2">
+          <div class="plan__tag">Lengkap</div>
+          <div class="plan__nama">Plus</div>
+          <div class="plan__harga"><b>Rp 100.000</b><span>sekali bayar</span></div>
+          <ul><li>Semua fitur Hemat</li><li>Profil Google Maps</li><li>Promosi &amp; foto produk</li></ul>
+        </div>
+      </div>
+      <div class="subs">Langganan bulanan <b>Rp 15.000</b> <span>/ bulan</span></div>
+    </div>
+    <div class="lower"><span>06</span> Harga transparan, tanpa biaya tersembunyi</div>
+  </section>
+
+  <!-- ═══ 7. MANFAAT ═══ -->
+  <section class="scene" id="s-manfaat">
+    <div class="center">
+      <div class="kicker kicker--center"><span class="kicker__line"></span><span>MANFAAT</span></div>
+      <h2 class="h2">Warung lebih rapi,<br><em>bisnis lebih terarah.</em></h2>
+      <div class="benefits">
+        <div class="benefit" data-i="0">
+          <div class="benefit__ikon">✓</div>
+          <h3>Catatan rapi</h3>
+          <p>Penjualan, pengeluaran, dan laba tersusun otomatis.</p>
+        </div>
+        <div class="benefit" data-i="1">
+          <div class="benefit__ikon">◷</div>
+          <h3>Hemat waktu</h3>
+          <p>Rekap harian selesai dalam hitungan detik.</p>
+        </div>
+        <div class="benefit" data-i="2">
+          <div class="benefit__ikon">★</div>
+          <h3>Lebih dipercaya</h3>
+          <p>Menu digital dan ulasan Google yang terbuka.</p>
+        </div>
+        <div class="benefit" data-i="3">
+          <div class="benefit__ikon">↗</div>
+          <h3>Siap bertumbuh</h3>
+          <p>Data usaha jadi dasar keputusan berikutnya.</p>
+        </div>
+      </div>
+    </div>
+    <div class="lower"><span>07</span> Dibuat untuk UMKM Indonesia</div>
+  </section>
+
+  <!-- ═══ 8. PENUTUP ═══ -->
+  <section class="scene" id="s-penutup">
+    <div class="center center--akhir">
+      <div class="akhir-logo">
+        <img src="../../warung-go-digital/logo/logo-lambang.svg" alt="">
+      </div>
+      <div class="akhir-nama">WARUNG GO DIGITAL</div>
+      <div class="akhir-tag">“Warung Lebih Modern,<br>Bisnis Lebih Terarah.”</div>
+      <div class="akhir-url">alif121727.github.io/warung-go-digital-1</div>
+      <div class="akhir-cta">Mulai Gratis Hari Ini</div>
+      <div class="akhir-wa">WhatsApp 0815-6332-4546</div>
+    </div>
+    <div class="particles" id="particles"></div>
+  </section>
+
+  <div class="hud" aria-hidden="true">
+    <div class="hud__brand">
+      <img src="../../warung-go-digital/logo/lambang-putih.svg" alt="">
+      <span>WARUNG GO DIGITAL</span>
+    </div>
+    <div class="hud__scene" id="hudScene"></div>
+  </div>
+
+</div>
+<script src="studio.js"></script>
+</body>
+</html>

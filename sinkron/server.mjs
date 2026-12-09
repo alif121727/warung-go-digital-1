@@ -22,6 +22,7 @@
  */
 
 import { createServer } from 'node:http';
+import { timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -85,11 +86,38 @@ const bersihkanBayar = (b) => {
     bank: String(b.bank || '').slice(0, 40),
     nomor: String(b.nomor || '').slice(0, 40),
     atasNama: String(b.atasNama || '').slice(0, 60),
-    tautan: String(b.tautan || '').slice(0, 300),
+    tautan: /^https?:\/\//i.test(String(b.tautan || '')) ? String(b.tautan).slice(0, 300) : '',
     qris: typeof b.qris === 'string' && b.qris.startsWith('data:image/') ? b.qris.slice(0, 400_000) : '',
   };
   return (bersih.nomor || bersih.qris || bersih.tautan) ? bersih : null;
 };
+
+// Perbandingan kunci dengan waktu tetap: perbandingan string biasa berhenti
+// di huruf pertama yang beda, sehingga panjang kecocokan bisa ditebak.
+const kunciCocok = (dikirim, benar) => {
+  if (!benar) return true; // kunci tidak dipasang: server terbuka (mode lokal)
+  const a = Buffer.from(String(dikirim || ''));
+  const b = Buffer.from(String(benar));
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+};
+
+// Pembatas laju sederhana per alamat IP. Endpoint pesanan memang terbuka
+// untuk pelanggan, jadi tanpa batas ini siapa pun bisa membanjiri berkas
+// pesanan sampai 400 slot penuh dan menutupi pesanan asli.
+const JEJAK = new Map();
+const batasi = (ip, jalur, batas, jendelaMs) => {
+  const sekarang = Date.now();
+  const kunci = ip + '|' + jalur;
+  let j = JEJAK.get(kunci);
+  if (!j || sekarang > j.reset) { j = { n: 0, reset: sekarang + jendelaMs }; JEJAK.set(kunci, j); }
+  j.n += 1;
+  if (JEJAK.size > 5000) {
+    for (const [k, v] of JEJAK) if (sekarang > v.reset) JEJAK.delete(k);
+  }
+  return j.n <= batas;
+};
+const ipDari = (req) => String(req.socket.remoteAddress || req.headers['x-forwarded-for'] || 'lokal');
 
 const kirim = (res, kode, isi) => {
   res.writeHead(kode, {
@@ -129,7 +157,7 @@ const server = createServer(async (req, res) => {
     return kirim(res, 200, {
       ok: true,
       layanan: 'Warung Go Digital — server sinkron',
-      jumlahLaporan: data.length,
+      jumlahLaporan: kunciCocok(kunciKirim, KUNCI_BACA) ? data.length : null,
       butuhKunci: Boolean(KUNCI_TULIS || KUNCI_BACA),
       waktu: new Date().toISOString(),
     });
@@ -137,7 +165,10 @@ const server = createServer(async (req, res) => {
 
   // Pemilik mengirim laporan ke sini (butuh kunci tulis).
   if (req.method === 'POST' && jalur === '/api/laporan') {
-    if (KUNCI_TULIS && kunciKirim !== KUNCI_TULIS) {
+    if (!batasi(ipDari(req), 'laporan', 240, 60_000)) {
+      return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak kiriman. Coba lagi sebentar.' });
+    }
+    if (!kunciCocok(kunciKirim, KUNCI_TULIS)) {
       return kirim(res, 401, { ok: false, pesan: 'Kunci sinkron salah atau kosong.' });
     }
     let isi;
@@ -196,7 +227,7 @@ const server = createServer(async (req, res) => {
   // pengirimnya pengelola (memegang kunci baca). Karena itu kunci yang
   // diterima adalah kunci baca ATAU kunci tulis.
   if (req.method === 'POST' && jalur === '/api/menu-publik') {
-    if ((KUNCI_BACA || KUNCI_TULIS) && kunciKirim !== KUNCI_BACA && kunciKirim !== KUNCI_TULIS) {
+    if (!kunciCocok(kunciKirim, KUNCI_BACA) && !kunciCocok(kunciKirim, KUNCI_TULIS)) {
       return kirim(res, 401, { ok: false, pesan: 'Kunci salah atau kosong.' });
     }
     let isi;
@@ -280,7 +311,7 @@ const server = createServer(async (req, res) => {
 
   // Pengelola menarik semua laporan yang tersimpan (butuh kunci baca).
   if (req.method === 'GET' && jalur === '/api/laporan') {
-    if (KUNCI_BACA && kunciKirim !== KUNCI_BACA) {
+    if (!kunciCocok(kunciKirim, KUNCI_BACA)) {
       return kirim(res, 401, { ok: false, pesan: 'Kunci baca salah atau kosong.' });
     }
     const sejak = url.searchParams.get('sejak');
@@ -302,6 +333,9 @@ const server = createServer(async (req, res) => {
      TERBUKA. Yang dijaga: bentuknya harus pesanan yang sah, dan
      jumlahnya dibatasi supaya tidak bisa dipakai membanjiri server. */
   if (req.method === 'POST' && jalur === '/api/pesanan') {
+    if (!batasi(ipDari(req), 'pesanan', 20, 10 * 60_000)) {
+      return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak pesanan dari perangkat ini. Coba lagi beberapa menit lagi.' });
+    }
     let isi;
     try { isi = await bacaBadan(req); }
     catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
@@ -362,7 +396,7 @@ const server = createServer(async (req, res) => {
 
   // Pemilik menarik pesanan warungnya (butuh kunci baca atau tulis).
   if (req.method === 'GET' && jalur === '/api/pesanan') {
-    if ((KUNCI_BACA || KUNCI_TULIS) && kunciKirim !== KUNCI_BACA && kunciKirim !== KUNCI_TULIS) {
+    if (!kunciCocok(kunciKirim, KUNCI_BACA) && !kunciCocok(kunciKirim, KUNCI_TULIS)) {
       return kirim(res, 401, { ok: false, pesan: 'Kunci salah atau kosong.' });
     }
     const w = String(url.searchParams.get('w') || '');
@@ -377,7 +411,7 @@ const server = createServer(async (req, res) => {
 
   // Pemilik mengubah status pesanan (mis. menandai lunas).
   if (req.method === 'POST' && jalur === '/api/pesanan-ubah') {
-    if ((KUNCI_BACA || KUNCI_TULIS) && kunciKirim !== KUNCI_BACA && kunciKirim !== KUNCI_TULIS) {
+    if (!kunciCocok(kunciKirim, KUNCI_BACA) && !kunciCocok(kunciKirim, KUNCI_TULIS)) {
       return kirim(res, 401, { ok: false, pesan: 'Kunci salah atau kosong.' });
     }
     let isi;

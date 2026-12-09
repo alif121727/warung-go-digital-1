@@ -1,0 +1,75 @@
+# Hasil Pengujian
+
+Tanggal: 2026-12-09
+Lingkungan: Chromium 143 (Playwright), server `http://localhost:12000`.
+Semua uji dijalankan ulang setelah perbaikan terakhir.
+
+| Rangkaian | Hasil | Catatan |
+|---|---|---|
+| `uji-hitung.py` | **51 / 51 lulus** | Rumus uang, kosong, tren, CSV |
+| `uji-masuk.py` | **69 / 69 lulus** | Gerbang, PBKDF2, sesi, akun lama |
+| `uji-landing.py` | **48 / 48 lulus** | 9 lebar, font, harga, WA, QR |
+| `uji-animasi.py` | **192 / 192 lulus** | 13 aturan gerak |
+| `uji-menu-publik.py` | **16 / 16 lulus** | Menu, berkas terbit, QR, tautan aman |
+| `uji-pesanan.py` | **40 / 40 lulus** | Pesanan, status, 30 menit, antrean |
+| `uji-pembuka.py` | **38 / 38 lulus** | Lapisan pembuka, versi, lewati |
+| `uji-tema-gelap.py` | **19 / 19 lulus** | Kontras AA, QR putih |
+| `uji-kosong.py` | **25 / 25 lulus** | Empty state, tanpa NaN |
+| `uji-fungsional.py` | **33 / 33 lulus** | 8 modul, CRUD, menu publik |
+| `uji-google.py` | **57 / 57 lulus** | JSON-LD, FAQ, canonical |
+| `uji-dua-aplikasi.py` | **38 / 38 lulus** | Batas kunci penyimpanan |
+| `uji-sinkron.py` | **23 / 23 lulus** | Kunci baca/tulis, upsert |
+| `uji-ios.py` | **44 / 44 lulus** | Panduan iPhone/iPad |
+| `uji-cerita.py` | **42 / 42 lulus** | Enam adegan video |
+| `uji-terbit-otomatis.py` | **14 / 14 lulus** | Pemicu `Store.padaUbah` |
+| `uji-qr.py` | **9 / 9 lulus** | QR dibuat & didekode ulang |
+| `uji-native.py` | **19 / 19 lulus** | Jembatan Capacitor |
+| `uji-pembuka-apk.py` | **11 / 11 lulus** | Tautan folder di WebView |
+| `uji-client-id.py` | **8 / 8 lulus** | Meta Google Client ID |
+| `uji-hp.py` | **190 / 190 lulus** | 4 lebar ponsel + tablet |
+| `uji-tata-letak.py` | **lulus** | Tidak ada overflow |
+| `uji-gerak-ringan.py` | **8 / 8 lulus** | Kurangi gerak |
+| `uji-pwa.py` | **22 / 22 lulus** | Manifest, SW, offline |
+| `uji-playstore.py` | **27 / 27 lulus** | Tangkapan 1080×1920 |
+| `uji-akar.py` | **13 / 13 lulus** | Sajian dari akar domain |
+| `uji-logo.py` | **118 / 118 lulus** | XML, palet, ukuran, viewBox |
+| **Total** | **±1.174 uji, 0 gagal** | |
+
+## Audit web
+
+`scripts/quality-check/audit-web.py` — 6 halaman × 7 lebar.
+
+| Halaman | Status | Galat konsol | Alt kosong | Label kurang | H1 | Overflow | LCP |
+|---|---|---|---|---|---|---|---|
+| landing | 200 | 0 | 0 | 0 | 1 | bersih | 333 ms |
+| unduh | 200 | 0 | 0 | 0 | 1 | bersih | 251 ms |
+| privasi | 200 | 0 | 0 | 0 | 1 | bersih | 93 ms |
+| panel-mitra | 200 | 0 | 0 | 0 | 1 | bersih | 178 ms |
+| pemilik | 200 | 0 | 0 | 0 | 1 | bersih | 111 ms |
+| pengelola | 200 | 0 | 0 | 0 | 1 | bersih | 99 ms |
+
+- Transfer awal beranda: **1,22 MB** (sebelum perbaikan 16,11 MB).
+- Permintaan gagal: **0**.
+- Tautan internal diperiksa: 6, rusak: 0.
+- Target sentuh < 24 px: **0** di landing & aplikasi. Tersisa tautan inline
+  di `unduh.html`/`privasi.html` (dikecualikan WCAG 2.5.8 untuk tautan di
+  dalam kalimat).
+
+## Video
+
+| Berkas | Resolusi | Durasi | fps | Ukuran | Loudness | True peak |
+|---|---|---|---|---|---|---|
+| `warung-go-digital-promo.mp4` | 1920×1080 | 85,97 s | 30 | 12,96 MB | −14,0 LUFS | −4,8 dBTP |
+| `warung-go-digital-promo-15s.mp4` | 1920×1080 | 17,93 s | 30 | 3,66 MB | −13,9 LUFS | −4,6 dBTP |
+| `warung-go-digital-promo-9x16.mp4` | 1080×1920 | 17,93 s | 30 | 3,66 MB | −13,9 LUFS | −4,6 dBTP |
+
+- Codec: H.264 High, `yuv420p`, AAC 192 kb/s 48 kHz, `faststart`.
+- Sampel bingkai tiap adegan: bukan bingkai kosong.
+- Subtitle & naskah dihasilkan; 8 adegan.
+
+## Yang tidak diuji
+
+- Perangkat Android/iPhone sungguhan (tidak tersedia).
+- Safari/Firefox nyata.
+- Beban banyak pengguna (tidak ada backend produksi).
+- Pemindaian kamera QR secara fisik (QR didekode ulang secara program).
