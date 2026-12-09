@@ -61,7 +61,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 |---|---|---|---|---|---|---|
 | `warung-go-digital-promo.mp4` | 1920×1080 | 85,97 s | 30 | 13,21 MB | −14,0 LUFS | −4,8 dBTP |
 | `warung-go-digital-promo-15s.mp4` | 1920×1080 | 17,93 s | 30 | 3,70 MB | −13,9 LUFS | −4,6 dBTP |
-| `warung-go-digital-promo-9x16.mp4` | 1080×1920 | 17,93 s | 30 | 3,70 MB | −13,9 LUFS | −4,6 dBTP |
+| `warung-go-digital-promo-9x16.mp4` | 1080×1920 | 17,93 s | 30 | 3,21 MB | −13,9 LUFS | −4,6 dBTP |
 
 - Codec: H.264 High, `yuv420p`, AAC 192 kb/s 48 kHz, `faststart`.
 - Sampel bingkai tiap adegan: bukan bingkai kosong.

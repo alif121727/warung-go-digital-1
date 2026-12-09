@@ -213,9 +213,11 @@
       else if (t > selesai - 0.45 && j < 3) o = 1 - seg(t, selesai - 0.45, selesai);
       opacity[j] = o;
     }
-    ["#shotDash", "#shotTrx", "#shotKat", "#shotLap"].forEach(function (s, i) {
+    ["#shotDash", "#shotTrx", "#shotKat", "#shotLap",
+     "#shotMobDash", "#shotMobTrx", "#shotMobKat", "#shotMobLap"].forEach(function (s, i) {
       var img = $(s);
-      if (img) set(img, { o: opacity[i], s: lerp(1.015, 1, opacity[i]) });
+      var o = opacity[i % 4];
+      if (img) set(img, { o: o, s: lerp(1.015, 1, o) });
     });
 
     $$(".app-nav__item").forEach(function (n, i) {

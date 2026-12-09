@@ -38,12 +38,26 @@ const App = (() => {
     );
   };
 
+  // Di layar sempit judul penuh terpotong jadi "Ringkas…" karena kotak
+  // pencarian dan tiga tombol bilah atas berebut ruang; pakai label modul.
+  let tulisJudul = null;
+  const pasangJudul = (m) => {
+    const penuh = m.judul || m.label;
+    if (tulisJudul) window.removeEventListener('resize', tulisJudul);
+    tulisJudul = () => {
+      const el = UI.q('#judul');
+      if (el) el.textContent = window.innerWidth <= 620 ? m.label : penuh;
+    };
+    tulisJudul();
+    window.addEventListener('resize', tulisJudul, { passive: true });
+  };
+
   const tandaiNav = () => {
     UI.qa('.navitem').forEach((b) => b.classList.toggle('on', b.dataset.go === state.view));
     const m = daftar[state.view];
     if (!m) return;
     UI.q('#crumb').textContent = m.grup ? m.grup + ' / ' + m.label : m.label;
-    UI.q('#judul').textContent = m.judul || m.label;
+    pasangJudul(m);
     document.title = (m.judul || m.label) + ' — Warung Go Digital';
   };
 

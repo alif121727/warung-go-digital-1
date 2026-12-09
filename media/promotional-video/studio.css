@@ -670,6 +670,15 @@ html[data-layout="tall"] .app-body { grid-template-columns: 1fr; gap: 24px; marg
 html[data-layout="tall"] .app-nav { flex-direction: row; flex-wrap: wrap; gap: 8px; }
 html[data-layout="tall"] .app-nav__item { font-size: 14px; padding: 9px 12px; gap: 8px; }
 html[data-layout="tall"] .desktop { width: auto; justify-self: stretch; transform: none; }
+/* 9:16 memakai tangkapan aplikasi versi ponsel di dalam bingkai ponsel;
+   bingkai desktop yang lebar menyisakan separuh layar kosong. */
+.app-phone { display: none; }
+html[data-layout="tall"] #s-app .desktop { display: none; }
+html[data-layout="tall"] .app-phone { display: flex; justify-content: center; }
+html[data-layout="tall"] .app-phone .phone { width: 480px; height: 1000px; transform: none; }
+html[data-layout="tall"] #s-app, html[data-layout="tall"] #s-admin {
+  display: flex; flex-direction: column; justify-content: center;
+}
 html[data-layout="tall"] .kpi b { font-size: 21px; }
 html[data-layout="tall"] .kpi span { font-size: 11px; }
 html[data-layout="tall"] .desktop__screen { height: 580px; }

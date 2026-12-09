@@ -120,7 +120,7 @@ adalah transfer awal turun 92%.
 |---|---|---|---|
 | `warung-go-digital-promo.mp4` | 1920×1080 | 85,97 s | 13,21 MB |
 | `warung-go-digital-promo-15s.mp4` | 1920×1080 | 17,93 s | 3,70 MB |
-| `warung-go-digital-promo-9x16.mp4` | 1080×1920 | 17,93 s | 3,70 MB |
+| `warung-go-digital-promo-9x16.mp4` | 1080×1920 | 17,93 s | 3,21 MB |
 
 Lengkap dengan storyboard, naskah, subtitle, kredit musik, dan catatan
 produksi di `media/promotional-video/`.

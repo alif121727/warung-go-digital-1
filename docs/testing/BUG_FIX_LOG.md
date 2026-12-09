@@ -129,5 +129,22 @@
 
 - **Gejala:** grafik admin dan KPI terpotong di bingkai 16:9.
 - **Sebab:** bingkai 1288×596 (2,16:1) memotong tangkapan 1,6:1.
-- **Perbaikan:** desktop 1120×700 (1,6:1), tinggi layar 700 px.
+- **Perbaikan:** desktop 1080×675 (1,6:1), tinggi layar 675 px.
 - **Verifikasi:** bingkai 40 dan 50 dtk menunjukkan dasbor utuh.
+
+### BUG-19 — Judul bilah atas terpotong jadi "Ringkas…" di HP
+
+- **Gejala:** di 390 px, `#judul` berisi "Ringkasan Usaha" tetapi terpotong
+  karena kotak pencarian dan tiga tombol berebut ruang.
+- **Perbaikan:** `pasangJudul()` di `app/app.js` memakai label modul
+  ("Dasbor", "Transaksi") di bawah 620 px dan judul penuh di layar lebar;
+  pendengar `resize` lama dilepas agar tidak menumpuk.
+- **Verifikasi:** 390 px → "Dasbor", 1440 px → "Ringkasan Usaha".
+
+### BUG-20 — Potongan 9:16 menyisakan separuh layar kosong
+
+- **Gejala:** bingkai desktop 16:9 di video vertikal hanya mengisi bagian atas.
+- **Perbaikan:** `studio.html` memuat bingkai ponsel dengan tangkapan aplikasi
+  versi 390 px (`shots/app-mobile-*.png`); `studio.css` menyembunyikan desktop
+  dan memusatkan adegan pada `data-layout="tall"`.
+- **Verifikasi:** bingkai 12 dtk terisi penuh dari judul sampai kartu.

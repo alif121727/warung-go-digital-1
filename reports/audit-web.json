@@ -107,8 +107,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 333,
-      "dom_content_ms": 333
+      "lcp_ms": 296,
+      "dom_content_ms": 296
     },
     {
       "nama": "unduh",
@@ -189,8 +189,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 251,
-      "dom_content_ms": 251
+      "lcp_ms": 213,
+      "dom_content_ms": 213
     },
     {
       "nama": "privasi",
@@ -258,8 +258,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 93,
-      "dom_content_ms": 93
+      "lcp_ms": 30,
+      "dom_content_ms": 30
     },
     {
       "nama": "panel-mitra",
@@ -269,7 +269,7 @@
       "meta_deskripsi": "Panel pengelolaan mitra Warung Go Digital: transaksi, rating Google Maps, katalog WhatsApp Business, promosi digital, foto produk, dan laporan bulanan.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 447753,
+      "byte_terkirim": 448268,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -316,8 +316,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 178,
-      "dom_content_ms": 178
+      "lcp_ms": 63,
+      "dom_content_ms": 63
     },
     {
       "nama": "pemilik",
@@ -374,8 +374,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 111,
-      "dom_content_ms": 111
+      "lcp_ms": 53,
+      "dom_content_ms": 53
     },
     {
       "nama": "pengelola",
@@ -432,8 +432,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 99,
-      "dom_content_ms": 99
+      "lcp_ms": 52,
+      "dom_content_ms": 52
     }
   ],
   "tautan_internal": [
