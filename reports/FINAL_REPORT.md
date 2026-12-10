@@ -221,3 +221,24 @@ pengujian perangkat nyata — bukan cacat yang menghalangi rilis.
   `docs/visual/pemilik-kategori-2026-12-09.jpg`,
   `docs/visual/pemilik-stok-2026-12-09.jpg`, dan
   `docs/visual/pemilik-ringkasan-2026-12-09.jpg`.
+
+## 13. Pembaruan 2026-12-10 — operasional, audit, dan multi-tenant
+
+Empat butir peta jalan dikerjakan berurutan.
+
+| Butir | Hasil | Uji |
+|---|---|---|
+| Kategori pengeluaran | Rincian belanja bulanan + batang proporsi | 19/19 |
+| Pemasok & pembelian | Pemasok, pembelian, stok masuk, saran restock | 25/25 |
+| Peran & audit | Log audit lokal pemilik + pengelola | 13/13, 11/11 |
+| Backend multi-tenant | API v1, kunci & berkas per tenant, klien sinkron | 19/19, 7/7 |
+| Tambahan | Pelanggan/poin, Developer Center | 17/17, 14/14 |
+
+- Skema data **v4**; cache service worker **wgd-v30**.
+- Total uji sesi ini **569 lulus, 0 gagal**.
+- Commit: `22f9d33` (fitur), `62ab907` (perbaikan jalur tenant),
+  `904516f` (batas laju + catatan keamanan).
+- **Belum selesai dan tidak diklaim selesai:** multi-outlet, backend produksi
+  (Supabase/Firebase/hosting + HTTPS), menu/pesanan lewat jalur tenant v1,
+  dan audit server tahan manipulasi. Kunci tenant masih tersimpan apa adanya
+  di server contoh; untuk produksi harus di-hash.
