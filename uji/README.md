@@ -13,6 +13,7 @@ python3 uji/uji-akar.py           # 13 uji situs saat disajikan dari akar domain
 python3 uji/uji-pwa.py            # 22 uji PWA (manifest, service worker, ikon, offline)
 python3 uji/uji-dua-aplikasi.py   # 38 uji alur Pemilik -> laporan -> Pengelola
 python3 uji/uji-stok.py           # 37 uji stok, migrasi data, utang-piutang, ringkasan
+python3 uji/uji-pos.py            # 30 uji kasir cepat (keranjang, diskon, struk, stok)
 python3 uji/uji-sinkron.py        # 23 uji sinkron otomatis (menjalankan server asli)
 python3 uji/uji-cerita.py         # 40 uji bagian "Cerita Bu Tini" (video + panggung)
 python3 uji/uji-menu-publik.py    # 16 uji halaman menu publik + terbitkan menu
@@ -58,6 +59,10 @@ kiri-kanannya.
 `uji-hp.py` menguji: overflow, target sentuh minimal 40px, input tidak memicu zoom iOS,
 tabel berubah jadi kartu di lebar <=620px, modal dalam layar, navigasi lewat menu geser,
 dan halaman menu publik.
+
+`uji-pos.py` menguji kasir cepat: produk dari menu, keranjang, tambah/kurangi,
+diskon, uang tunai kurang, kembalian, QRIS tanpa input tunai, struk, stok
+berkurang, dan tombol mati saat stok habis.
 
 `uji-stok.py` menguji fondasi data dan operasional aplikasi Pemilik: migrasi
 skema versi 1 ke 3, salinan data rusak, cadangan sebelum hapus, pemulihan

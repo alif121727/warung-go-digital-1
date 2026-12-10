@@ -208,3 +208,23 @@
 - **Gejala:** penyimpanan penuh membuat perubahan hilang tanpa pemberitahuan.
 - **Perbaikan:** `simpanSegera()` memancarkan `wgd-penyimpanan-gagal`; aplikasi
   Pemilik menampilkan pesan untuk mencadangkan data dan menghapus foto lama.
+
+### BUG-27 — Petunjuk uang kurang tidak berubah setelah diisi
+
+- **Gejala:** setelah uang diterima diisi cukup, tombol simpan aktif tetapi
+  teks "Uang diterima masih kurang" tetap tampil.
+- **Sebab:** handler input hanya memperbarui total, kembalian, dan status
+  tombol; paragraf petunjuk tidak punya `id` sehingga tidak ikut diperbarui.
+- **Perbaikan:** paragraf diberi `id="kasirHint"` dan isinya diperbarui di
+  kedua handler (diskon dan uang diterima).
+- **Verifikasi:** `uji/uji-pos.py` memeriksa pesan kurang lalu memastikan
+  tombol aktif setelah uang cukup.
+
+### BUG-28 — Baris keranjang berantakan di 390 px
+
+- **Gejala:** tombol hapus terlempar ke baris baru sendirian di kiri, membuat
+  kartu kasir terlihat patah.
+- **Perbaikan:** kontrol jumlah dan tombol hapus dibungkus `.kasir-row__aksi`;
+  subtotal diberi lebar minimum dan rata kanan.
+- **Verifikasi:** tangkapan `docs/visual/pemilik-kasir-2026-12-09.jpg` dan uji
+  anti-geser `uji/uji-pos.py`.

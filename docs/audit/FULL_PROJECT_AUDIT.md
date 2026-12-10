@@ -35,6 +35,7 @@ Setiap temuan menyebut bukti berkas/baris. Status diisi apa adanya.
 | FEAT-04 | Sedang | Stok produk & peringatan menipis belum ada | Diperbaiki |
 | FEAT-05 | Rendah | Ringkasan usaha hanya angka, tanpa saran yang bisa ditindaklanjuti | Diperbaiki (berbasis aturan) |
 | FEAT-06 | Sedang | Utang-piutang tidak tercatat, jatuh tempo mudah terlupa | Diperbaiki (pengingat) |
+| FEAT-07 | Tinggi | Penjualan hanya bisa dicatat sebagai angka harian, tanpa keranjang/struk | Diperbaiki |
 
 ## Bukti utama
 
@@ -115,6 +116,13 @@ Kartu di tab Riwayat mencatat utang saya dan piutang pelanggan, jumlah,
 jatuh tempo, catatan, serta status lunas. Total belum lunas dan jumlah yang
 lewat tempo tampil di ringkasan. Nilainya **tidak** otomatis mengurangi laba;
 itu keputusan pemilik saat mencatat pembayaran. Dijaga `uji/uji-stok.py`.
+
+### FEAT-07 — Kasir cepat
+Kartu kasir di tab Catat: ketuk menu, atur jumlah, diskon, pilih metode,
+masukkan uang tunai, lihat kembalian, simpan, lalu struk muncul. Penjualan
+menambah catatan harian yang sama (`item`, `omzet`, `jumlahTransaksi`) dan
+menyimpan struk di `catatan.penjualan[]`. Stok berkurang lewat jalur yang
+sudah ada. Dijaga `uji/uji-pos.py` (30 uji).
 
 ## Yang tidak berubah
 

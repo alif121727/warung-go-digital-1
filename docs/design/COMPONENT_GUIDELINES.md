@@ -80,3 +80,15 @@ UI.kosong({ ikon: 'store', judul: 'Belum ada warung',
 - Harga memakai `white-space: nowrap`.
 - Daftar fitur memakai `list-style: none` + `::before "✓"` (jangan dua
   penanda sekaligus).
+
+## Kasir cepat
+
+- Produk memakai tombol kartu (`.kasir-item`) yang menampilkan nama, harga,
+  dan status stok. Jangan memakai tabel untuk daftar produk di layar ponsel.
+- Baris keranjang memakai `.kasir-row`: nama + harga satuan di kiri, kontrol
+  jumlah dan hapus di kanan, subtotal paling kanan. Di layar sempit boleh
+  membungkus, tetapi subtotal harus tetap terbaca.
+- Ringkasan pembayaran memakai `.kv` yang sudah ada; jangan membuat gaya
+  angka baru. Diskon dan uang diterima memakai `.inp` dengan pemisah ribuan.
+- Struk memakai `.struk`; di jendela cetak, gaya ditulis sendiri (monospace,
+  lebar 320px) agar tidak bergantung pada stylesheet aplikasi.

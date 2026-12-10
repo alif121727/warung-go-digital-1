@@ -19,6 +19,7 @@ aktif.
 12. ~~Cadangan otomatis, migrasi skema, deteksi data korup~~.
 13. ~~Ringkasan usaha berbasis aturan~~ (tanpa AI berbayar).
 14. ~~Utang & piutang sederhana~~ (pengingat jatuh tempo, bukan pembukuan otomatis).
+15. ~~Kasir cepat (keranjang, diskon, kembalian, struk)~~ (`uji/uji-pos.py`).
 
 ## 0–2 minggu
 

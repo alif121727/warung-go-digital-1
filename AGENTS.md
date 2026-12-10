@@ -884,6 +884,29 @@ Situs ini punya **tiga** aplikasi:
 Berkas bersama ada di `bersama/`: `inti.js` (DOM, format, komponen), `data.js`
 (penyimpanan + perhitungan laporan), `gaya.css` (sistem desain mobile-first).
 
+### Kasir cepat (POS) di tab Catat
+
+- Kartu **Kasir cepat** ada di atas formulir manual tab Catat. Tidak menambah
+  tab: tabbar tetap 7. Produk diambil dari `warung.menu[]`.
+- Keranjang disimpan di `state.keranjang` (`{menuId,nama,harga,jumlah}`),
+  diskon di `state.kasirDiskon`, uang diterima di `state.kasirBayar`, metode
+  di `state.kasirMetode` (Tunai/QRIS/Transfer/E-wallet).
+- Menyimpan penjualan **bukan** model transaksi kedua: ia menambah
+  `catatan.item` (digabung per `menuId`/nama), `catatan.omzet`,
+  `catatan.jumlahTransaksi`, dan menyimpan struk di `catatan.penjualan[]`.
+  Stok berkurang lewat `simpanCatatan()` → `terapkanStok()`. Jangan mengurangi
+  stok lagi di handler kasir.
+- Stok terlacak membatasi jumlah: tombol produk mati saat stok 0, tombol `+`
+  mati saat jumlah mencapai stok, dan simpan memeriksa ulang stok.
+- Tunai wajib `bayar >= total`; kembalian = bayar − total. Metode non-tunai
+  tidak meminta uang diterima. Diskon dibatasi subtotal.
+- Struk tampil di modal setelah simpan; tombol **Cetak** membuka jendela
+  cetak kecil. Jangan memakai `window.print()` pada halaman aplikasi.
+- Formulir manual tetap ada untuk koreksi/omzet tanpa rincian. Jangan
+  menghapusnya; uji lama bergantung pada `#omzet`, `#pengeluaran`, `#trx`,
+  `#tambahItem`, dan `#simpan`.
+- Uji: `python3 uji/uji-pos.py` (30 uji).
+
 ### Stok, inventaris & ringkasan usaha
 
 - `Data.buatPenyimpanan` kini memakai **skema versi 3**. `meta.versi` disimpan

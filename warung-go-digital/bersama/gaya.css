@@ -613,3 +613,39 @@ body {
 .utang-baris:last-child { border-bottom: 0; }
 .utang-aksi { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .merah { color: var(--on-merah); }
+
+/* ── Kasir cepat ──────────────────────────────────────── */
+.kasir-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+.kasir-item {
+  display: flex; flex-direction: column; gap: 3px;
+  text-align: left; padding: 10px;
+  border: 1px solid var(--line); border-radius: 11px;
+  background: var(--card-2); color: var(--t1);
+  font: inherit; cursor: pointer;
+}
+.kasir-item:hover { border-color: var(--amber); }
+.kasir-item:disabled { opacity: .45; cursor: not-allowed; }
+.kasir-item__nama { font-size: 13px; font-weight: 700; line-height: 1.25; }
+.kasir-item__harga { font-size: 12.5px; color: var(--on-amber); font-weight: 700; }
+.kasir-item__stok { font-size: 10.5px; color: var(--t3); }
+.kasir-cart { margin-top: 12px; border-top: 1px solid var(--line-2); }
+.kasir-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+  padding: 9px 0; border-bottom: 1px solid var(--line-2);
+}
+.kasir-row__nama { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; }
+.kasir-row__nama b { font-size: 13px; }
+.kasir-row__nama span { font-size: 11px; color: var(--t3); }
+.kasir-row__aksi { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+.kasir-qty { display: flex; align-items: center; gap: 5px; }
+.kasir-qty b { min-width: 18px; text-align: center; }
+.kasir-row__sub { min-width: 64px; text-align: right; font-size: 13px; }
+.kasir-ringkas { margin-top: 11px; }
+.struk { max-width: 320px; margin: 0 auto; font-size: 13px; }
+.struk__tengah { text-align: center; }
+.struk__garis { border-top: 1px dashed var(--line); margin: 9px 0; }
+.struk__baris { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+.struk__total { font-weight: 800; font-size: 15px; border-top: 1px solid var(--line); margin-top: 5px; padding-top: 6px; }

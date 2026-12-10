@@ -15,6 +15,10 @@
     tab: 'catat',
     tgl: Inti.hariIni(),
     draf: null,
+    keranjang: [],
+    kasirDiskon: 0,
+    kasirBayar: 0,
+    kasirMetode: 'Tunai',
     adaCatatan: false,
     periodeKirim: 'semua',
     caraKirim: 'berkas',
@@ -270,6 +274,270 @@
     }
     const d = state.draf;
     const rendah = stokRendah();
+    const menuKasir = daftarMenu();
+
+    const stokMenu = (m) => (stokTerlacak(m) ? Number(m.stok) : null);
+    const htmlKasir = menuKasir.length ? `
+      <div class="card">
+        <div class="card__head"><h3>Kasir cepat</h3><div class="card__spacer"></div><span class="pill">${menuKasir.length} menu</span></div>
+        <div class="card__body">
+          <p class="dim kecil" style="margin-top:0">Ketuk menu untuk menambahkan ke keranjang. Stok berkurang otomatis saat penjualan disimpan.</p>
+          <div class="kasir-grid" id="kasirMenu">
+            ${menuKasir.map((m) => {
+              const stok = stokMenu(m);
+              return `<button class="kasir-item" data-kasir-menu="${m.id}" ${stok !== null && stok <= 0 ? 'disabled' : ''}>
+                <span class="kasir-item__nama">${Inti.esc(m.nama || 'Tanpa nama')}</span>
+                <span class="kasir-item__harga">${Inti.rupiah(m.harga)}</span>
+                <span class="kasir-item__stok">${stok === null ? 'stok belum diatur' : stok <= (Number(m.stokMin) || 0) ? `stok ${stok} · menipis` : `stok ${stok}`}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div id="kasirCart"></div>
+        </div>
+      </div>` : `
+      <div class="card">
+        <div class="card__body">
+          <p class="dim kecil" style="margin:0 0 9px">Belum ada menu. Tambahkan makanan/minuman dulu agar bisa berjualan lewat kasir cepat.</p>
+          <button class="btn btn--sm" data-pindah="menu">${Inti.ikon('menu', '', 14)} Buka tab Menu</button>
+        </div>
+      </div>`;
+
+    const hitungKasir = () => {
+      const sub = state.keranjang.reduce((s, x) => s + (Number(x.harga) || 0) * (Number(x.jumlah) || 0), 0);
+      const diskon = Math.min(Math.max(0, Number(state.kasirDiskon) || 0), sub);
+      const total = sub - diskon;
+      const tunai = state.kasirMetode === 'Tunai';
+      const bayar = tunai ? Math.max(0, Number(state.kasirBayar) || 0) : total;
+      return { sub, diskon, total, bayar, kembali: Math.max(0, bayar - total), tunai };
+    };
+
+    const gambarKeranjang = () => {
+      const wadah = Inti.q('#kasirCart', root);
+      if (!wadah) return;
+      if (!state.keranjang.length) {
+        wadah.innerHTML = '<p class="dim kecil" style="margin:11px 0 0">Keranjang masih kosong.</p>';
+        return;
+      }
+      const h = hitungKasir();
+      wadah.innerHTML = `
+        <div class="kasir-cart">
+          ${state.keranjang.map((x, i) => {
+            const m = menuKasir.find((y) => y.id === x.menuId);
+            const stok = m ? stokMenu(m) : null;
+            const penuh = stok !== null && x.jumlah >= stok;
+            return `<div class="kasir-row">
+              <div class="kasir-row__nama"><b>${Inti.esc(x.nama)}</b><span>${Inti.rupiah(x.harga)}</span></div>
+              <div class="kasir-row__aksi">
+                <div class="kasir-qty">
+                  <button class="btn btn--sm btn--icon" data-kurang-kasir="${i}" aria-label="Kurangi">−</button>
+                  <b>${x.jumlah}</b>
+                  <button class="btn btn--sm btn--icon" data-tambah-kasir="${i}" aria-label="Tambah" ${penuh ? 'disabled' : ''}>+</button>
+                </div>
+                <button class="btn btn--sm btn--icon btn--dgr" data-hapus-kasir="${i}" aria-label="Hapus">${Inti.ikon('trash', '', 13)}</button>
+              </div>
+              <b class="kasir-row__sub">${Inti.rupiah((Number(x.harga) || 0) * x.jumlah)}</b>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="kasir-ringkas">
+          <div class="kv"><span class="kv__k">Subtotal</span><span class="kv__v" id="kasirSubtotal">${Inti.rupiah(h.sub)}</span></div>
+          <div class="field" style="margin:8px 0">
+            <label for="kasirDiskon">Diskon (Rp)</label>
+            <input class="inp" id="kasirDiskon" inputmode="numeric" placeholder="0" value="${state.kasirDiskon ? Number(state.kasirDiskon).toLocaleString('id-ID') : ''}">
+          </div>
+          <div class="kv"><span class="kv__k"><b>Total</b></span><span class="kv__v"><b id="kasirTotal">${Inti.rupiah(h.total)}</b></span></div>
+          <div class="field" style="margin:8px 0">
+            <label for="kasirMetode">Metode bayar</label>
+            <select class="inp" id="kasirMetode">
+              ${['Tunai', 'QRIS', 'Transfer', 'E-wallet'].map((x) => `<option ${state.kasirMetode === x ? 'selected' : ''}>${x}</option>`).join('')}
+            </select>
+          </div>
+          ${h.tunai ? `<div class="field" style="margin:8px 0">
+            <label for="kasirBayar">Uang diterima</label>
+            <input class="inp" id="kasirBayar" inputmode="numeric" placeholder="0" value="${state.kasirBayar ? Number(state.kasirBayar).toLocaleString('id-ID') : ''}">
+          </div>` : ''}
+          <div class="kv"><span class="kv__k">Kembalian</span><span class="kv__v" id="kasirKembali">${Inti.rupiah(h.kembali)}</span></div>
+          <button class="btn btn--pri btn--blok" id="kasirSimpan" style="margin-top:10px" ${h.tunai && h.bayar < h.total ? 'disabled' : ''}>${Inti.ikon('save')} Simpan penjualan</button>
+          <p class="dim kecil" id="kasirHint" style="margin:8px 0 0">${h.tunai && h.bayar < h.total ? 'Uang diterima masih kurang dari total.' : 'Penjualan masuk ke catatan hari ini.'}</p>
+        </div>`;
+
+      Inti.qa('[data-kurang-kasir]', wadah).forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.kurangKasir);
+          if (state.keranjang[i].jumlah <= 1) state.keranjang.splice(i, 1);
+          else state.keranjang[i].jumlah--;
+          gambarKeranjang(); perbaruiTombolKasir();
+        }));
+      Inti.qa('[data-tambah-kasir]', wadah).forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.tambahKasir);
+          const x = state.keranjang[i];
+          const m = menuKasir.find((y) => y.id === x.menuId);
+          if (m && stokTerlacak(m) && x.jumlah >= Number(m.stok)) {
+            Inti.toast('Stok ' + m.nama + ' tidak cukup', 'err'); return;
+          }
+          x.jumlah++;
+          gambarKeranjang(); perbaruiTombolKasir();
+        }));
+      Inti.qa('[data-hapus-kasir]', wadah).forEach((b) =>
+        b.addEventListener('click', () => {
+          state.keranjang.splice(Number(b.dataset.hapusKasir), 1);
+          gambarKeranjang(); perbaruiTombolKasir();
+        }));
+
+      const diskon = Inti.q('#kasirDiskon', wadah);
+      if (diskon) {
+        pasangUang(diskon);
+        diskon.addEventListener('input', () => {
+          state.kasirDiskon = bacaUang(diskon);
+          const h2 = hitungKasir();
+          Inti.q('#kasirTotal', wadah).textContent = Inti.rupiah(h2.total);
+          Inti.q('#kasirKembali', wadah).textContent = Inti.rupiah(h2.kembali);
+          const tombol = Inti.q('#kasirSimpan', wadah);
+          if (tombol) tombol.disabled = h2.tunai && h2.bayar < h2.total;
+          const hint = Inti.q('#kasirHint', wadah);
+          if (hint) hint.textContent = h2.tunai && h2.bayar < h2.total ? 'Uang diterima masih kurang dari total.' : 'Penjualan masuk ke catatan hari ini.';
+        });
+      }
+      const metode = Inti.q('#kasirMetode', wadah);
+      if (metode) metode.addEventListener('change', () => {
+        state.kasirMetode = metode.value;
+        if (state.kasirMetode !== 'Tunai') state.kasirBayar = 0;
+        gambarKeranjang();
+      });
+      const bayar = Inti.q('#kasirBayar', wadah);
+      if (bayar) {
+        pasangUang(bayar);
+        bayar.addEventListener('input', () => {
+          state.kasirBayar = bacaUang(bayar);
+          const h2 = hitungKasir();
+          Inti.q('#kasirKembali', wadah).textContent = Inti.rupiah(h2.kembali);
+          const tombol = Inti.q('#kasirSimpan', wadah);
+          if (tombol) tombol.disabled = h2.tunai && h2.bayar < h2.total;
+          const hint = Inti.q('#kasirHint', wadah);
+          if (hint) hint.textContent = h2.tunai && h2.bayar < h2.total ? 'Uang diterima masih kurang dari total.' : 'Penjualan masuk ke catatan hari ini.';
+        });
+      }
+      Inti.q('#kasirSimpan', wadah).addEventListener('click', simpanKasir);
+    };
+
+    const perbaruiTombolKasir = () => {
+      Inti.qa('[data-kasir-menu]', root).forEach((b) => {
+        const m = menuKasir.find((x) => x.id === b.dataset.kasirMenu);
+        if (!m) return;
+        const x = state.keranjang.find((y) => y.menuId === m.id);
+        const stok = stokMenu(m);
+        b.disabled = (stok !== null && stok <= 0) || (stok !== null && !!x && x.jumlah >= stok);
+      });
+    };
+
+    const tampilkanStruk = (sale) => {
+      const modal = Inti.modal({
+        judul: 'Struk penjualan',
+        isi: `<div class="struk">
+          <div class="struk__tengah"><b>${Inti.esc((warung() || {}).nama || 'Warung')}</b>
+            ${(warung() || {}).alamat ? `<div class="dim kecil">${Inti.esc(warung().alamat)}</div>` : ''}
+            <div class="dim kecil">${Inti.waktuID(sale.waktu)}</div></div>
+          <div class="struk__garis"></div>
+          ${sale.item.map((x) => `<div class="struk__baris"><span>${x.jumlah}× ${Inti.esc(x.nama)}</span><span>${Inti.rupiah(x.harga * x.jumlah)}</span></div>`).join('')}
+          <div class="struk__garis"></div>
+          <div class="struk__baris"><span>Subtotal</span><span>${Inti.rupiah(sale.subtotal)}</span></div>
+          ${sale.diskon ? `<div class="struk__baris"><span>Diskon</span><span>−${Inti.rupiah(sale.diskon)}</span></div>` : ''}
+          <div class="struk__baris struk__total"><span>Total</span><span>${Inti.rupiah(sale.total)}</span></div>
+          <div class="struk__baris"><span>${Inti.esc(sale.metode)}</span><span>${Inti.rupiah(sale.bayar)}</span></div>
+          ${sale.metode === 'Tunai' ? `<div class="struk__baris"><span>Kembalian</span><span>${Inti.rupiah(sale.kembali)}</span></div>` : ''}
+          <div class="struk__tengah dim kecil" style="margin-top:12px">Terima kasih sudah berbelanja.</div>
+        </div>`,
+        aksi: '<button class="btn" data-tutup>Tutup</button><button class="btn btn--pri" id="cetakStruk">Cetak</button>',
+      });
+      Inti.q('#cetakStruk', modal).addEventListener('click', () => {
+        const win = window.open('', '_blank', 'width=380,height=640');
+        if (!win) { Inti.toast('Peramban memblokir jendela cetak', 'err'); return; }
+        win.document.write(`<html><head><meta charset="utf-8"><title>Struk</title><style>
+          body{font:13px/1.45 monospace;padding:16px;max-width:320px;margin:auto}
+          .b{display:flex;justify-content:space-between;gap:8px}.t{text-align:center}.g{border-top:1px dashed #999;margin:8px 0}
+          .tot{font-weight:700;font-size:15px}
+        </style></head><body>
+          <div class="t"><b>${Inti.esc((warung() || {}).nama || 'Warung')}</b><br>${Inti.esc((warung() || {}).alamat || '')}<br>${Inti.esc(Inti.waktuID(sale.waktu))}</div>
+          <div class="g"></div>
+          ${sale.item.map((x) => `<div class="b"><span>${x.jumlah}× ${Inti.esc(x.nama)}</span><span>${Inti.rupiah(x.harga * x.jumlah)}</span></div>`).join('')}
+          <div class="g"></div>
+          <div class="b"><span>Subtotal</span><span>${Inti.rupiah(sale.subtotal)}</span></div>
+          ${sale.diskon ? `<div class="b"><span>Diskon</span><span>−${Inti.rupiah(sale.diskon)}</span></div>` : ''}
+          <div class="b tot"><span>Total</span><span>${Inti.rupiah(sale.total)}</span></div>
+          <div class="b"><span>${Inti.esc(sale.metode)}</span><span>${Inti.rupiah(sale.bayar)}</span></div>
+          ${sale.metode === 'Tunai' ? `<div class="b"><span>Kembalian</span><span>${Inti.rupiah(sale.kembali)}</span></div>` : ''}
+          <div class="g"></div><div class="t">Terima kasih</div>
+        </body></html>`);
+        win.document.close(); win.focus(); win.print();
+      });
+    };
+
+    const simpanKasir = () => {
+      const cart = state.keranjang.filter((x) => x.jumlah > 0);
+      if (!cart.length) { Inti.toast('Keranjang masih kosong', 'err'); return; }
+      for (const x of cart) {
+        const m = menuKasir.find((y) => y.id === x.menuId);
+        if (m && stokTerlacak(m) && x.jumlah > Number(m.stok)) {
+          Inti.toast('Stok ' + m.nama + ' tidak cukup', 'err'); return;
+        }
+      }
+      const h = hitungKasir();
+      if (h.tunai && h.bayar < h.total) { Inti.toast('Uang diterima masih kurang', 'err'); return; }
+      const sale = {
+        id: Data.uid('pj'), waktu: new Date().toISOString(),
+        item: cart.map((x) => ({ ...x })),
+        subtotal: h.sub, diskon: h.diskon, total: h.total,
+        metode: state.kasirMetode, bayar: h.bayar, kembali: h.kembali,
+      };
+      const lama = cariCatatan(state.tgl);
+      const itemBaru = (lama && Array.isArray(lama.item) ? lama.item : []).map((x) => ({ ...x }));
+      for (const x of cart) {
+        const sama = itemBaru.find((y) =>
+          (x.menuId && y.menuId === x.menuId) ||
+          String(y.nama || '').trim().toLowerCase() === String(x.nama || '').trim().toLowerCase());
+        if (sama) sama.jumlah = (Number(sama.jumlah) || 0) + x.jumlah;
+        else itemBaru.push({ menuId: x.menuId, nama: x.nama, jumlah: x.jumlah, harga: x.harga });
+      }
+      simpanCatatan({
+        id: (lama && lama.id) || Data.uid('ct'),
+        tgl: state.tgl,
+        omzet: (Number(lama && lama.omzet) || 0) + h.total,
+        pengeluaran: Number(lama && lama.pengeluaran) || 0,
+        jumlahTransaksi: (Number(lama && lama.jumlahTransaksi) || 0) + 1,
+        item: itemBaru,
+        catatan: (lama && lama.catatan) || '',
+        penjualan: [...((lama && lama.penjualan) || []), sale],
+        dicatat: new Date().toISOString(),
+      });
+      state.keranjang = [];
+      state.kasirDiskon = 0;
+      state.kasirBayar = 0;
+      state.kasirMetode = 'Tunai';
+      state.draf = null;
+      Inti.toast('Penjualan tersimpan', 'ok');
+      render();
+      tampilkanStruk(sale);
+    };
+
+    const pasangKasir = () => {
+      Inti.qa('[data-pindah="menu"]', root).forEach((b) =>
+        b.addEventListener('click', () => pindah('menu')));
+      Inti.qa('[data-kasir-menu]', root).forEach((b) =>
+        b.addEventListener('click', () => {
+          const m = menuKasir.find((x) => x.id === b.dataset.kasirMenu);
+          if (!m) return;
+          const x = state.keranjang.find((y) => y.menuId === m.id);
+          if (m && stokTerlacak(m) && x && x.jumlah >= Number(m.stok)) {
+            Inti.toast('Stok ' + m.nama + ' tidak cukup', 'err'); return;
+          }
+          if (x) x.jumlah++;
+          else state.keranjang.push({ menuId: m.id, nama: m.nama, harga: Number(m.harga) || 0, jumlah: 1 });
+          gambarKeranjang(); perbaruiTombolKasir();
+        }));
+      gambarKeranjang();
+      perbaruiTombolKasir();
+    };
 
     root.innerHTML = `
       <div class="card">
@@ -290,6 +558,8 @@
         ${Inti.ikon('alert', '', 18)}
         <span><b>${rendah.length} bahan/menu menipis.</b> ${Inti.esc(rendah.slice(0, 3).map((m) => m.nama).join(', '))}${rendah.length > 3 ? ', …' : ''}. Buka tab <b>Menu</b> untuk menambah stok.</span>
       </div>` : ''}
+
+      ${htmlKasir}
 
       <div class="card">
         <div class="card__head"><h3>Pendapatan & Pengeluaran</h3></div>
@@ -333,6 +603,7 @@
       </button>
     `;
 
+    pasangKasir();
     pasangUang(Inti.q('#omzet', root));
     pasangUang(Inti.q('#pengeluaran', root));
 

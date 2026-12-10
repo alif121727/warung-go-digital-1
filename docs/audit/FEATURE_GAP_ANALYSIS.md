@@ -52,6 +52,7 @@ dari kode yang benar-benar ada dan diuji, bukan dari niat.
 | Ekspor CSV | Ada | Transaksi |
 | Ekspor PDF | Sebagian | Cetak A4 lewat peramban, bukan PDF ter-embed |
 | Ringkasan usaha berbasis aturan | Ada | `wawasan()` di `pemilik/app.js`: laba/pendapatan/pengeluaran bulan ini, stok menipis, produk terlaris, saran belanja; tanpa AI berbayar dan tanpa ramalan |
+| Kasir cepat (POS) | Ada | Keranjang dari menu, diskon, tunai/kembalian, QRIS/transfer/e-wallet, struk cetak, stok otomatis. Menulis ke catatan harian yang sama. |
 | Utang & piutang | Ada | `db.utang[]`: catat utang/piutang, jatuh tempo, tandai lunas, total belum lunas, peringatan lewat tempo. Pengingat, bukan pembukuan otomatis. |
 | Cadangan otomatis & pemulihan | Ada | `Data.buatPenyimpanan`: migrasi versi 2, salinan `-cadangan` sebelum impor/hapus, salinan `-rusak-*` untuk data korup, tombol **Cadangan terakhir** |
 | Offline-first | Ada | `localStorage`, tanpa server |
