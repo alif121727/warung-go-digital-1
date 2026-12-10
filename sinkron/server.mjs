@@ -292,7 +292,14 @@ const server = createServer(async (req, res) => {
 
     if (sub === 'laporan' && req.method === 'GET') {
       if (!bolehBaca) return kirim(res, 401, { ok: false, pesan: 'Kunci baca tenant salah.' });
-      return kirim(res, 200, { ok: true, data: await muatDataTenant(t.id) });
+      const daftar = await muatDataTenant(t.id);
+      return kirim(res, 200, {
+        ok: true,
+        jumlah: daftar.length,
+        laporan: daftar.map((d) => ({
+          wgd: 1, jenis: 'laporan-harian', dibuat: d.diterima, warung: d.warung, catatan: d.catatan,
+        })),
+      });
     }
 
     return kirim(res, 404, { ok: false, pesan: 'Jalur tenant tidak dikenali.' });

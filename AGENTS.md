@@ -1308,7 +1308,7 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   diagnostik hanya hitungan, tanpa nama/WA pelanggan atau kunci. Uji
   `uji/uji-dev.py`.
 - Uji baru: `uji-pemasok` 25, `uji-audit` 13, `uji-audit-admin` 11,
-  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 19.
+  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 19, `uji-tenant-klien` 7.
 - **Belum**: multi-outlet, backend produksi (Supabase/Firebase/hosting),
   menu/pesanan lewat jalur tenant v1. Jangan menyebut SaaS multi-outlet
   sampai model per outlet dan laporannya benar-benar ada.

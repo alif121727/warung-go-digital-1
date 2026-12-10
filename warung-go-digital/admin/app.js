@@ -715,6 +715,7 @@
     render();
 
     // Sinkron otomatis: tarik laporan dari server secara berkala (bila alamat diisi).
+    Sinkron.aturPeran('pengelola');
     Sinkron.pasangAutoTarik((hasil) => {
       if (!hasil.ok) return;
       const r = imporDariSinkron(hasil.daftar);

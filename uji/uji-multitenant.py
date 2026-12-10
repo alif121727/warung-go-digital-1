@@ -80,7 +80,7 @@ try:
     kode, isi = minta("POST", f"/api/v1/tenant/{a['id']}/laporan", laporan(a["id"], "Warung A"), kunci=a["kunciTulis"])
     cek("laporan: A bisa menulis", kode == 200 and isi.get("jumlahHari") == 1, kode)
     kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/laporan", kunci=a["kunciBaca"])
-    cek("laporan: A bisa membaca", kode == 200 and len(isi.get("data", [])) == 1)
+    cek("laporan: A bisa membaca", kode == 200 and len(isi.get("laporan", [])) == 1)
     kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/laporan", kunci=b["kunciBaca"])
     cek("isolasi: kunci B tidak bisa baca A", kode == 401, kode)
     kode, isi = minta("POST", f"/api/v1/tenant/{b['id']}/laporan", laporan(b["id"], "Warung B"), kunci=a["kunciTulis"])

@@ -55,8 +55,10 @@ const Sinkron = (() => {
 
   const alamatApi = (jalur) => {
     const dasar = setelan.alamat.replace(/\/+$/, '');
-    const tenant = setelan.tenant ? '/api/v1/tenant/' + encodeURIComponent(setelan.tenant) : '';
-    return dasar + tenant + jalur;
+    if (!setelan.tenant) return dasar + jalur;
+    // Jalur tenant tidak memakai awalan /api lagi: /api/laporan → /laporan.
+    return dasar + '/api/v1/tenant/' + encodeURIComponent(setelan.tenant)
+      + jalur.replace(/^\/api/, '');
   };
 
   const kunciDipakai = () => (peran === 'pengelola' ? setelan.kunciBaca : setelan.kunci);

@@ -2165,6 +2165,7 @@
     render();
 
     // Kirim otomatis ke server sinkron (bila pengelola memberi alamat).
+    Sinkron.aturPeran('pemilik');
     Sinkron.pasangAutoKirim(laporanSinkron);
 
     // Pesanan masuk + notifikasi pembayaran. Saat pesanan baru tiba,
