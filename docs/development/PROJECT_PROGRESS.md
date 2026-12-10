@@ -178,6 +178,10 @@ tetap hijau.
   - `POST /api/v1/tenant/:id/laporan` (kunci tulis tenant).
   - `GET /api/v1/tenant/:id/laporan` (kunci baca tenant).
   - `GET /api/v1/tenant/:id/status` (kunci baca atau tulis).
+  - `POST /api/v1/tenant/:id/menu-publik` dan `GET /api/v1/tenant/:id/menu`
+    (menu etalase; GET publik untuk pelanggan).
+  - `POST /api/v1/tenant/:id/pesanan` (publik), `GET .../pesanan` dan
+    `POST .../pesanan-ubah` (kunci baca/tulis).
 - Data tiap tenant disimpan di `tenant-<id>.json` terpisah; kunci tenant A
   tidak bisa membaca/menulis tenant B.
 - `KUNCI_ADMIN` wajib dipasang; tanpa itu pembuatan tenant ditolak 503.
@@ -205,6 +209,6 @@ tetap hijau.
   terpisah; menambah daftar outlet tanpa itu hanya kosmetik.
 - **Backend produksi belum** dideploy. Fondasi multi-tenant ada di server
   Node lokal; Supabase/Firebase/hosting tetap keputusan pemilik.
-- Jalur tenant v1 baru mencakup laporan; menu publik dan pesanan masih lewat
-  jalur lama.
+- Jalur tenant v1 mencakup laporan, menu, dan pesanan. Data jalur lama yang
+  sudah ada belum dimigrasikan otomatis ke tenant.
 - Log audit masih lokal, bukan audit server yang tahan manipulasi.
