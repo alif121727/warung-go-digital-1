@@ -226,6 +226,9 @@ const server = createServer(async (req, res) => {
     if (!kunciCocok(String(req.headers['x-kunci-admin'] || ''), KUNCI_ADMIN)) {
       return kirim(res, 401, { ok: false, pesan: 'Kunci admin salah.' });
     }
+    if (!batasi(ipDari(req), 'tenant-buat', 20, 60_000)) {
+      return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak permintaan. Coba lagi sebentar.' });
+    }
     let isi;
     try { isi = await bacaBadan(req); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
     const nama = String(isi.nama || '').trim().slice(0, 80);
