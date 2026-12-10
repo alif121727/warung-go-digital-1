@@ -178,3 +178,42 @@ function flag(msg) {
 
 /* ── Year ──────────────────────────────────────────────── */
 document.getElementById("year").textContent = new Date().getFullYear();
+
+
+/* ── Navigasi aktif + kembali ke atas ──────────────────── */
+const tautanNav = [...document.querySelectorAll('.menu a[href^="#"]')]
+  .filter((a) => {
+    const t = document.querySelector(a.getAttribute("href"));
+    // Hanya bagian utama. Tautan seperti "Unduh APK" menunjuk blok di dalam
+    // bagian lain, jadi ia tidak boleh mengambil alih penanda navigasi.
+    return t && t.tagName === "SECTION";
+  });
+const bagianNav = tautanNav
+  .map((a) => document.querySelector(a.getAttribute("href")))
+  .filter(Boolean);
+
+if (bagianNav.length && "IntersectionObserver" in window) {
+  const pengamatNav = new IntersectionObserver((entries) => {
+    // Hanya satu tautan boleh aktif. Sebelumnya setiap bagian yang menyentuh
+    // pita pengamat menyalakan tautannya sendiri, jadi dua garis aktif bisa
+    // muncul sekaligus.
+    const terlihat = entries.filter((e) => e.isIntersecting)
+      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+    if (!terlihat) return;
+    tautanNav.forEach((a) =>
+      a.classList.toggle("is-active", a.getAttribute("href") === `#${terlihat.target.id}`)
+    );
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  bagianNav.forEach((s) => pengamatNav.observe(s));
+}
+
+const keAtas = document.getElementById("keAtas");
+if (keAtas) {
+  const perbarui = () => keAtas.classList.toggle("tampil", window.scrollY > 600);
+  window.addEventListener("scroll", perbarui, { passive: true });
+  perbarui();
+  keAtas.addEventListener("click", () => {
+    const kurangi = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: kurangi ? "auto" : "smooth" });
+  });
+}

@@ -9,7 +9,7 @@
       "meta_deskripsi": "Warung Go Digital membuatkan QR menu, katalog WhatsApp, profil Google Maps, dan QR ulasan bintang untuk warung & UMKM. Beres dalam satu kunjungan.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 1215113,
+      "byte_terkirim": 1222533,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -59,6 +59,7 @@
         "H3:Pasang di HP (aplikasi mandiri)",
         "H2:Angka yang kami kejar",
         "H3:Target pasar kami",
+        "H3:Corong pemasaran",
         "H2:Warung Anda bisa mulai terlihat hari ini.",
         "H3:Hubungi langsung",
         "H2:Apa itu Warung Go Digital?",
@@ -107,8 +108,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 296,
-      "dom_content_ms": 296
+      "lcp_ms": 252,
+      "dom_content_ms": 252
     },
     {
       "nama": "unduh",
@@ -118,7 +119,7 @@
       "meta_deskripsi": "Unduh aplikasi Warung Go Digital untuk Android (APK) dan iPhone/iPad (IPA). Gratis, tetap jalan tanpa internet setelah dipasang.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 266433,
+      "byte_terkirim": 267074,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -189,8 +190,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 213,
-      "dom_content_ms": 213
+      "lcp_ms": 187,
+      "dom_content_ms": 187
     },
     {
       "nama": "privasi",
@@ -200,7 +201,7 @@
       "meta_deskripsi": "Kebijakan privasi aplikasi dan situs Warung Go Digital: data disimpan di perangkat Anda, tidak ada pelacakan, tidak ada iklan.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 229582,
+      "byte_terkirim": 234323,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -258,8 +259,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 30,
-      "dom_content_ms": 30
+      "lcp_ms": 28,
+      "dom_content_ms": 28
     },
     {
       "nama": "panel-mitra",
@@ -316,8 +317,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 63,
-      "dom_content_ms": 63
+      "lcp_ms": 65,
+      "dom_content_ms": 65
     },
     {
       "nama": "pemilik",
@@ -374,8 +375,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 53,
-      "dom_content_ms": 53
+      "lcp_ms": 52,
+      "dom_content_ms": 52
     },
     {
       "nama": "pengelola",
@@ -432,8 +433,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 52,
-      "dom_content_ms": 52
+      "lcp_ms": 45,
+      "dom_content_ms": 45
     }
   ],
   "tautan_internal": [

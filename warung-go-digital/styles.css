@@ -96,7 +96,11 @@ h1, h2, h3, h4 {
   font-weight: 700;
 }
 h1 { font-size: clamp(2.75rem, 7.2vw, 5rem); font-weight: 800; }
-h2 { font-size: clamp(1.95rem, 4.4vw, 3.05rem); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+h2 { font-size: clamp(1.95rem, 4.4vw, 3.05rem); letter-spacing: -.035em; }
+h3 { letter-spacing: -.02em; }
+::selection { background: var(--amber); color: var(--ink); }
 h3 { font-size: 1.22rem; letter-spacing: -.02em; }
 
 /* aksen serif italic */
@@ -220,7 +224,22 @@ h1 em, h2 em, .contact__head h2 em {
 
 /* ── Layout ───────────────────────────────────────────── */
 .wrap { max-width: var(--wrap); margin: 0 auto; padding-inline: var(--gutter); }
-.sec { padding-block: clamp(4.5rem, 10vw, 8rem); }
+.sec { padding-block: clamp(4.8rem, 10vw, 8.5rem); }
+/* Nomor bagian hantu: memberi irama editorial, bukan sekadar tumpukan kartu.
+   Dekoratif saja — tidak masuk pohon aksesibilitas karena pseudo-elemen. */
+main { counter-reset: bagian; }
+.sec { counter-increment: bagian; }
+.sec .head, .sec .target__copy { position: relative; }
+.sec .head::before, .sec .target__copy::before {
+  content: counter(bagian, decimal-leading-zero);
+  position: absolute; right: 0; top: -.55em;
+  font-family: var(--f-display); font-weight: 800;
+  font-size: clamp(4.5rem, 9vw, 8rem); line-height: 1;
+  letter-spacing: -.06em; color: currentColor; opacity: .05;
+  pointer-events: none; user-select: none;
+}
+.sec--dark .head::before, .sec--dark .target__copy::before { opacity: .08; }
+@media (max-width: 900px) { .sec .head::before, .sec .target__copy::before { display: none; } }
 .sec--light { background: var(--paper); }
 .sec--cream { background: var(--cream); }
 .sec--dark  { background: var(--ink); color: var(--t-onDark); }
@@ -263,7 +282,9 @@ h1 em, h2 em, .contact__head h2 em {
 }
 .sec--dark h2, .sec--dark h3 { color: var(--cream); }
 
-.head { max-width: 660px; margin-bottom: clamp(2.2rem, 4vw, 3.4rem); }
+.head { max-width: 680px; margin-bottom: clamp(2.4rem, 4vw, 3.6rem); }
+.head h2 { max-width: 18ch; }
+.head--center h2 { margin-inline: auto; }
 .head--center { margin-inline: auto; text-align: center; }
 .head h2 { margin-bottom: .9rem; }
 .head p { color: var(--t-muted); font-size: 1.04rem; }
@@ -1064,4 +1085,82 @@ h1 em, h2 em, .contact__head h2 em {
 @media (prefers-reduced-motion: reduce) {
   .fx-aurora, .fx-ring::after, .maskot__img, .hero__maskot, .fx-tag i,
   .btn--amber::after { animation: none !important; }
+}
+
+
+/* ── Umpan balik fokus yang jelas ─────────────────────── */
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ── Tautan navigasi yang sedang dibaca ───────────────── */
+.menu a.is-active { color: var(--t-strong); }
+.menu a.is-active::after { width: 100%; }
+
+/* ── Kembali ke atas ──────────────────────────────────── */
+.ke-atas {
+  position: fixed; right: clamp(1rem, 2.5vw, 1.8rem);
+  bottom: calc(var(--safe-b) + 7.6rem); z-index: 40;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 50%; border: 1px solid rgba(245,165,36,.35);
+  background: rgba(13,26,18,.82); color: var(--amber);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px -14px rgba(0,0,0,.7);
+  cursor: pointer; opacity: 0; visibility: hidden; translate: 0 12px;
+  transition: opacity .28s var(--ease), translate .28s var(--ease),
+              visibility .28s, background .2s, border-color .2s;
+}
+.ke-atas.tampil { opacity: 1; visibility: visible; translate: 0 0; }
+.ke-atas:hover { background: var(--ink-2); border-color: var(--amber); }
+.ke-atas svg { width: 18px; height: 18px; }
+@media (prefers-reduced-motion: reduce) {
+  .ke-atas { transition: none; }
+}
+
+/* ── Corong pemasaran ─────────────────────────────────── */
+.funnel {
+  margin-top: clamp(2.4rem, 5vw, 3.6rem);
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(245,165,36,.08), transparent 55%),
+    rgba(255,255,255,.025);
+}
+.funnel__head {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: .4rem 1rem;
+  margin-bottom: 1.2rem;
+}
+.funnel__head h3 { font-size: 1.05rem; color: var(--cream); }
+.funnel__head span {
+  font-family: var(--f-mono); font-size: .62rem; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--t-onDark-2);
+}
+.funnel__steps { display: grid; gap: .55rem; list-style: none; }
+.funnel__steps li {
+  width: var(--w, 100%); min-width: min(100%, 260px);
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  justify-content: space-between; gap: .2rem .9rem;
+  padding: .7rem .95rem;
+  border: 1px solid rgba(245,165,36,.16);
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(245,165,36,.16), rgba(59,165,93,.10));
+  color: var(--t-onDark);
+  font-size: .86rem;
+  transition: border-color .25s var(--ease), background .25s var(--ease);
+}
+.funnel__steps li:hover { border-color: rgba(245,165,36,.45); }
+.funnel__steps b {
+  font-family: var(--f-display); font-weight: 700; color: var(--amber);
+  font-size: .9rem;
+}
+.funnel__note {
+  margin-top: 1rem; font-size: .78rem; color: var(--t-onDark-2);
+  max-width: 62ch;
+}
+@media (max-width: 620px) {
+  .funnel__steps li { width: 100%; }
 }

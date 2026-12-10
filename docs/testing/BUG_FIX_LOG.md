@@ -148,3 +148,27 @@
   versi 390 px (`shots/app-mobile-*.png`); `studio.css` menyembunyikan desktop
   dan memusatkan adegan pada `data-layout="tall"`.
 - **Verifikasi:** bingkai 12 dtk terisi penuh dari judul sampai kartu.
+
+### BUG-21 — Kilatan cahaya saat kursor menyentuh kartu
+
+- **Gejala:** permukaan kartu harga/fitur sempat tampak lebih terang seketika
+  saat kursor masuk, lalu meredup.
+- **Sebab:** cincin `.ax-ringkas` dan kilau `.ax-glide` memakai pseudo-elemen
+  `::after` yang sama. Aturan cincin memberi `opacity: 0`; hover menaikkannya
+  ke 1 tanpa transisi, sehingga gradasi putih 28% muncul dalam satu bingkai.
+- **Perbaikan:** cincin pindah ke `::before`, kilau tetap di `::after` dengan
+  `opacity: 0` + transisi 0,38 dtk, intensitas putih 14%, cincin 1 px 55%.
+- **Verifikasi:** opacity kilau 0 pada 16 ms (sebelumnya 1), 0,41 pada 60 ms,
+  0,99 pada 320 ms; sapuan tetap berjalan. Dijaga 5 uji baru di
+  `uji/uji-animasi.py` (197/197).
+
+### BUG-22 — Dua tautan navigasi aktif sekaligus
+
+- **Gejala:** garis bawah muncul di "Paket" dan "Cerita" (atau "Target" dan
+  "Aplikasi") pada saat yang sama.
+- **Sebab:** pengamat menyalakan tautan tiap bagian yang menyentuh pita,
+  tanpa mematikan yang lain; `#unduh-apk` juga dianggap bagian.
+- **Perbaikan:** hanya satu tautan aktif, dipilih dari rasio irisan terbesar,
+  dan hanya untuk tautan yang menunjuk `<section>`.
+- **Verifikasi:** `#layanan`→Paket, `#cara`→Cara Kerja, `#target`→Target,
+  `#kontak`→Kontak; tidak ada dua garis aktif.

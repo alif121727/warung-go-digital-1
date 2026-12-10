@@ -54,7 +54,19 @@ Rincian: `docs/audit/`.
 - `aria-label` tombol tong sampah dan input impor.
 - Tautan "Buat akun" diberi padding 6 px (tinggi 31 px).
 
-### Tampilan
+### Tampilan & interaksi
+- **Kilatan hover diperbaiki**: cincin dan kilau kartu dulu berebut
+  `::after`, sehingga gradasi putih muncul seketika (opacity 0→1 dalam satu
+  bingkai). Cincin kini di `::before`, kilau di `::after` dengan fade 0,38 dtk,
+  intensitas 28% → 14%. Rincian: `docs/audit/VISUAL_INTERACTION_AUDIT.md`.
+- Sorotan kursor diredam (alpha 13% → 7%, radius 240 → 300 px).
+- `.tile`, `.price`, `.inno__card` mendapat transisi 280 ms; efek hover mati
+  di layar sentuh.
+- Nomor bagian hantu 01–10 memberi irama editorial.
+- Corong pemasaran di bagian Target: empat batang mengecil dari kunjungan
+  sampai naik paket, dengan catatan "target kerja, bukan janji hasil".
+- Tipografi: `text-wrap: balance/pretty`, judul dirapatkan, lebar 18ch.
+- Navigasi aktif tunggal + tombol kembali ke atas (muncul setelah 600 px).
 - Tab menu tidak lagi memakai margin negatif; tombol aksi `nowrap`.
 - Dasbor video memakai bingkai 16:9 penuh (1080×675); potongan 9:16 memakai
   tangkapan aplikasi 390 px di dalam bingkai ponsel.
@@ -77,7 +89,23 @@ Rincian: `docs/audit/`.
 
 ## 4. Tangkapan layar
 
-Beranda (1440 px):
+Beranda (1440 px) setelah penyempurnaan visual:
+
+![Beranda 1440](../docs/visual/landing-2026-12-09-hero.jpg)
+
+Corong pemasaran (1440 px):
+
+![Corong pemasaran](../docs/visual/landing-2026-12-09-funnel.jpg)
+
+Bagian cara kerja (1440 px):
+
+![Cara kerja](../docs/visual/landing-2026-12-09-cara.jpg)
+
+Corong pemasaran (390 px):
+
+![Corong pemasaran mobile](../docs/visual/landing-2026-12-09-funnel-mobile.jpg)
+
+Beranda (1440 px, sebelum penyempurnaan):
 
 ![Beranda 1440](tangkapan/beranda-1440.jpg)
 
@@ -99,10 +127,12 @@ Halaman unduh:
 
 ## 5. Hasil uji
 
-- **±1.174 uji, 0 gagal** (rincian: `docs/testing/TEST_RESULTS.md`).
+- **±1.179 uji, 0 gagal** (rincian: `docs/testing/TEST_RESULTS.md`).
 - Audit 6 halaman × 7 lebar: 0 galat konsol, 0 permintaan gagal,
   0 overflow, 0 target sentuh < 24 px di landing/aplikasi.
-- LCP beranda 333 ms pada server lokal.
+- LCP beranda 252 ms pada server lokal (audit terakhir).
+- Uji khusus kilatan hover: opacity kilau 0 pada 16 ms, 0,41 pada 60 ms,
+  0,99 pada 320 ms — tidak ada lompatan satu bingkai.
 
 ## 6. Perbandingan performa
 

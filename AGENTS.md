@@ -392,7 +392,7 @@ digeser samping. Uji anti-geser samping: `uji/uji-landing.py`.
 
 ### Aturan lapisan gerak (`ax-`)
 
-Tiga belas aturan yang gampang dilanggar dan akibatnya tidak kelihatan sampai
+Lima belas aturan yang gampang dilanggar dan akibatnya tidak kelihatan sampai
 seseorang mengeluh. Uji semuanya ada di `uji/uji-animasi.py`.
 
 1. **Pakai `translate`/`scale`, jangan `transform`, untuk kemunculan.**
@@ -474,7 +474,18 @@ seseorang mengeluh. Uji semuanya ada di `uji/uji-animasi.py`.
     diam-diam tidak bekerja. `animasi.js` karena itu melewati elemen
     ber-`ax-reveal` dan anak langsung wadah ber-`ax-stagger`. Kedalaman 3D
     pada anak wadah berjenjang juga dilewati, dengan alasan yang sama.
-13. **Ubah efek gerak harus disertai sidik jari tata letak.** Bandingkan
+13. **Satu pseudo-elemen, satu pemilik.** Cincin hover memakai `::before`,
+    kilau `.ax-glide` memakai `::after`. Dulu keduanya memakai `::after`;
+    aturan cincin memberi `opacity: 0`, lalu hover menaikkannya ke 1 tanpa
+    transisi, sehingga gradasi putih 28% muncul dalam satu bingkai — terbaca
+    sebagai kilatan cahaya. Kilau sekarang `opacity: 0` + transisi 0,38 dtk,
+    intensitas 14%, cincin 1 px. Jangan menyatukan keduanya lagi. Dijaga
+    `uji/uji-animasi.py` (197 uji).
+
+14. **Efek hover mati di layar sentuh.** Bungkus dengan
+    `@media (hover: none)`; tanpa itu efek menempel setelah ketukan.
+
+15. **Ubah efek gerak harus disertai sidik jari tata letak.** Bandingkan
     posisi setiap elemen sebelum dan sesudah (versi lama vs baru, dua putaran
     bergantian untuk membatalkan derau pemuatan font). Tata letak harus
     identik. Dua percobaan awal gagal di sini: padding pada ikon emoji
