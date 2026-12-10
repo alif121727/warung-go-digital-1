@@ -646,7 +646,7 @@ const App = (() => {
 
   /* Isi berkas menu terbit. Memuat nama, WA, dan menu — tanpa data pribadi
      lain (tanpa transaksi, tanpa catatan harian). */
-  const berkasMenu = (w, server = '') => {
+  const berkasMenu = (w, server = '', tenant = '') => {
     const foto = {};
     for (const f of Store.where('foto', (x) => x.warungId === w.id && x.dataUrl)) {
       const kunci = f.nama.toLowerCase().replace(/\s*—\s*foto\s*\d+$/, '').trim();
@@ -657,6 +657,7 @@ const App = (() => {
       jenis: 'menu-publik',
       dibuat: new Date().toISOString(),
       server: String(server || '').replace(/\/+$/, ''),
+      tenant: String(tenant || '').trim(),
       warung: {
         id: w.id, nama: w.nama, pemilik: w.pemilik, wa: w.wa, alamat: w.alamat,
         kategori: w.kategori, placeId: w.placeId,
@@ -757,7 +758,8 @@ const App = (() => {
   const terbitkanMenu = (w) => {
     const setelanTerbit = typeof Terbit !== 'undefined' ? Terbit.baca() : null;
     const serverTerbit = setelanTerbit && setelanTerbit.metode === 'server' ? setelanTerbit.server : '';
-    const isi = JSON.stringify(berkasMenu(w, serverTerbit), null, 2);
+    const tenantTerbit = setelanTerbit && setelanTerbit.metode === 'server' ? setelanTerbit.tenant : '';
+    const isi = JSON.stringify(berkasMenu(w, serverTerbit, tenantTerbit), null, 2);
     UI.unduh(namaBerkasMenu(w), isi, 'application/json');
 
     const tujuan = situsPublik() + 'menu/' + namaBerkasMenu(w);
@@ -833,6 +835,7 @@ const App = (() => {
         <div id="t-bagian-server">
           <div class="form-grid">
             <div class="field full"><label>Alamat server sinkron</label><input class="inp mono" id="t-server" value="${UI.esc(s.server)}" placeholder="https://contoh.id"></div>
+            <div class="field full"><label>ID tenant (kosongkan untuk jalur lama)</label><input class="inp mono" id="t-tenant" value="${UI.esc(s.tenant || '')}" placeholder="warung-bu-tini"></div>
             <div class="field full"><label>Kunci tulis server</label><input class="inp mono" id="t-kunci" type="password" placeholder="KUNCI_TULIS"></div>
           </div>
           <div class="note note--info" style="margin-top:10px">${UI.icon('info')}
@@ -865,6 +868,7 @@ const App = (() => {
             cabang: UI.q('#t-cabang', box).value.trim() || 'main',
             folder: UI.q('#t-folder', box).value.trim(),
             server: UI.q('#t-server', box).value.trim(),
+            tenant: UI.q('#t-tenant', box).value.trim(),
             kunciServer: UI.q('#t-kunci', box).value.trim() || lamaS.kunciServer,
             token: token || lamaS.token,
           });
@@ -882,6 +886,7 @@ const App = (() => {
             cabang: UI.q('#t-cabang', box).value.trim() || 'main',
             folder: UI.q('#t-folder', box).value.trim(),
             server: UI.q('#t-server', box).value.trim(),
+            tenant: UI.q('#t-tenant', box).value.trim(),
             kunciServer: UI.q('#t-kunci', box).value.trim() || lamaS.kunciServer,
             token: token || lamaS.token,
           });

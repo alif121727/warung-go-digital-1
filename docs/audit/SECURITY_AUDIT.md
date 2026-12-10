@@ -122,6 +122,10 @@ endpoint terbuka**.
   (`scrypt$N$r$p$salt$hash`); kunci asli hanya dikembalikan sekali saat tenant
   dibuat. Registry lama dimigrasikan otomatis saat server dimuat. Tetap perlu
   HTTPS dan perlindungan berkas server.
+- **Menu publik dan pesanan tenant** memakai berkas terpisah
+  (`tenant-<id>-menu.json`, `tenant-<id>-pesanan.json`). Kunci tenant A ditolak
+  401 saat membaca/mengubah data tenant B. `POST pesanan` tetap terbuka untuk
+  pelanggan, dengan validasi bentuk, batas 60 item, dan pembatasan laju.
 - **Belum ada HTTPS/domain produksi**; server contoh berjalan di HTTP lokal.
 - **Audit masih lokal** dan bisa diubah pemegang perangkat. Bukan audit
   server tahan manipulasi.

@@ -24,7 +24,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-sinkron.py` | **23 / 23 lulus** | Kunci baca/tulis, upsert |
 | `uji-ios.py` | **44 / 44 lulus** | Panduan iPhone/iPad |
 | `uji-cerita.py` | **42 / 42 lulus** | Enam adegan video |
-| `uji-terbit-otomatis.py` | **14 / 14 lulus** | Pemicu `Store.padaUbah` |
+| `uji-terbit-otomatis.py` | **18 / 18 lulus** | Pemicu `Store.padaUbah`, jalur tenant |
 | `uji-qr.py` | **9 / 9 lulus** | QR dibuat & didekode ulang |
 | `uji-native.py` | **19 / 19 lulus** | Jembatan Capacitor |
 | `uji-pembuka-apk.py` | **11 / 11 lulus** | Tautan folder di WebView |
@@ -93,12 +93,12 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-audit-admin.py` | 11/11 | Audit pengelola |
 | `uji-pelanggan.py` | 17/17 | Pelanggan & poin |
 | `uji-dev.py` | 14/14 | Developer Center & ekspor aman |
-| `uji-multitenant.py` | 23/23 | Isolasi tenant, hash kunci, migrasi registry lama |
-| `uji-tenant-klien.py` | 7/7 | Pemilik kirim & pengelola tarik lewat tenant |
+| `uji-multitenant.py` | 31/31 | Isolasi tenant, hash kunci, migrasi, menu & pesanan |
+| `uji-tenant-klien.py` | 12/12 | Pemilik kirim, pengelola tarik, menu & pesanan |
 | `uji-sinkron.py` | 23/23 | Sinkron lama tetap jalan |
 | `uji-masuk.py` | 69/69 | Gerbang masuk & peran |
 
-- **Total sesi ini: 573 uji**, 0 gagal.
+- **Total sesi ini: 590 uji**, 0 gagal.
 - Uji baru menulis datanya sendiri; tidak bergantung data contoh.
 - Semua suite memakai Chromium `/usr/bin/chromium` melalui Playwright dan
   server statis `http://localhost:12000/warung-go-digital/`.

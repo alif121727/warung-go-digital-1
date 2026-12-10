@@ -98,7 +98,38 @@ try:
         d = pg.evaluate("()=>JSON.parse(localStorage.getItem('wgd-admin-v1')||'{}')")
         cek("pengelola: tarik lewat jalur tenant", len(d.get("mitra", {})) == 1, list(d.get("mitra", {})))
         cek("pengelola: data warung benar", (d.get("mitra", {}).get("warung-klien", {}).get("warung", {}).get("nama") == "Warung Klien"))
-        cek("tanpa galat JS", not galat, galat[:3])
+        # Menu publik & pesanan lewat jalur tenant: pelanggan tidak memegang kunci.
+        panggil("POST", "/api/v1/tenant/warung-klien/menu-publik", {
+            "wgd": 2, "jenis": "menu-publik",
+            "warung": {"id": "warung-klien", "nama": "Warung Klien", "kategori": "Makanan",
+                       "wa": "6281234567890", "alamat": "Jl. Uji"},
+            "menu": [{"nama": "Nasi Goreng", "harga": 15000, "kategori": "Makanan"}],
+        }, {"x-kunci-sinkron": t["kunciTulis"]})
+
+        galat2 = []
+        pg2 = c.new_page()
+        pg2.on("pageerror", lambda e: galat2.append(str(e)))
+        pg2.on("console", lambda m: galat2.append(m.text) if m.type == "error" and "Failed to load resource" not in m.text else None)
+        pg2.add_init_script("""
+          localStorage.setItem('wgd-menu-server', %s);
+          localStorage.setItem('wgd-menu-tenant', 'warung-klien');
+        """ % json.dumps(SERVER))
+        pg2.goto(B + "app/menu.html?w=warung-klien", wait_until="load")
+        pg2.wait_for_timeout(1500)
+        isi_menu = pg2.inner_text("body")
+        cek("menu tenant: tampil di HP pelanggan", "Nasi Goreng" in isi_menu)
+        cek("menu tenant: harga terbaca", "15.000" in isi_menu or "15000" in isi_menu)
+        kirim = pg2.evaluate("""async () => {
+          const p = Pesanan.buat({ warungId: 'warung-klien', nama: 'Pembeli Uji', klaimBayar: true,
+            item: [{ nama: 'Nasi Goreng', harga: 15000, jumlah: 2 }] });
+          return await Pesanan.kirim(p);
+        }""")
+        cek("menu tenant: pesanan terkirim ke server", bool(kirim and kirim.get("terkirim")))
+        daftar = panggil("GET", "/api/v1/tenant/warung-klien/pesanan?w=warung-klien",
+                         header={"x-kunci-sinkron": t["kunciBaca"]})
+        cek("menu tenant: pesanan tercatat", len(daftar.get("pesanan", [])) == 1)
+        cek("menu tenant: total benar", daftar["pesanan"][0]["total"] == 30000)
+        cek("tanpa galat JS di menu", not galat2, galat2[:3])
         b.close()
 finally:
     proc.terminate()

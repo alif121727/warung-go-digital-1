@@ -183,7 +183,7 @@ tetap hijau.
 - `KUNCI_ADMIN` wajib dipasang; tanpa itu pembuatan tenant ditolak 503.
 - Jalur lama `/api/laporan` tetap hidup. `bersama/sinkron.js` dan kedua tab
   Sinkron punya isian **ID tenant (opsional)**.
-- Uji: `uji/uji-multitenant.py` **23/23** (termasuk hash kunci & migrasi registry lama), `uji/uji-tenant-klien.py` **7/7** (pemilik kirim & pengelola tarik lewat tenant), `uji/uji-sinkron.py` **23/23**.
+- Uji: `uji/uji-multitenant.py` **31/31** (hash kunci, migrasi registry lama, menu & pesanan tenant), `uji/uji-tenant-klien.py` **12/12** (pemilik kirim, pengelola tarik, pelanggan buka menu & pesan lewat tenant), `uji/uji-sinkron.py` **23/23**.
 
 ### Tambahan sesi ini
 
@@ -196,6 +196,8 @@ tetap hijau.
   `uji/uji-dev.py` **14/14**.
 - Tangkapan: `docs/visual/pemilik-pemasok-2026-12-09.jpg`.
 - Panduan onboarding tenant: `docs/development/SAAS_ONBOARDING.md`.
+- Menu publik & pesanan kini punya jalur tenant v1; `Terbit` dan `Pesanan`
+  memakai ID tenant bila diisi, tanpa mengubah jalur lama.
 
 ### Batas yang masih ada
 

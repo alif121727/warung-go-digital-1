@@ -18,6 +18,7 @@ BASE = "http://localhost:12000/warung-go-digital/app/"
 hasil = []
 terkirim = []          # isi berkas yang sampai ke "GitHub"
 sinkron_terkirim = []  # isi berkas yang sampai ke "server sinkron"
+sinkron_jalur = []     # URL yang dipanggil ke server sinkron
 
 
 def cek(nama, ok, ket=""):
@@ -49,6 +50,7 @@ with sync_playwright() as p:
     def sinkron(route):
         isi = json.loads(route.request.post_data or "{}")
         sinkron_terkirim.append(isi)
+        sinkron_jalur.append(route.request.url)
         route.fulfill(status=200, content_type="application/json", body='{"ok":true}')
 
     pg.route("http://localhost:8999/**", sinkron)
@@ -130,6 +132,23 @@ with sync_playwright() as p:
         cek("cara server: jenis berkas benar", sinkron_terkirim[-1].get("jenis") == "menu-publik")
         cek("cara server: berisi menu terbaru",
             any(m["nama"] == "Menu Server" for m in sinkron_terkirim[-1]["menu"]))
+
+    # ═══ 6. Tenant: jalur v1 dan ID tenant ikut di berkas ═══
+    sinkron_terkirim.clear(); sinkron_jalur.clear()
+    pg.evaluate("""()=>Terbit.simpan({
+        metode:'server', server:'http://localhost:8999', tenant:'warung-uji', kunciServer:'k'})""")
+    pg.evaluate("""()=>{
+      const id = window.__w.id;
+      const w = Store.find('warung', id);
+      Store.update('warung', id, {menu:[...w.menu, {id:Store.uid('mn'), nama:'Menu Tenant', harga:7000, kategori:'Makanan'}]});
+      App.gambar();
+    }""")
+    pg.wait_for_timeout(4000)
+    cek("tenant: jalur v1 dipakai", bool(sinkron_jalur) and "/api/v1/tenant/warung-uji/menu-publik" in sinkron_jalur[-1], sinkron_jalur[-1:])
+    if sinkron_terkirim:
+        cek("tenant: ID tenant ikut di berkas", sinkron_terkirim[-1].get("tenant") == "warung-uji")
+        cek("tenant: menu terbaru terkirim", any(m["nama"] == "Menu Tenant" for m in sinkron_terkirim[-1]["menu"]))
+        cek("tenant: berkas tetap tanpa transaksi", "transaksi" not in sinkron_terkirim[-1] and "catatan" not in sinkron_terkirim[-1])
 
     cek("tanpa error konsol", not errs, str(errs[:2]))
     ctx.close()

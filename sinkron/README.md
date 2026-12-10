@@ -30,8 +30,14 @@ kosong.
 | `POST` | `/api/v1/tenant/:id/laporan` | tulis tenant |
 | `GET` | `/api/v1/tenant/:id/laporan` | baca tenant; balas `laporan[]` |
 | `GET` | `/api/v1/tenant/:id/status` | baca/tulis tenant |
+| `POST` | `/api/v1/tenant/:id/menu-publik` | tulis/baca tenant; terbitkan menu |
+| `GET` | `/api/v1/tenant/:id/menu` | publik; menu etalase + angka laris |
+| `POST` | `/api/v1/tenant/:id/pesanan` | publik; pelanggan membuat pesanan |
+| `GET` | `/api/v1/tenant/:id/pesanan?w=<id>` | baca/tulis tenant |
+| `POST` | `/api/v1/tenant/:id/pesanan-ubah` | baca/tulis tenant |
 
-Data tiap tenant di `tenant-<id>.json` (folder yang sama dengan `DATA`).
+Data tiap tenant di `tenant-<id>.json` (laporan), `tenant-<id>-menu.json`
+(menu publik), dan `tenant-<id>-pesanan.json` (pesanan).
 Kunci tenant disimpan sebagai hash scrypt; kunci asli hanya dikembalikan sekali
 saat tenant dibuat. Registry lama dimigrasikan saat server dimuat. Tetap
 jalankan di HTTPS dan lindungi berkas server. Belum ada klaim siap produksi.

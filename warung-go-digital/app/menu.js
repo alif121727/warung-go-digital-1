@@ -81,7 +81,11 @@
     const alamat = ((meta && meta.content.trim()) ||
       localStorage.getItem('wgd-menu-server') || '').replace(/\/+$/, '');
     if (!alamat) throw new Error('server belum diatur');
-    const r = await fetch(alamat + '/api/menu?id=' + encodeURIComponent(id), { cache: 'no-store' });
+    const tenant = String(localStorage.getItem('wgd-menu-tenant') || '').trim();
+    const jalur = tenant
+      ? '/api/v1/tenant/' + encodeURIComponent(tenant) + '/menu'
+      : '/api/menu?id=' + encodeURIComponent(id);
+    const r = await fetch(alamat + jalur, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json();
   };
@@ -457,6 +461,9 @@
     // pesanan bisa langsung dikirim ke pemilik tanpa pelanggan mengisi apa pun.
     if (d.server) {
       try { localStorage.setItem('wgd-menu-server', String(d.server).replace(/\/+$/, '')); } catch (e) { /* abaikan */ }
+    }
+    if (d.tenant) {
+      try { localStorage.setItem('wgd-menu-tenant', String(d.tenant).trim()); } catch (e) { /* abaikan */ }
     }
 
     document.title = 'Menu ' + w.nama + ' — Warung Go Digital';

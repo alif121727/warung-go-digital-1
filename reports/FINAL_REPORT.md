@@ -234,11 +234,14 @@ Empat butir peta jalan dikerjakan berurutan.
 | Backend multi-tenant | API v1, kunci & berkas per tenant, klien sinkron | 19/19, 7/7 |
 | Tambahan | Pelanggan/poin, Developer Center | 17/17, 14/14 |
 
-- Skema data **v4**; cache service worker **wgd-v30**.
-- Total uji sesi ini **569 lulus, 0 gagal**.
+- Skema data **v4**; cache service worker **wgd-v31**.
+- Total uji sesi ini **590 lulus, 0 gagal**.
 - Commit: `22f9d33` (fitur), `62ab907` (perbaikan jalur tenant),
-  `904516f` (batas laju + catatan keamanan).
+  `904516f` (batas laju), `19d3a3e` (hash kunci tenant), dan commit lanjutan
+  untuk isolasi menu/pesanan tenant.
+- Kunci tenant kini hash scrypt; menu publik dan pesanan punya jalur tenant
+  sendiri (`/api/v1/tenant/<id>/menu`, `/pesanan`).
 - **Belum selesai dan tidak diklaim selesai:** multi-outlet, backend produksi
   (Supabase/Firebase/hosting + HTTPS), menu/pesanan lewat jalur tenant v1,
-  dan audit server tahan manipulasi. Kunci tenant masih tersimpan apa adanya
-  di server contoh; untuk produksi harus di-hash.
+  dan audit server tahan manipulasi. Kunci tenant sudah di-hash, tetapi server
+  contoh belum layak produksi tanpa HTTPS, backup, dan pemantauan.

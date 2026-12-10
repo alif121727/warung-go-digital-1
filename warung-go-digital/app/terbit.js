@@ -35,6 +35,7 @@ const Terbit = (() => {
     cabang: 'main',
     folder: 'warung-go-digital/menu',
     server: '',
+    tenant: '',
     kunciServer: '',
     terakhir: null, // { waktu, id, ok, pesan }
   });
@@ -63,7 +64,7 @@ const Terbit = (() => {
 
   /* Isi berkas menu terbit — sama bentuknya dengan yang diunduh tangan.
      Hanya data etalase; tanpa transaksi dan tanpa catatan harian. */
-  const isiBerkas = (w, fotoDari, server = '') => {
+  const isiBerkas = (w, fotoDari, server = '', tenant = '') => {
     const foto = {};
     for (const f of fotoDari || []) {
       if (!f.dataUrl) continue;
@@ -77,6 +78,7 @@ const Terbit = (() => {
       // Alamat server ikut ditulis ke berkas menu supaya HP pelanggan tahu
       // ke mana mengirim pesanan, tanpa pelanggan mengisi apa pun.
       server: String(server || '').replace(/\/+$/, ''),
+      tenant: String(tenant || '').trim(),
       warung: {
         id: w.id, nama: w.nama, pemilik: w.pemilik, wa: w.wa, alamat: w.alamat,
         kategori: w.kategori, placeId: w.placeId || null,
@@ -144,14 +146,17 @@ const Terbit = (() => {
     const alamat = s.server.replace(/\/+$/, '');
     const kepala = { 'Content-Type': 'application/json' };
     if (s.kunciServer) kepala['x-kunci-sinkron'] = s.kunciServer;
-    const res = await fetch(alamat + '/api/menu-publik', {
+    const t = String(s.tenant || '').trim();
+    const awalan = t ? '/api/v1/tenant/' + encodeURIComponent(t) : '';
+    const res = await fetch(alamat + awalan + '/menu-publik', {
       method: 'POST', headers: kepala, body: JSON.stringify(isi),
     });
     if (!res.ok) {
       const pesan = await res.text();
       throw new Error(`Server menolak (${res.status}). ${pesan.slice(0, 160)}`);
     }
-    return { ok: true, jalur: '/api/menu?id=' + w.id, url: alamat + '/api/menu?id=' + w.id };
+    const jalur = t ? awalan + '/menu' : '/api/menu?id=' + w.id;
+    return { ok: true, jalur, url: alamat + jalur };
   };
 
   /* Terbitkan satu warung sekarang. Mengembalikan { ok, pesan }. */
@@ -162,7 +167,7 @@ const Terbit = (() => {
     }
     if (!w || !w.id) return { ok: false, pesan: 'Warung tidak sah.' };
 
-    const isi = isiBerkas(w, fotoDari, s.metode === 'server' ? s.server : '');
+    const isi = isiBerkas(w, fotoDari, s.metode === 'server' ? s.server : '', s.metode === 'server' ? s.tenant : '');
     try {
       const hasil = s.metode === 'github'
         ? await kirimGithub(s, w, isi)
@@ -199,7 +204,7 @@ const Terbit = (() => {
     const s = baca();
     return {
       aktif: aktif(), metode: s.metode, repo: s.repo, folder: s.folder,
-      cabang: s.cabang, server: s.server, terakhir: s.terakhir,
+      cabang: s.cabang, server: s.server, tenant: s.tenant, terakhir: s.terakhir,
       // Token tidak pernah dikembalikan utuh; hanya penanda ada/tidak.
       adaToken: Boolean(s.token),
     };

@@ -94,6 +94,29 @@ try:
     kode, isi = minta("POST", f"/api/v1/tenant/{a['id']}/laporan", laporan(a["id"], "Warung A"), kunci="salah")
     cek("isolasi: kunci tulis salah ditolak", kode == 401, kode)
 
+    menu = {"wgd": 2, "jenis": "menu-publik", "warung": {
+        "id": a["id"], "nama": "Warung A", "kategori": "Makanan", "wa": "6281234567890",
+    }, "menu": [{"nama": "Nasi Goreng", "harga": 15000, "kategori": "Makanan"}]}
+    kode, isi = minta("POST", f"/api/v1/tenant/{a['id']}/menu-publik", menu, kunci=a["kunciTulis"])
+    cek("menu tenant: A bisa menerbitkan", kode == 200 and isi.get("jumlahMenu") == 1, kode)
+    kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/menu")
+    cek("menu tenant: publik bisa membaca", kode == 200 and isi.get("warung", {}).get("nama") == "Warung A")
+    cek("menu tenant: membawa id tenant", isi.get("tenant") == a["id"])
+    kode, isi = minta("GET", f"/api/v1/tenant/{b['id']}/menu")
+    cek("menu tenant: B belum punya menu", kode == 404, kode)
+
+    pesanan = {"wgd": 3, "jenis": "pesanan", "id": "ps-a-1", "warungId": a["id"],
+               "nama": "Pembeli", "item": [{"nama": "Nasi Goreng", "harga": 15000, "jumlah": 2}]}
+    kode, isi = minta("POST", f"/api/v1/tenant/{a['id']}/pesanan", pesanan)
+    cek("pesanan tenant: publik bisa memesan", kode == 200 and isi.get("total") == 30000, kode)
+    kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/pesanan?w={a['id']}", kunci=a["kunciBaca"])
+    cek("pesanan tenant: pemilik bisa menarik", kode == 200 and len(isi.get("pesanan", [])) == 1, kode)
+    kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/pesanan?w={a['id']}", kunci=b["kunciBaca"])
+    cek("pesanan tenant: kunci B ditolak", kode == 401, kode)
+    kode, isi = minta("POST", f"/api/v1/tenant/{a['id']}/pesanan-ubah",
+                      {"id": "ps-a-1", "warungId": a["id"], "status": "lunas"}, kunci=a["kunciBaca"])
+    cek("pesanan tenant: status bisa diubah", kode == 200 and isi.get("status") == "lunas", kode)
+
     kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/status", kunci=a["kunciTulis"])
     cek("status: kunci tulis boleh", kode == 200 and isi.get("jumlahLaporan") == 1, kode)
     kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/status", kunci="salah")
@@ -113,7 +136,8 @@ try:
     cek("legacy: kirim laporan tetap jalan", kode == 200, kode)
 
     berkas = list(Path(tmp).glob("tenant-*.json"))
-    cek("berkas: data tenant terpisah", len(berkas) == 2 and "tenant-warung-a.json" in [x.name for x in berkas], [x.name for x in berkas])
+    nama_berkas = {x.name for x in berkas}
+    cek("berkas: data tenant terpisah", {"tenant-warung-a.json", "tenant-warung-a-menu.json", "tenant-warung-a-pesanan.json"} <= nama_berkas, sorted(nama_berkas))
     cek("berkas: tenant registry ada", (Path(tmp) / "tenant.json").exists())
 finally:
     proc.terminate()

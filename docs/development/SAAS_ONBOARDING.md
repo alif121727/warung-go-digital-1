@@ -47,8 +47,13 @@ dilindungi dan dijalankan di HTTPS.
 | ID tenant | `warung-bu-tini` |
 | Kunci | `kunciBaca` |
 
-Kosongkan ID tenant untuk memakai jalur lama `/api/laporan`. Jangan mencampur
-tenant dan jalur lama untuk warung yang sama.
+Di panel **Penerbitan Menu Otomatis** (tombol di jendela QR), pilih
+**Server sinkron**, isi alamat server, ID tenant, dan kunci tulis. Berkas menu
+yang dihasilkan memuat `tenant`, sehingga halaman pelanggan membaca
+`/api/v1/tenant/<id>/menu` dan mengirim pesanan ke
+`/api/v1/tenant/<id>/pesanan`. Kosongkan ID tenant untuk memakai jalur lama
+`/api/laporan` dan `/api/menu`. Jangan mencampur tenant dan jalur lama untuk
+warung yang sama.
 
 ## 4. Periksa isolasi
 
@@ -65,6 +70,7 @@ Uji otomatis: `python3 uji/uji-multitenant.py` dan
 
 - [ ] HTTPS + domain, di belakang reverse proxy.
 - [x] Kunci tenant di-hash (scrypt), bukan teks biasa.
+- [x] Menu publik dan pesanan terisolasi per tenant.
 - [ ] `KUNCI_ADMIN` disimpan di secret manager, bukan riwayat shell.
 - [ ] Backup harian + uji pemulihan.
 - [ ] Pembatasan laju di depan server (reverse proxy/WAF).
@@ -77,8 +83,9 @@ Uji otomatis: `python3 uji/uji-multitenant.py` dan
 ## 6. Batas yang masih terbuka
 
 - Satu warung = satu tenant; **multi-outlet belum ada**.
-- Jalur tenant v1 baru untuk laporan. Menu publik dan pesanan masih lewat
-  jalur lama.
+- Jalur tenant v1 sudah mencakup laporan, menu publik, dan pesanan.
+- Data jalur lama yang sudah ada belum dimigrasikan otomatis ke tenant;
+  impor ulang atau pindahkan berkasnya dengan sengaja.
 - Audit aplikasi masih lokal, bukan audit server.
 - Belum ada akun pusat, penagihan, atau panel onboarding otomatis.
 

@@ -129,6 +129,38 @@ const simpanDataTenant = async (id, isi) => {
 
 const cariTenant = (id) => tenants.find((t) => t.id === id) || null;
 
+const berkasMenuTenant = (id) => path.join(DIR_DATA, 'tenant-' + id + '-menu.json');
+const muatMenuTenant = async (id) => {
+  try {
+    if (!existsSync(berkasMenuTenant(id))) return null;
+    const isi = JSON.parse(await readFile(berkasMenuTenant(id), 'utf8'));
+    return isi && isi.warung ? isi : null;
+  } catch { return null; }
+};
+const simpanMenuTenant = async (id, isi) => {
+  await mkdir(DIR_DATA, { recursive: true });
+  const berkas = berkasMenuTenant(id);
+  const sementara = berkas + '.tmp';
+  await writeFile(sementara, JSON.stringify(isi), 'utf8');
+  await rename(sementara, berkas);
+};
+
+const berkasPesananTenant = (id) => path.join(DIR_DATA, 'tenant-' + id + '-pesanan.json');
+const muatPesananTenant = async (id) => {
+  try {
+    if (!existsSync(berkasPesananTenant(id))) return [];
+    const isi = JSON.parse(await readFile(berkasPesananTenant(id), 'utf8'));
+    return Array.isArray(isi) ? isi : [];
+  } catch { return []; }
+};
+const simpanPesananTenant = async (id, isi) => {
+  await mkdir(DIR_DATA, { recursive: true });
+  const berkas = berkasPesananTenant(id);
+  const sementara = berkas + '.tmp';
+  await writeFile(sementara, JSON.stringify(isi), 'utf8');
+  await rename(sementara, berkas);
+};
+
 // Kunci tenant disimpan sebagai hash scrypt, bukan teks biasa. Kunci asli
 // hanya dikembalikan sekali saat tenant dibuat.
 const hashKunci = (kunci) => {
@@ -195,6 +227,98 @@ const rapikanWarung = (w) => ({
       })).filter((m) => m.nama)
     : [],
 });
+
+// Data etalase yang boleh dilihat pelanggan. Dipakai jalur lama dan tenant.
+const rapikanMenuPublik = (isi) => ({
+  id: String(isi.warung.id).slice(0, 40),
+  nama: String(isi.warung.nama || 'Warung tanpa nama').slice(0, 60),
+  pemilik: String(isi.warung.pemilik || '').slice(0, 60),
+  wa: String(isi.warung.wa || '').replace(/[^0-9]/g, '').slice(0, 18),
+  alamat: String(isi.warung.alamat || '').slice(0, 120),
+  jenis: String(isi.warung.kategori || isi.warung.jenis || '').slice(0, 40),
+  placeId: isi.warung.placeId ? String(isi.warung.placeId).slice(0, 80) : null,
+  rating: Number.isFinite(+isi.warung.rating) ? +isi.warung.rating : null,
+  ulasan: Number.isFinite(+isi.warung.ulasan) ? +isi.warung.ulasan : null,
+  bayar: bersihkanBayar(isi.warung.bayar),
+  menu: Array.isArray(isi.menu)
+    ? isi.menu.slice(0, 200).map((m) => ({
+        nama: String(m && m.nama || '').slice(0, 80),
+        harga: Number(m && m.harga) || 0,
+        kategori: String(m && m.kategori || 'Menu').slice(0, 40),
+        ket: String(m && m.ket || '').slice(0, 120),
+        foto: m && typeof m.foto === 'string' && m.foto.startsWith('data:image/')
+          ? m.foto.slice(0, 400_000) : null,
+      })).filter((m) => m.nama)
+    : [],
+});
+
+const menuPelanggan = (d) => {
+  const terjual = new Map();
+  for (const c of d.catatan || []) {
+    for (const it of (c && c.item) || []) {
+      const nama = String((it && it.nama) || '').trim().toLowerCase();
+      if (!nama) continue;
+      terjual.set(nama, (terjual.get(nama) || 0) + (Number(it.jumlah) || 0));
+    }
+  }
+  return {
+    wgd: 2, jenis: 'menu-publik', dibuat: d.diterima || new Date().toISOString(),
+    warung: {
+      id: d.warung.id, nama: d.warung.nama, pemilik: d.warung.pemilik,
+      wa: d.warung.wa, alamat: d.warung.alamat, kategori: d.warung.jenis,
+      placeId: d.warung.placeId || null, rating: d.warung.rating ?? null,
+      ulasan: d.warung.ulasan ?? null,
+      bayar: d.warung.bayar || null,
+    },
+    menu: Array.isArray(d.warung.menu)
+      ? d.warung.menu.map((m) => ({
+          nama: m.nama, harga: m.harga, kategori: m.kategori, ket: m.ket || '',
+          foto: m.foto || null,
+          laris: terjual.get(String(m.nama || '').trim().toLowerCase()) || 0,
+        }))
+      : [],
+  };
+};
+
+const buatPesanan = (isi) => {
+  if (!isi || isi.jenis !== 'pesanan' || !isi.warungId || !Array.isArray(isi.item) || !isi.item.length) {
+    throw new Error('Ini bukan pesanan yang sah.');
+  }
+  const item = isi.item.slice(0, 60).map((i) => ({
+    nama: String((i && i.nama) || '').slice(0, 80),
+    harga: Number(i && i.harga) || 0,
+    jumlah: Math.max(1, Math.min(999, Number(i && i.jumlah) || 1)),
+  })).filter((i) => i.nama);
+  if (!item.length) throw new Error('Pesanan tanpa item.');
+  const total = item.reduce((s, i) => s + i.harga * i.jumlah, 0);
+  const idPesanan = String(isi.id || '').slice(0, 60) || 'ps-' + Date.now().toString(36);
+  const dibuat = isi.dibuat && !Number.isNaN(Date.parse(isi.dibuat)) ? isi.dibuat : new Date().toISOString();
+  return {
+    id: idPesanan,
+    warungId: String(isi.warungId).slice(0, 40),
+    dibuat,
+    batas: new Date(Date.parse(dibuat) + 30 * 60000).toISOString(),
+    nama: String(isi.nama || '').slice(0, 40),
+    meja: String(isi.meja || '').slice(0, 20),
+    catatan: String(isi.catatan || '').slice(0, 200),
+    item,
+    total,
+    status: ['menunggu', 'dibayar-klaim'].includes(isi.status) ? isi.status : 'menunggu',
+    diklaim: isi.diklaim ? String(isi.diklaim).slice(0, 40) : null,
+    diterima: new Date().toISOString(),
+  };
+};
+
+const terapkanPesanan = (daftar, catat) => {
+  const lama = daftar.findIndex((p) => p.id === catat.id);
+  if (lama >= 0) {
+    const akhir = ['lunas', 'batal'].includes(daftar[lama].status);
+    daftar[lama] = { ...daftar[lama], ...catat, status: akhir ? daftar[lama].status : catat.status };
+  } else {
+    daftar.push(catat);
+  }
+  if (daftar.length > BATAS_PESANAN) daftar.splice(0, daftar.length - BATAS_PESANAN);
+};
 
 // Perbandingan kunci dengan waktu tetap: perbandingan string biasa berhenti
 // di huruf pertama yang beda, sehingga panjang kecocokan bisa ditebak.
@@ -343,6 +467,74 @@ const server = createServer(async (req, res) => {
           wgd: 1, jenis: 'laporan-harian', dibuat: d.diterima, warung: d.warung, catatan: d.catatan,
         })),
       });
+    }
+
+    if (sub === 'menu-publik' && req.method === 'POST') {
+      if (!bolehTulis && !bolehBaca) return kirim(res, 401, { ok: false, pesan: 'Kunci tenant salah.' });
+      let isi;
+      try { isi = await bacaBadan(req); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
+      if (!isi || isi.jenis !== 'menu-publik' || !isi.warung || !isi.warung.id) {
+        return kirim(res, 400, { ok: false, pesan: 'Ini bukan berkas menu publik.' });
+      }
+      const warung = rapikanMenuPublik(isi);
+      await simpanMenuTenant(t.id, { warung, diterima: new Date().toISOString() });
+      return kirim(res, 200, { ok: true, id: warung.id, jumlahMenu: warung.menu.length });
+    }
+
+    if (sub === 'menu' && req.method === 'GET') {
+      const menu = await muatMenuTenant(t.id);
+      if (!menu) return kirim(res, 404, { ok: false, pesan: 'Menu warung tidak ditemukan.' });
+      const laporan = await muatDataTenant(t.id);
+      const d = {
+        warung: menu.warung,
+        catatan: laporan[0] ? laporan[0].catatan : [],
+        diterima: menu.diterima,
+      };
+      return kirim(res, 200, { ...menuPelanggan(d), tenant: t.id });
+    }
+
+    if (sub === 'pesanan' && req.method === 'POST') {
+      if (!batasi(ipDari(req), 'tenant-pesanan-' + t.id, 20, 10 * 60_000)) {
+        return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak pesanan dari perangkat ini.' });
+      }
+      let isi;
+      try { isi = await bacaBadan(req); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
+      let catat;
+      try { catat = buatPesanan(isi); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
+      const daftar = await muatPesananTenant(t.id);
+      terapkanPesanan(daftar, catat);
+      await simpanPesananTenant(t.id, daftar);
+      return kirim(res, 200, { ok: true, id: catat.id, total: catat.total });
+    }
+
+    if (sub === 'pesanan' && req.method === 'GET') {
+      if (!bolehBaca && !bolehTulis) return kirim(res, 401, { ok: false, pesan: 'Kunci tenant salah.' });
+      const w = String(url.searchParams.get('w') || '');
+      if (!w) return kirim(res, 400, { ok: false, pesan: 'Kode warung tidak ada.' });
+      const sejak = url.searchParams.get('sejak');
+      const daftar = (await muatPesananTenant(t.id))
+        .filter((p) => p.warungId === w)
+        .filter((p) => (sejak ? String(p.diterima) > String(sejak) : true))
+        .sort((a, b) => (a.diterima < b.diterima ? 1 : -1));
+      return kirim(res, 200, { ok: true, waktu: new Date().toISOString(), jumlah: daftar.length, pesanan: daftar });
+    }
+
+    if (sub === 'pesanan-ubah' && req.method === 'POST') {
+      if (!bolehBaca && !bolehTulis) return kirim(res, 401, { ok: false, pesan: 'Kunci tenant salah.' });
+      let isi;
+      try { isi = await bacaBadan(req); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
+      const daftar = await muatPesananTenant(t.id);
+      const p = daftar.find((x) => x.id === String((isi && isi.id) || ''));
+      if (!p) return kirim(res, 404, { ok: false, pesan: 'Pesanan tidak ditemukan.' });
+      if (isi.warungId && p.warungId !== String(isi.warungId)) {
+        return kirim(res, 403, { ok: false, pesan: 'Pesanan ini bukan milik warung Anda.' });
+      }
+      const sah = ['menunggu', 'dibayar-klaim', 'lunas', 'batal'];
+      if (!sah.includes(isi.status)) return kirim(res, 400, { ok: false, pesan: 'Status tidak dikenali.' });
+      p.status = isi.status;
+      p.diubah = new Date().toISOString();
+      await simpanPesananTenant(t.id, daftar);
+      return kirim(res, 200, { ok: true, id: p.id, status: p.status });
     }
 
     return kirim(res, 404, { ok: false, pesan: 'Jalur tenant tidak dikenali.' });
