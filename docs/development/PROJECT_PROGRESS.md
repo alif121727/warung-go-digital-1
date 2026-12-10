@@ -71,7 +71,7 @@
 | 1 | Audit proyek | Selesai |
 | 2 | Masalah kritis ditangani | Selesai untuk Tinggi; Sedang sebagian |
 | 3 | Situs didesain ulang | Identitas yang ada dipertahankan & dirapikan; bukan desain ulang total |
-| 4 | Aplikasi mobile diperbaiki | Perbaikan a11y/UX; stok belum |
+| 4 | Aplikasi mobile diperbaiki | Perbaikan a11y/UX; stok, utang-piutang, ringkasan sudah |
 | 5 | Panel pengelola diperbaiki | Audit & rekomendasi; peran belum |
 | 6 | Fungsi inti tetap jalan | Ya, diuji |
 | 7 | Responsif diuji | Ya, 320–1920 |
@@ -82,9 +82,37 @@
 | 12 | Deployment disiapkan | Ya (GitHub Pages tetap) |
 | 13 | Laporan akhir | Ya |
 
+## 2026-12-09 — sesi 3: fondasi data & operasional
+
+- Skema localStorage naik ke **versi 3**. Migrasi menambah `stokLog` dan
+  `utang`; hasil migrasi disimpan, bukan hanya di memori.
+- Data korup disalin ke `<kunci>-rusak-<waktu>` sebelum aplikasi mulai kosong.
+  Impor/hapus mencadangkan data ke `<kunci>-cadangan`; tombol **Cadangan
+  terakhir** memulihkannya. Kuota penuh memberi pesan, bukan diam.
+- Stok per item menu: stok minimum, harga beli, satuan, nilai inventaris,
+  riwayat masuk/keluar/opname, peringatan menipis.
+- Penjualan mengurangi stok; edit jumlah dan hapus catatan mengembalikan
+  selisih. Ini mencegah stok melenceng saat catatan dikoreksi.
+- Utang/piutang dengan jatuh tempo dan status lunas; pengingat lewat tempo.
+- Ringkasan Usaha berbasis aturan: laba/pendapatan/pengeluaran bulan ini,
+  stok menipis, produk terlaris, tagihan lewat tempo. Tanpa AI berbayar dan
+  tanpa klaim ramalan.
+- Uji baru `uji/uji-stok.py` **37/37 lulus**. Suite lama tetap hijau.
+- Tangkapan: `docs/visual/pemilik-stok-2026-12-09.jpg`,
+  `docs/visual/pemilik-ringkasan-2026-12-09.jpg`.
+
 ## Berikutnya
 
-Lihat `docs/audit/IMPROVEMENT_ROADMAP.md`.
+Lihat `docs/audit/IMPROVEMENT_ROADMAP.md`. Urutan yang disarankan:
+
+1. POS cepat (keranjang, diskon, kembalian, struk) yang menulis ke catatan
+   harian yang sudah ada — jangan membuat model transaksi kedua.
+2. Kategori pengeluaran dan rincian belanja.
+3. Pemasok, pembelian, dan rekomendasi restock dari riwayat stok.
+4. Peran pengelola + log audit.
+5. Backend multi-tenant (Supabase/Firebase) sebelum klaim SaaS; isolasi data
+   harus di server/database, bukan hanya tampilan.
+
 
 ## Penutupan (2026-12-09, sesi 2)
 
