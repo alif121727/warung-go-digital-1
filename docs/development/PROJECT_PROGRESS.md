@@ -195,6 +195,7 @@ tetap hijau.
   ekspor diagnostik **tanpa** nama/WA pelanggan atau kunci. Uji
   `uji/uji-dev.py` **14/14**.
 - Tangkapan: `docs/visual/pemilik-pemasok-2026-12-09.jpg`.
+- Panduan onboarding tenant: `docs/development/SAAS_ONBOARDING.md`.
 
 ### Batas yang masih ada
 
