@@ -93,12 +93,13 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-audit-admin.py` | 11/11 | Audit pengelola |
 | `uji-pelanggan.py` | 17/17 | Pelanggan & poin |
 | `uji-dev.py` | 14/14 | Developer Center & ekspor aman |
-| `uji-multitenant.py` | 34/34 | Isolasi tenant, hash kunci, migrasi, menu & pesanan, health |
+| `uji-multitenant.py` | 42/42 | Isolasi tenant, hash, menu, pesanan, health, hitung & hapus |
 | `uji-tenant-klien.py` | 12/12 | Pemilik kirim, pengelola tarik, menu & pesanan |
+| `uji-tenant-admin.py` | 16/16 | Tab Tenant: muat, buat, salin kunci, hapus |
 | `uji-sinkron.py` | 23/23 | Sinkron lama tetap jalan |
 | `uji-masuk.py` | 69/69 | Gerbang masuk & peran |
 
-- **Total sesi ini: 593 uji**, 0 gagal.
+- **Total sesi ini: 617 uji**, 0 gagal.
 - Uji baru menulis datanya sendiri; tidak bergantung data contoh.
 - Semua suite memakai Chromium `/usr/bin/chromium` melalui Playwright dan
   server statis `http://localhost:12000/warung-go-digital/`.

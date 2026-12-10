@@ -234,8 +234,8 @@ Empat butir peta jalan dikerjakan berurutan.
 | Backend multi-tenant | API v1, kunci & berkas per tenant, klien sinkron | 19/19, 7/7 |
 | Tambahan | Pelanggan/poin, Developer Center | 17/17, 14/14 |
 
-- Skema data **v4**; cache service worker **wgd-v31**.
-- Total uji sesi ini **593 lulus, 0 gagal**.
+- Skema data **v4**; cache service worker **wgd-v32**.
+- Total uji sesi ini **617 lulus, 0 gagal**.
 - Commit: `22f9d33` (fitur), `62ab907` (perbaikan jalur tenant),
   `904516f` (batas laju), `19d3a3e` (hash kunci tenant), dan commit lanjutan
   untuk isolasi menu/pesanan tenant.
@@ -245,6 +245,8 @@ Empat butir peta jalan dikerjakan berurutan.
   diuji lokal: image terbangun, container `healthy`, volume data dapat ditulis,
   Caddy membalas HTTPS, dan tenant dapat dibuat lewat Caddy. Host/domain nyata
   belum dipasang.
+- Panel Pengelola punya tab **Tenant** untuk memuat, membuat, menyalin kunci
+  sekali, dan menghapus tenant; `DELETE /api/v1/tenant/:id` khusus admin.
 - **Belum selesai dan tidak diklaim selesai:** multi-outlet, backend produksi
   (Supabase/Firebase/hosting + HTTPS), menu/pesanan lewat jalur tenant v1,
   dan audit server tahan manipulasi. Kunci tenant sudah di-hash, tetapi server

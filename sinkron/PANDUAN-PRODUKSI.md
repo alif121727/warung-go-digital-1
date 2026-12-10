@@ -48,6 +48,11 @@ Caddy mengurus sertifikat Let's Encrypt. Data tersimpan di volume Docker
 
 ## 4. Buat tenant pertama
 
+Cara termudah: buka **Panel Pengelola → tab Tenant**, isi alamat server dan
+`KUNCI_ADMIN`, lalu tekan **Buat tenant**. Kunci tulis/baca hanya muncul sekali.
+
+Alternatif lewat curl:
+
 ```bash
 curl -sS https://sinkron.domain-anda.id/api/v1/tenant \
   -H "content-type: application/json" \

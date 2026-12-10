@@ -24,7 +24,7 @@
 
 import { createServer } from 'node:http';
 import { timingSafeEqual, randomBytes, scryptSync } from 'node:crypto';
-import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -360,7 +360,7 @@ const kirim = (res, kode, isi) => {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': ASAL,
     'Access-Control-Allow-Headers': 'content-type, x-kunci-sinkron, x-kunci-admin',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'DENY',
@@ -429,7 +429,33 @@ const server = createServer(async (req, res) => {
     if (!kunciCocok(String(req.headers['x-kunci-admin'] || ''), KUNCI_ADMIN)) {
       return kirim(res, 401, { ok: false, pesan: 'Kunci admin salah.' });
     }
-    return kirim(res, 200, { ok: true, tenant: tenants.map((t) => ({ id: t.id, nama: t.nama, dibuat: t.dibuat })) });
+    const daftar = await Promise.all(tenants.map(async (t) => ({
+      id: t.id,
+      nama: t.nama,
+      dibuat: t.dibuat,
+      jumlahLaporan: (await muatDataTenant(t.id)).length,
+      jumlahPesanan: (await muatPesananTenant(t.id)).length,
+    })));
+    return kirim(res, 200, { ok: true, tenant: daftar });
+  }
+
+  // Hapus tenant (khusus admin). Kunci tenant langsung tidak berlaku dan
+  // seluruh berkas tenant dibuang; ini operasi permanen, bukan arsip.
+  const hapus = jalur.match(/^\/api\/v1\/tenant\/([^/]+)$/);
+  if (hapus && req.method === 'DELETE') {
+    if (!KUNCI_ADMIN) return kirim(res, 503, { ok: false, pesan: 'KUNCI_ADMIN belum dipasang di server.' });
+    if (!kunciCocok(String(req.headers['x-kunci-admin'] || ''), KUNCI_ADMIN)) {
+      return kirim(res, 401, { ok: false, pesan: 'Kunci admin salah.' });
+    }
+    const id = decodeURIComponent(hapus[1]);
+    const t = cariTenant(id);
+    if (!t) return kirim(res, 404, { ok: false, pesan: 'Tenant tidak ditemukan.' });
+    tenants = tenants.filter((x) => x.id !== id);
+    await simpanTenant();
+    for (const berkas of [berkasTenant(id), berkasMenuTenant(id), berkasPesananTenant(id)]) {
+      try { if (existsSync(berkas)) await unlink(berkas); } catch { /* biarkan; registry sudah dicabut */ }
+    }
+    return kirim(res, 200, { ok: true, id });
   }
 
   const mt = jalur.match(/^\/api\/v1\/tenant\/([^/]+)(?:\/(.+))?$/);

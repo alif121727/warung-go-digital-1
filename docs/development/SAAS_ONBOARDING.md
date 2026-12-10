@@ -17,6 +17,13 @@ untuk membuat tenant.
 
 ## 2. Buat tenant
 
+Cara termudah lewat **Panel Pengelola → tab Tenant**: isi alamat server dan
+`KUNCI_ADMIN`, tekan **Muat daftar**, lalu **Buat tenant**. Panel menampilkan
+kunci tulis/baca sekali; salin saat itu juga. Kunci admin hanya disimpan di
+`sessionStorage` tab tersebut dan bisa dilupakan lewat **Lupakan kunci**.
+
+Alternatif curl:
+
 ```bash
 curl -sS http://localhost:8787/api/v1/tenant \
   -H "content-type: application/json" \

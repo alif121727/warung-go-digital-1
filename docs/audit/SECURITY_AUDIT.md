@@ -131,6 +131,10 @@ endpoint terbuka**.
   header/permintaan, dan `TRUST_PROXY` opt-in agar `X-Forwarded-For` tidak
   bisa dipalsukan saat server dibuka langsung. Contoh deploy memakai Caddy
   untuk HTTPS dan volume data terpisah; `.env` diabaikan git.
+- **Panel Tenant**: kunci admin hanya disimpan di `sessionStorage` dan bisa
+  dilupakan. `DELETE /api/v1/tenant/:id` khusus admin; kunci tenant yang
+  dihapus langsung tidak berlaku. Panel tidak pernah menampilkan kunci tenant
+  lagi setelah modal awal.
 - **Belum ada HTTPS/domain produksi**; server contoh berjalan di HTTP lokal.
 - **Audit masih lokal** dan bisa diubah pemegang perangkat. Bukan audit
   server tahan manipulasi.

@@ -187,7 +187,7 @@ tetap hijau.
 - `KUNCI_ADMIN` wajib dipasang; tanpa itu pembuatan tenant ditolak 503.
 - Jalur lama `/api/laporan` tetap hidup. `bersama/sinkron.js` dan kedua tab
   Sinkron punya isian **ID tenant (opsional)**.
-- Uji: `uji/uji-multitenant.py` **34/34** (hash kunci, migrasi registry lama, menu & pesanan tenant, health), `uji/uji-tenant-klien.py` **12/12** (pemilik kirim, pengelola tarik, pelanggan buka menu & pesan lewat tenant), `uji/uji-sinkron.py` **23/23**.
+- Uji: `uji/uji-multitenant.py` **42/42** (hash kunci, migrasi, menu, pesanan, health, hitung & hapus tenant), `uji/uji-tenant-admin.py` **16/16** (tab Tenant), `uji/uji-tenant-klien.py` **12/12** (pemilik kirim, pengelola tarik, pelanggan buka menu & pesan lewat tenant), `uji/uji-sinkron.py` **23/23**.
 
 ### Tambahan sesi ini
 
@@ -202,6 +202,16 @@ tetap hijau.
 - Panduan onboarding tenant: `docs/development/SAAS_ONBOARDING.md`.
 - Menu publik & pesanan kini punya jalur tenant v1; `Terbit` dan `Pesanan`
   memakai ID tenant bila diisi, tanpa mengubah jalur lama.
+
+### Panel Tenant SaaS
+
+- Tab **Tenant** di Panel Pengelola: muat daftar, buat tenant, salin kunci
+  sekali, dan hapus tenant.
+- `GET /api/v1/tenant` mengembalikan `jumlahLaporan` dan `jumlahPesanan`.
+- `DELETE /api/v1/tenant/:id` khusus admin; menghapus registry + berkas
+  laporan/menu/pesanan, sehingga kunci tenant langsung mati.
+- Kunci admin hanya di `sessionStorage`; tombol **Lupakan kunci** menghapusnya.
+- Uji: `uji/uji-tenant-admin.py` **16/16**; `uji/uji-multitenant.py` **42/42**.
 
 ### Paket produksi server
 

@@ -1310,7 +1310,10 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   diagnostik hanya hitungan, tanpa nama/WA pelanggan atau kunci. Uji
   `uji/uji-dev.py`.
 - Uji baru: `uji-pemasok` 25, `uji-audit` 13, `uji-audit-admin` 11,
-  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 34, `uji-tenant-klien` 12.
+  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 42, `uji-tenant-klien` 12, `uji-tenant-admin` 16.
+- **Tenant SaaS**: tab **Tenant** di `admin/` memuat daftar, membuat tenant,
+  menyalin kunci sekali, dan menghapus tenant. `DELETE /api/v1/tenant/:id`
+  khusus admin; kunci admin hanya di `sessionStorage`.
 - **Produksi**: `sinkron/Dockerfile` + `docker-compose.yml` + `Caddyfile`;
   data di volume `wgd_data`, HTTPS oleh Caddy, `/health` untuk healthcheck.
   `TRUST_PROXY=1` hanya di belakang Caddy. Panduan:

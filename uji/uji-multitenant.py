@@ -122,6 +122,23 @@ try:
     kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/status", kunci="salah")
     cek("status: kunci salah ditolak", kode == 401, kode)
 
+    kode, daftar = minta("GET", "/api/v1/tenant", admin="admin-uji")
+    peta = {t["id"]: t for t in daftar.get("tenant", [])}
+    cek("daftar: jumlah laporan dihitung", peta.get("warung-a", {}).get("jumlahLaporan") == 1, peta.get("warung-a"))
+    cek("daftar: jumlah pesanan dihitung", peta.get("warung-a", {}).get("jumlahPesanan") == 1, peta.get("warung-a"))
+    cek("daftar: tenant tanpa data tetap nol", peta.get("warung-b", {}).get("jumlahLaporan") == 0, peta.get("warung-b"))
+
+    kode, hapus = minta("POST", "/api/v1/tenant", {"nama": "Warung Hapus", "id": "warung-hapus"}, admin="admin-uji")
+    cek("hapus: tenant dibuat", kode == 201, kode)
+    minta("POST", "/api/v1/tenant/warung-hapus/laporan", laporan("warung-hapus", "Warung Hapus"), kunci=hapus["kunciTulis"])
+    kode, _ = minta("DELETE", "/api/v1/tenant/warung-hapus")
+    cek("hapus: tanpa kunci admin ditolak", kode == 401, kode)
+    kode, isi = minta("DELETE", "/api/v1/tenant/warung-hapus", admin="admin-uji")
+    cek("hapus: admin bisa menghapus", kode == 200 and isi.get("id") == "warung-hapus", kode)
+    kode, _ = minta("GET", "/api/v1/tenant/warung-hapus/status", kunci=hapus["kunciBaca"])
+    cek("hapus: kunci tenant langsung mati", kode == 404, kode)
+    cek("hapus: berkas tenant dibuang", not (Path(tmp) / "tenant-warung-hapus.json").exists())
+
     req = urllib.request.Request(BASE + "/health")
     with urllib.request.urlopen(req, timeout=5) as r:
         kode = r.status

@@ -27,7 +27,8 @@ kosong.
 | Metode | Jalur | Kunci |
 |---|---|---|
 | `POST` | `/api/v1/tenant` | admin; buat tenant, balas kunci tulis/baca **sekali** |
-| `GET` | `/api/v1/tenant` | admin; daftar tenant tanpa kunci |
+| `GET` | `/api/v1/tenant` | admin; daftar tenant + jumlah laporan/pesanan |
+| `DELETE` | `/api/v1/tenant/:id` | admin; hapus tenant + berkasnya |
 | `POST` | `/api/v1/tenant/:id/laporan` | tulis tenant |
 | `GET` | `/api/v1/tenant/:id/laporan` | baca tenant; balas `laporan[]` |
 | `GET` | `/api/v1/tenant/:id/status` | baca/tulis tenant |
@@ -39,6 +40,8 @@ kosong.
 
 Data tiap tenant di `tenant-<id>.json` (laporan), `tenant-<id>-menu.json`
 (menu publik), dan `tenant-<id>-pesanan.json` (pesanan).
+Panel Pengelola punya tab **Tenant** untuk memuat daftar, membuat tenant, menyalin kunci sekali, dan menghapus tenant. Kunci admin disimpan hanya di `sessionStorage` tab itu.
+
 Kunci tenant disimpan sebagai hash scrypt; kunci asli hanya dikembalikan sekali
 saat tenant dibuat. Registry lama dimigrasikan saat server dimuat. Tetap
 jalankan di HTTPS dan lindungi berkas server. Belum ada klaim siap produksi.
