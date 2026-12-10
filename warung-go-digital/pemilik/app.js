@@ -246,11 +246,12 @@
     state.draf = ada
       ? {
           omzet: ada.omzet, pengeluaran: ada.pengeluaran,
+          kategoriPengeluaran: ada.kategoriPengeluaran || 'Lainnya',
           jumlahTransaksi: ada.jumlahTransaksi,
           item: (ada.item || []).map((i) => ({ ...i })),
           catatan: ada.catatan || '',
         }
-      : { omzet: 0, pengeluaran: 0, jumlahTransaksi: 0, item: [], catatan: '' };
+      : { omzet: 0, pengeluaran: 0, kategoriPengeluaran: 'Lainnya', jumlahTransaksi: 0, item: [], catatan: '' };
   };
 
   /* ═══════════════ TAB: CATAT ═══════════════ */
@@ -504,6 +505,7 @@
         tgl: state.tgl,
         omzet: (Number(lama && lama.omzet) || 0) + h.total,
         pengeluaran: Number(lama && lama.pengeluaran) || 0,
+        kategoriPengeluaran: (lama && lama.kategoriPengeluaran) || 'Lainnya',
         jumlahTransaksi: (Number(lama && lama.jumlahTransaksi) || 0) + 1,
         item: itemBaru,
         catatan: (lama && lama.catatan) || '',
@@ -572,6 +574,13 @@
             <label for="pengeluaran">Pengeluaran (belanja, dll.)</label>
             <div class="inp--gabung inp"><span>Rp</span><input class="inp" id="pengeluaran" inputmode="numeric" placeholder="0" value="${formatUang(d.pengeluaran)}"></div>
             <span class="hint">Kosongkan bila tidak ada. Laba dihitung dari pendapatan dikurangi pengeluaran.</span>
+          </div>
+          <div class="field">
+            <label for="kategoriPengeluaran">Kategori pengeluaran</label>
+            <select class="inp" id="kategoriPengeluaran">
+              ${Data.KATEGORI_PENGELUARAN.map((k) => `<option ${d.kategoriPengeluaran === k ? 'selected' : ''}>${k}</option>`).join('')}
+            </select>
+            <span class="hint">Dipakai untuk melihat ke mana uang belanja paling banyak pergi.</span>
           </div>
           <div class="field" style="margin-bottom:0">
             <label for="trx">Jumlah transaksi (pembeli)</label>
@@ -694,6 +703,7 @@
         id: (cariCatatan(state.tgl) || {}).id || Data.uid('ct'),
         tgl: state.tgl,
         omzet, pengeluaran, jumlahTransaksi,
+        kategoriPengeluaran: (Inti.q('#kategoriPengeluaran', root) || {}).value || d.kategoriPengeluaran || 'Lainnya',
         item: state.draf.item
           .filter((i) => i.nama && i.jumlah)
           .map((i) => ({ ...i, menuId: i.menuId || null })),
@@ -725,6 +735,9 @@
     const hari = Data.perHari(daftar, 14);
     const terlaris = Data.itemTerlaris(daftar, 6);
     const ww = wawasan();
+    const bulanIni = Inti.hariIni().slice(0, 7);
+    const perKategori = Data.pengeluaranPerKategori(daftar, bulanIni);
+    const maksKategori = perKategori.length ? perKategori[0].jumlah : 1;
     const ut = ringkasUtang();
     const daftarU = [...daftarUtang()].sort((a, b) =>
       (a.lunas ? 1 : 0) - (b.lunas ? 1 : 0) ||
@@ -752,6 +765,17 @@
             ${ww.saran.map((x) => `<div class="notis notis--biru" style="margin-bottom:8px">${Inti.ikon(x.ikon, '', 18)}<span>${Inti.esc(x.teks)}</span></div>`).join('')}
           </div>
           <p class="dim kecil" style="margin:8px 0 0">Dihitung dari catatan yang Anda isi. Ini bukan ramalan atau jaminan hasil.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Pengeluaran bulan ini</h3><div class="card__spacer"></div><span class="pill">${Inti.rupiah(ww.rb.totalPengeluaran)}</span></div>
+        <div class="card__body">
+          ${perKategori.length ? perKategori.map((x) => `
+            <div class="kat-baris">
+              <div class="kv"><span class="kv__k">${Inti.esc(x.kategori)}</span><span class="kv__v">${Inti.rupiah(x.jumlah)}</span></div>
+              <div class="kat-bar"><i style="width:${Math.max(4, Math.round((x.jumlah / maksKategori) * 100))}%"></i></div>
+            </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada pengeluaran bulan ini. Isi kolom pengeluaran di tab Catat agar rinciannya muncul.</p>'}
         </div>
       </div>
 

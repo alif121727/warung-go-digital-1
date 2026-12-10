@@ -207,15 +207,17 @@ pengujian perangkat nyata — bukan cacat yang menghalangi rilis.
 - `Data.buatPenyimpanan` naik ke skema versi 3, menyimpan hasil migrasi,
   menyalin data korup ke `-rusak-*`, mencadangkan data sebelum impor/hapus,
   dan memberi tahu antarmuka saat kuota penuh.
-- Aplikasi Pemilik mendapat kasir cepat, stok per item menu, dan catatan utang/piutang: stok minimum, harga beli,
+- Aplikasi Pemilik mendapat kasir cepat, kategori pengeluaran, stok per item menu, dan catatan utang/piutang: stok minimum, harga beli,
   satuan, nilai inventaris, riwayat masuk/keluar/opname, serta rekonsiliasi
   otomatis saat catatan penjualan diedit atau dihapus.
 - Kartu **Ringkasan Usaha** menampilkan laba/pendapatan/pengeluaran bulan
   berjalan, stok menipis, dan produk terlaris dari data nyata. Saran memakai
   aturan, bukan model bahasa; label "dari catatan" mencegah klaim ramalan.
-- Uji baru `uji/uji-stok.py` **37/37** dan `uji/uji-pos.py` **30/30** lulus. Suite lama tetap hijau:
+- Uji baru `uji/uji-stok.py` **37/37**, `uji/uji-pos.py` **30/30**, dan
+  `uji/uji-kategori.py` **19/19** lulus. Suite lama tetap hijau:
   dua aplikasi 38/38, hitung 51/51, kosong 25/25, HP 190/190, tema gelap
   19/19, masuk 69/69.
 - Tangkapan layar: `docs/visual/pemilik-kasir-2026-12-09.jpg`,
+  `docs/visual/pemilik-kategori-2026-12-09.jpg`,
   `docs/visual/pemilik-stok-2026-12-09.jpg`, dan
   `docs/visual/pemilik-ringkasan-2026-12-09.jpg`.

@@ -99,9 +99,12 @@
   tanpa klaim ramalan.
 - Kasir cepat (POS) di tab Catat: keranjang dari menu, diskon, tunai/kembalian,
   QRIS/transfer/e-wallet, struk cetak, dan stok otomatis. Tidak menambah tab.
-- Uji baru `uji/uji-stok.py` **37/37** dan `uji/uji-pos.py` **30/30** lulus.
-  Suite lama tetap hijau.
+- Kategori pengeluaran: belanja bahan, operasional, gaji, sewa, lainnya;
+  rincian bulanan dengan batang proporsi di Riwayat.
+- Uji baru `uji/uji-stok.py` **37/37**, `uji/uji-pos.py` **30/30**, dan
+  `uji/uji-kategori.py` **19/19** lulus. Suite lama tetap hijau.
 - Tangkapan: `docs/visual/pemilik-kasir-2026-12-09.jpg`,
+  `docs/visual/pemilik-kategori-2026-12-09.jpg`,
   `docs/visual/pemilik-stok-2026-12-09.jpg`,
   `docs/visual/pemilik-ringkasan-2026-12-09.jpg`.
 
@@ -109,10 +112,9 @@
 
 Lihat `docs/audit/IMPROVEMENT_ROADMAP.md`. Urutan yang disarankan:
 
-1. Kategori pengeluaran dan rincian belanja.
-2. Pemasok, pembelian, dan rekomendasi restock dari riwayat stok.
-3. Peran pengelola + log audit.
-4. Backend multi-tenant (Supabase/Firebase) sebelum klaim SaaS; isolasi data
+1. Pemasok, pembelian, dan rekomendasi restock dari riwayat stok.
+2. Peran pengelola + log audit.
+3. Backend multi-tenant (Supabase/Firebase) sebelum klaim SaaS; isolasi data
    harus di server/database, bukan hanya tampilan.
 
 

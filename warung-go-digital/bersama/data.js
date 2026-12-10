@@ -25,6 +25,7 @@ const Data = (() => {
   const VERSI = 1;        // versi bentuk berkas laporan (JSON yang dikirim)
   const VERSI_DB = 3;     // versi bentuk data di localStorage
   const PENANDA = 'wgd';
+  const KATEGORI_PENGELUARAN = ['Belanja bahan', 'Operasional', 'Gaji', 'Sewa', 'Lainnya'];
 
   const uid = (awalan = 'id') =>
     awalan + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -138,6 +139,21 @@ const Data = (() => {
   // Catatan diurutkan dari terbaru ke terlama.
   const urut = (catatan) =>
     [...catatan].sort((a, b) => (a.tgl < b.tgl ? 1 : a.tgl > b.tgl ? -1 : 0));
+
+  // Hanya dari catatan yang benar-benar ada; kategori kosong dihitung "Lainnya".
+  const pengeluaranPerKategori = (daftar, periode) => {
+    const peta = new Map();
+    for (const c of daftar || []) {
+      if (periode && String(c.tgl || '').slice(0, 7) !== periode) continue;
+      const jumlah = Number(c.pengeluaran) || 0;
+      if (!jumlah) continue;
+      const kategori = String(c.kategoriPengeluaran || 'Lainnya').trim() || 'Lainnya';
+      peta.set(kategori, (peta.get(kategori) || 0) + jumlah);
+    }
+    return [...peta.entries()]
+      .map(([kategori, jumlah]) => ({ kategori, jumlah }))
+      .sort((a, b) => b.jumlah - a.jumlah);
+  };
 
   const ringkas = (catatan) => {
     const daftar = urut(catatan);
@@ -284,7 +300,8 @@ const Data = (() => {
   return {
     VERSI, PENANDA, uid,
     buatPenyimpanan,
-    urut, ringkas, perHari, perBulan, itemTerlaris,
+    urut, ringkas, pengeluaranPerKategori, KATEGORI_PENGELUARAN,
+    perHari, perBulan, itemTerlaris,
     buatLaporan, teksLaporan, namaBerkasLaporan, bacaLaporan, gabungCatatan,
   };
 })();

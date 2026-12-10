@@ -884,6 +884,20 @@ Situs ini punya **tiga** aplikasi:
 Berkas bersama ada di `bersama/`: `inti.js` (DOM, format, komponen), `data.js`
 (penyimpanan + perhitungan laporan), `gaya.css` (sistem desain mobile-first).
 
+### Kategori pengeluaran
+
+- `catatan.kategoriPengeluaran` berisi salah satu dari
+  `Data.KATEGORI_PENGELUARAN` (`Belanja bahan`, `Operasional`, `Gaji`,
+  `Sewa`, `Lainnya`). Catatan lama tanpa kategori dihitung `Lainnya`.
+- Formulir Catat menyimpan kategori dari `#kategoriPengeluaran`; kasir
+  mempertahankan kategori yang sudah ada di catatan hari itu. Jangan
+  menghapus kategori saat kasir menyimpan.
+- `Data.pengeluaranPerKategori(daftar, periode)` menjumlahkan pengeluaran
+  per kategori, mengabaikan nol, dan mengurutkan terbesar. Kartu
+  **Pengeluaran bulan ini** di Riwayat memakai fungsi ini; jangan menghitung
+  ulang dengan cara lain.
+- Uji: `python3 uji/uji-kategori.py` (19 uji).
+
 ### Kasir cepat (POS) di tab Catat
 
 - Kartu **Kasir cepat** ada di atas formulir manual tab Catat. Tidak menambah

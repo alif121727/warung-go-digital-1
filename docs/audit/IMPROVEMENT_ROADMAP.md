@@ -20,12 +20,12 @@ aktif.
 13. ~~Ringkasan usaha berbasis aturan~~ (tanpa AI berbayar).
 14. ~~Utang & piutang sederhana~~ (pengingat jatuh tempo, bukan pembukuan otomatis).
 15. ~~Kasir cepat (keranjang, diskon, kembalian, struk)~~ (`uji/uji-pos.py`).
+16. ~~Kategori pengeluaran + rincian bulanan~~ (`uji/uji-kategori.py`).
 
 ## 0–2 minggu
 
 | Prioritas | Pekerjaan | Alasan |
 |---|---|---|
-| P1 | Kategori pengeluaran | Laba saat ini hanya satu angka; tanpa kategori tidak bisa dianalisis |
 | P1 | Log audit panel pengelola | Siapa mengimpor/menghapus apa |
 | P2 | Token penerbitan: opsi sesi + validasi cakupan | Mengurangi dampak bila ada XSS baru |
 | P2 | `ASAL` eksplisit di server sinkron | CORS produksi |

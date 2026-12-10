@@ -92,3 +92,12 @@ UI.kosong({ ikon: 'store', judul: 'Belum ada warung',
   angka baru. Diskon dan uang diterima memakai `.inp` dengan pemisah ribuan.
 - Struk memakai `.struk`; di jendela cetak, gaya ditulis sendiri (monospace,
   lebar 320px) agar tidak bergantung pada stylesheet aplikasi.
+
+## Kategori pengeluaran
+
+- Gunakan `<select class="inp">` dengan lima pilihan dari
+  `Data.KATEGORI_PENGELUARAN`; jangan menulis daftar kategori baru di modul
+  lain.
+- Rincian bulanan memakai `.kat-baris` + `.kat-bar`; batang proporsi minimal
+  4% agar kategori kecil tetap terlihat, dan lebarnya relatif terhadap
+  kategori terbesar.

@@ -9,6 +9,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-hitung.py` | **51 / 51 lulus** | Rumus uang, kosong, tren, CSV |
 | `uji-stok.py` | **37 / 37 lulus** | Migrasi, data korup, stok, edit/hapus, ringkasan, utang |
 | `uji-pos.py` | **30 / 30 lulus** | Keranjang, diskon, tunai, QRIS, struk, stok |
+| `uji-kategori.py` | **19 / 19 lulus** | Kategori, rincian bulanan, data kosong |
 | `uji-masuk.py` | **69 / 69 lulus** | Gerbang, PBKDF2, sesi, akun lama |
 | `uji-landing.py` | **48 / 48 lulus** | 9 lebar, font, harga, WA, QR |
 | `uji-animasi.py` | **197 / 197 lulus** | 13 aturan gerak + 5 uji kilatan hover |
@@ -35,7 +36,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-playstore.py` | **27 / 27 lulus** | Tangkapan 1080×1920 |
 | `uji-akar.py` | **13 / 13 lulus** | Sajian dari akar domain |
 | `uji-logo.py` | **118 / 118 lulus** | XML, palet, ukuran, viewBox |
-| **Total** | **±1.246 uji, 0 gagal** | |
+| **Total** | **±1.265 uji, 0 gagal** | |
 
 ## Audit web
 
