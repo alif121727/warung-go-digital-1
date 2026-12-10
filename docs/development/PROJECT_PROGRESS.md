@@ -187,7 +187,7 @@ tetap hijau.
 - `KUNCI_ADMIN` wajib dipasang; tanpa itu pembuatan tenant ditolak 503.
 - Jalur lama `/api/laporan` tetap hidup. `bersama/sinkron.js` dan kedua tab
   Sinkron punya isian **ID tenant (opsional)**.
-- Uji: `uji/uji-multitenant.py` **31/31** (hash kunci, migrasi registry lama, menu & pesanan tenant), `uji/uji-tenant-klien.py` **12/12** (pemilik kirim, pengelola tarik, pelanggan buka menu & pesan lewat tenant), `uji/uji-sinkron.py` **23/23**.
+- Uji: `uji/uji-multitenant.py` **34/34** (hash kunci, migrasi registry lama, menu & pesanan tenant, health), `uji/uji-tenant-klien.py` **12/12** (pemilik kirim, pengelola tarik, pelanggan buka menu & pesan lewat tenant), `uji/uji-sinkron.py` **23/23**.
 
 ### Tambahan sesi ini
 
@@ -203,12 +203,26 @@ tetap hijau.
 - Menu publik & pesanan kini punya jalur tenant v1; `Terbit` dan `Pesanan`
   memakai ID tenant bila diisi, tanpa mengubah jalur lama.
 
+### Paket produksi server
+
+- `sinkron/Dockerfile`, `docker-compose.yml`, dan `Caddyfile` menyiapkan
+  server + HTTPS otomatis. Data di volume Docker `wgd_data`, bukan di image.
+- `sinkron/PANDUAN-PRODUKSI.md` memuat langkah domain, kunci, tenant pertama,
+  cadangan, pemulihan, dan pembaruan.
+- `sinkron/backup.sh` membuat arsip `data-*.tgz` dan menghapus arsip >14 hari.
+- `server.mjs`: `/health`, header keamanan, `TRUST_PROXY` opt-in, batas waktu
+  header/permintaan, dan penutupan rapi saat SIGTERM/SIGINT.
+- Diuji lokal: image terbangun, container `healthy`, volume dapat ditulis,
+  Caddy membalas HTTPS di `localhost`, tenant dapat dibuat lewat Caddy, dan
+  header HSTS/nosniff/frame aktif. Belum dideploy ke host/domain nyata.
+
 ### Batas yang masih ada
 
 - **Multi-outlet belum** dikerjakan. Butuh model data per outlet dan laporan
   terpisah; menambah daftar outlet tanpa itu hanya kosmetik.
-- **Backend produksi belum** dideploy. Fondasi multi-tenant ada di server
-  Node lokal; Supabase/Firebase/hosting tetap keputusan pemilik.
+- **Backend produksi belum** dideploy. Paket Docker/Caddy sudah tersedia dan
+  diuji lokal, tetapi host, domain, DNS, dan sertifikat tetap milik pengguna.
+  Supabase/Firebase tetap pilihan bila ingin tanpa mengelola server.
 - Jalur tenant v1 mencakup laporan, menu, dan pesanan. Data jalur lama yang
   sudah ada belum dimigrasikan otomatis ke tenant.
 - Log audit masih lokal, bukan audit server yang tahan manipulasi.

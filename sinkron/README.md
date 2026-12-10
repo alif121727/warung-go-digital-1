@@ -18,7 +18,8 @@ Variabel lingkungan:
 ## Jalur lama
 
 `POST /api/laporan` (kunci tulis), `GET /api/laporan` (kunci baca),
-`GET /api/status` (kunci baca/tulis). Tetap dipakai tab Sinkron bila ID tenant
+`GET /api/status` (kunci baca/tulis). `GET /health` tidak perlu kunci dan
+hanya memeriksa kesehatan server. Tetap dipakai tab Sinkron bila ID tenant
 kosong.
 
 ## Multi-tenant v1
@@ -41,3 +42,15 @@ Data tiap tenant di `tenant-<id>.json` (laporan), `tenant-<id>-menu.json`
 Kunci tenant disimpan sebagai hash scrypt; kunci asli hanya dikembalikan sekali
 saat tenant dibuat. Registry lama dimigrasikan saat server dimuat. Tetap
 jalankan di HTTPS dan lindungi berkas server. Belum ada klaim siap produksi.
+
+## Produksi (Docker + HTTPS)
+
+Lihat `PANDUAN-PRODUKSI.md`. Ringkas:
+
+```bash
+cp .env.contoh .env    # isi domain + kunci acak
+docker compose up -d --build
+curl https://domain-anda.id/health
+```
+
+Jangan buka port 8787 ke publik; Caddy meneruskan dari 80/443.

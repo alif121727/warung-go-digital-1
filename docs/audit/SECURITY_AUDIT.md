@@ -126,6 +126,11 @@ endpoint terbuka**.
   (`tenant-<id>-menu.json`, `tenant-<id>-pesanan.json`). Kunci tenant A ditolak
   401 saat membaca/mengubah data tenant B. `POST pesanan` tetap terbuka untuk
   pelanggan, dengan validasi bentuk, batas 60 item, dan pembatasan laju.
+- **Server produksi**: `/health` tanpa data bisnis, header `nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, batas waktu
+  header/permintaan, dan `TRUST_PROXY` opt-in agar `X-Forwarded-For` tidak
+  bisa dipalsukan saat server dibuka langsung. Contoh deploy memakai Caddy
+  untuk HTTPS dan volume data terpisah; `.env` diabaikan git.
 - **Belum ada HTTPS/domain produksi**; server contoh berjalan di HTTP lokal.
 - **Audit masih lokal** dan bisa diubah pemegang perangkat. Bukan audit
   server tahan manipulasi.

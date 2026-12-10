@@ -122,6 +122,15 @@ try:
     kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/status", kunci="salah")
     cek("status: kunci salah ditolak", kode == 401, kode)
 
+    req = urllib.request.Request(BASE + "/health")
+    with urllib.request.urlopen(req, timeout=5) as r:
+        kode = r.status
+        kepala = {k.lower(): v for k, v in r.headers.items()}
+        isi = json.loads(r.read().decode())
+    cek("health: 200 tanpa kunci", kode == 200 and isi.get("ok") is True)
+    cek("health: tidak membocorkan laporan", "laporan" not in isi and "jumlahLaporan" not in isi)
+    cek("header: nosniff & frame ditolak", kepala.get("x-content-type-options") == "nosniff" and kepala.get("x-frame-options") == "DENY")
+
     kode, isi = minta("POST", "/api/v1/tenant/legacy-hash/laporan", laporan("legacy-hash", "Warung Legacy Hash"), kunci="kunci-legacy")
     cek("hash: kunci lama tetap bisa setelah migrasi", kode == 200, kode)
     registry = json.loads((Path(tmp) / "tenant.json").read_text(encoding="utf-8"))

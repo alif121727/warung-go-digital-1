@@ -235,12 +235,16 @@ Empat butir peta jalan dikerjakan berurutan.
 | Tambahan | Pelanggan/poin, Developer Center | 17/17, 14/14 |
 
 - Skema data **v4**; cache service worker **wgd-v31**.
-- Total uji sesi ini **590 lulus, 0 gagal**.
+- Total uji sesi ini **593 lulus, 0 gagal**.
 - Commit: `22f9d33` (fitur), `62ab907` (perbaikan jalur tenant),
   `904516f` (batas laju), `19d3a3e` (hash kunci tenant), dan commit lanjutan
   untuk isolasi menu/pesanan tenant.
 - Kunci tenant kini hash scrypt; menu publik dan pesanan punya jalur tenant
   sendiri (`/api/v1/tenant/<id>/menu`, `/pesanan`).
+- Paket produksi `sinkron/Dockerfile` + `docker-compose.yml` + `Caddyfile`
+  diuji lokal: image terbangun, container `healthy`, volume data dapat ditulis,
+  Caddy membalas HTTPS, dan tenant dapat dibuat lewat Caddy. Host/domain nyata
+  belum dipasang.
 - **Belum selesai dan tidak diklaim selesai:** multi-outlet, backend produksi
   (Supabase/Firebase/hosting + HTTPS), menu/pesanan lewat jalur tenant v1,
   dan audit server tahan manipulasi. Kunci tenant sudah di-hash, tetapi server

@@ -1310,7 +1310,12 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   diagnostik hanya hitungan, tanpa nama/WA pelanggan atau kunci. Uji
   `uji/uji-dev.py`.
 - Uji baru: `uji-pemasok` 25, `uji-audit` 13, `uji-audit-admin` 11,
-  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 31, `uji-tenant-klien` 12.
-- **Belum**: multi-outlet, backend produksi (Supabase/Firebase/hosting),
+  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 34, `uji-tenant-klien` 12.
+- **Produksi**: `sinkron/Dockerfile` + `docker-compose.yml` + `Caddyfile`;
+  data di volume `wgd_data`, HTTPS oleh Caddy, `/health` untuk healthcheck.
+  `TRUST_PROXY=1` hanya di belakang Caddy. Panduan:
+  `sinkron/PANDUAN-PRODUKSI.md`. Cadangan: `sinkron/backup.sh`.
+- **Belum**: multi-outlet, deployment ke host/domain nyata, backend
+  Supabase/Firebase,
   menu/pesanan lewat jalur tenant v1. Jangan menyebut SaaS multi-outlet
   sampai model per outlet dan laporannya benar-benar ada.

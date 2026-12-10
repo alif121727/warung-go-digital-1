@@ -38,6 +38,8 @@ const KUNCI_TULIS = String(process.env.KUNCI_TULIS || KUNCI);
 const KUNCI_BACA = String(process.env.KUNCI_BACA || KUNCI);
 const ASAL = String(process.env.ASAL || '*');
 const KUNCI_ADMIN = String(process.env.KUNCI_ADMIN || '');
+// Hanya percayai X-Forwarded-For bila server memang di belakang reverse proxy.
+const PERCAYA_PROXY = process.env.TRUST_PROXY === '1';
 const BATAS = 5000; // batas jumlah laporan tersimpan
 const BATAS_PESANAN = 400; // batas pesanan tersimpan (yang lama dibuang)
 
@@ -345,7 +347,13 @@ const batasi = (ip, jalur, batas, jendelaMs) => {
   }
   return j.n <= batas;
 };
-const ipDari = (req) => String(req.socket.remoteAddress || req.headers['x-forwarded-for'] || 'lokal');
+const ipDari = (req) => {
+  if (PERCAYA_PROXY) {
+    const x = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (x) return x;
+  }
+  return String(req.socket.remoteAddress || 'lokal');
+};
 
 const kirim = (res, kode, isi) => {
   res.writeHead(kode, {
@@ -354,6 +362,9 @@ const kirim = (res, kode, isi) => {
     'Access-Control-Allow-Headers': 'content-type, x-kunci-sinkron, x-kunci-admin',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
   });
   res.end(JSON.stringify(isi));
 };
@@ -538,6 +549,11 @@ const server = createServer(async (req, res) => {
     }
 
     return kirim(res, 404, { ok: false, pesan: 'Jalur tenant tidak dikenali.' });
+  }
+
+  // Pemeriksaan kesehatan untuk container/reverse proxy. Tanpa data bisnis.
+  if (jalur === '/health') {
+    return kirim(res, 200, { ok: true, layanan: 'warung-go-digital-sinkron', waktu: new Date().toISOString() });
   }
 
   // Periksa status: tidak pernah membocorkan isi laporan.
@@ -804,6 +820,24 @@ const server = createServer(async (req, res) => {
 await muat();
 await muatPesanan();
 await muatTenant();
+server.headersTimeout = 15_000;
+server.requestTimeout = 30_000;
+server.maxHeadersCount = 100;
+
+let menutup = false;
+const tutup = (sinyal) => {
+  if (menutup) return;
+  menutup = true;
+  console.log(`Menerima ${sinyal}, menutup server...`);
+  server.close(() => process.exit(0));
+  setTimeout(() => {
+    if (server.closeAllConnections) server.closeAllConnections();
+    process.exit(1);
+  }, 5000).unref();
+};
+process.on('SIGTERM', () => tutup('SIGTERM'));
+process.on('SIGINT', () => tutup('SIGINT'));
+
 server.listen(PORT, () => {
   console.log(`Server sinkron Warung Go Digital berjalan di http://localhost:${PORT}`);
   console.log(KUNCI ? 'Kunci sinkron: aktif' : 'Kunci sinkron: tidak dipakai (terbuka)');
