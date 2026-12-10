@@ -40,6 +40,12 @@ def laporan(wid, nama, tgl="2026-12-10", omzet=100000):
 
 
 tmp = tempfile.mkdtemp(prefix="wgd-tenant-")
+# Registry lama: kunci masih teks biasa. Server harus memigrasikannya ke hash.
+(Path(tmp) / "tenant.json").write_text(json.dumps([{
+    "id": "legacy-hash", "nama": "Warung Legacy Hash",
+    "kunciTulis": "kunci-legacy", "kunciBaca": "baca-legacy",
+    "dibuat": "2026-12-01T00:00:00.000Z",
+}]), encoding="utf-8")
 env = os.environ.copy()
 env.update({
     "PORT": str(PORT),
@@ -74,7 +80,7 @@ try:
     cek("tenant: kunci A berbeda dari B", a.get("kunciBaca") != b.get("kunciBaca"))
 
     kode, daftar = minta("GET", "/api/v1/tenant", admin="admin-uji")
-    cek("tenant: daftar admin", kode == 200 and len(daftar.get("tenant", [])) == 2)
+    cek("tenant: daftar admin", kode == 200 and len(daftar.get("tenant", [])) == 3)
     cek("tenant: daftar tidak membocorkan kunci", all("kunciBaca" not in x and "kunciTulis" not in x for x in daftar.get("tenant", [])))
 
     kode, isi = minta("POST", f"/api/v1/tenant/{a['id']}/laporan", laporan(a["id"], "Warung A"), kunci=a["kunciTulis"])
@@ -93,13 +99,21 @@ try:
     kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/status", kunci="salah")
     cek("status: kunci salah ditolak", kode == 401, kode)
 
+    kode, isi = minta("POST", "/api/v1/tenant/legacy-hash/laporan", laporan("legacy-hash", "Warung Legacy Hash"), kunci="kunci-legacy")
+    cek("hash: kunci lama tetap bisa setelah migrasi", kode == 200, kode)
+    registry = json.loads((Path(tmp) / "tenant.json").read_text(encoding="utf-8"))
+    semua = {t["id"]: t for t in registry}
+    cek("hash: kunci tidak tersimpan apa adanya", all("kunciTulis" not in t and "kunciBaca" not in t for t in registry))
+    cek("hash: registry punya hash", all(t.get("kunciTulisHash") and t.get("kunciBacaHash") for t in registry))
+    cek("hash: hash berbentuk scrypt", str(semua["warung-a"].get("kunciTulisHash", "")).startswith("scrypt$"))
+
     kode, isi = minta("GET", "/api/status", kunci="baca-legacy")
     cek("legacy: status tetap jalan", kode == 200 and isi.get("ok") is True)
     kode, isi = minta("POST", "/api/laporan", laporan("wr-legacy", "Warung Legacy"), kunci="tulis-legacy")
     cek("legacy: kirim laporan tetap jalan", kode == 200, kode)
 
     berkas = list(Path(tmp).glob("tenant-*.json"))
-    cek("berkas: data tenant terpisah", len(berkas) == 1, [x.name for x in berkas])
+    cek("berkas: data tenant terpisah", len(berkas) == 2 and "tenant-warung-a.json" in [x.name for x in berkas], [x.name for x in berkas])
     cek("berkas: tenant registry ada", (Path(tmp) / "tenant.json").exists())
 finally:
     proc.terminate()

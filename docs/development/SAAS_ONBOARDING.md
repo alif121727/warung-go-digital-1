@@ -25,8 +25,9 @@ curl -sS http://localhost:8787/api/v1/tenant \
 ```
 
 Balasan memuat `kunciTulis` dan `kunciBaca`. **Kunci hanya ditampilkan pada
-pembuatan**; simpan di tempat aman. Server contoh menyimpan kunci apa adanya,
-jadi berkas server harus dilindungi.
+pembuatan**; simpan di tempat aman. Server menyimpan hash scrypt, bukan kunci
+asli, dan memigrasikan registry lama saat dimuat. Berkas server tetap harus
+dilindungi dan dijalankan di HTTPS.
 
 ## 3. Hubungkan aplikasi
 
@@ -63,7 +64,7 @@ Uji otomatis: `python3 uji/uji-multitenant.py` dan
 ## 5. Daftar periksa sebelum produksi
 
 - [ ] HTTPS + domain, di belakang reverse proxy.
-- [ ] Kunci tenant di-hash (scrypt/argon2), bukan teks biasa.
+- [x] Kunci tenant di-hash (scrypt), bukan teks biasa.
 - [ ] `KUNCI_ADMIN` disimpan di secret manager, bukan riwayat shell.
 - [ ] Backup harian + uji pemulihan.
 - [ ] Pembatasan laju di depan server (reverse proxy/WAF).

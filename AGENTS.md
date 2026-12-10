@@ -1302,13 +1302,14 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   tahan manipulasi.
 - **Multi-tenant API v1** di `sinkron/server.mjs`: `KUNCI_ADMIN` membuat tenant
   (`POST /api/v1/tenant`), data di `tenant-<id>.json`, kunci tulis/baca per
-  tenant. Jalur lama `/api/laporan` tetap. `Sinkron` punya isian `tenant`.
+  tenant. Kunci disimpan sebagai hash scrypt; registry lama dimigrasikan saat
+  dimuat. Jalur lama `/api/laporan` tetap. `Sinkron` punya isian `tenant`.
   Uji isolasi: `uji/uji-multitenant.py`.
 - **Developer Center** di `warung-go-digital/dev/` (noindex). Ekspor
   diagnostik hanya hitungan, tanpa nama/WA pelanggan atau kunci. Uji
   `uji/uji-dev.py`.
 - Uji baru: `uji-pemasok` 25, `uji-audit` 13, `uji-audit-admin` 11,
-  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 19, `uji-tenant-klien` 7.
+  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 23, `uji-tenant-klien` 7.
 - **Belum**: multi-outlet, backend produksi (Supabase/Firebase/hosting),
   menu/pesanan lewat jalur tenant v1. Jangan menyebut SaaS multi-outlet
   sampai model per outlet dan laporannya benar-benar ada.

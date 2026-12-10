@@ -32,5 +32,6 @@ kosong.
 | `GET` | `/api/v1/tenant/:id/status` | baca/tulis tenant |
 
 Data tiap tenant di `tenant-<id>.json` (folder yang sama dengan `DATA`).
-Kunci tenant disimpan apa adanya pada server contoh ini; untuk produksi
-simpan hash dan jalankan di HTTPS. Belum ada klaim siap produksi.
+Kunci tenant disimpan sebagai hash scrypt; kunci asli hanya dikembalikan sekali
+saat tenant dibuat. Registry lama dimigrasikan saat server dimuat. Tetap
+jalankan di HTTPS dan lindungi berkas server. Belum ada klaim siap produksi.

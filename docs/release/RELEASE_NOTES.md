@@ -76,5 +76,5 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
 - Developer Center internal di `warung-go-digital/dev/` dengan ekspor
   diagnostik aman (tanpa data pelanggan/kunci).
 - Skema localStorage **v4**; `sw.js` cache **wgd-v30**.
-- Uji: **569 lulus, 0 gagal** pada sesi ini.
+- Uji: **573 lulus, 0 gagal** pada sesi ini.
 - **Belum**: multi-outlet, backend produksi, menu/pesanan lewat tenant v1.

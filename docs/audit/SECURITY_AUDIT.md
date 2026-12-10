@@ -118,10 +118,10 @@ endpoint terbuka**.
 
 ### Sisa risiko (jangan diklaim tertutup)
 
-- **Kunci tenant disimpan apa adanya** di `sinkron/data/tenant.json` pada
-  server. Siapa pun yang membaca berkas server bisa memakainya. Untuk
-  produksi, simpan hash kunci (mis. scrypt/argon2) dan tampilkan kunci sekali
-  saat dibuat.
+- ~~Kunci tenant disimpan apa adanya~~. Sekarang disimpan sebagai hash scrypt
+  (`scrypt$N$r$p$salt$hash`); kunci asli hanya dikembalikan sekali saat tenant
+  dibuat. Registry lama dimigrasikan otomatis saat server dimuat. Tetap perlu
+  HTTPS dan perlindungan berkas server.
 - **Belum ada HTTPS/domain produksi**; server contoh berjalan di HTTP lokal.
 - **Audit masih lokal** dan bisa diubah pemegang perangkat. Bukan audit
   server tahan manipulasi.

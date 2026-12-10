@@ -23,7 +23,7 @@
  */
 
 import { createServer } from 'node:http';
-import { timingSafeEqual, randomBytes } from 'node:crypto';
+import { timingSafeEqual, randomBytes, scryptSync } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -47,7 +47,7 @@ let pesanan = []; // [{ id, warungId, dibuat, batas, item, total, status, ... }]
 const BERKAS_PESANAN = BERKAS.replace(/\.json$/, '') + '-pesanan.json';
 const DIR_DATA = path.dirname(BERKAS);
 const BERKAS_TENANT = path.join(DIR_DATA, 'tenant.json');
-let tenants = []; // [{ id, nama, kunciTulis, kunciBaca, dibuat }]
+let tenants = []; // [{ id, nama, kunciTulisHash, kunciBacaHash, dibuat }]
 
 const muat = async () => {
   try {
@@ -89,6 +89,14 @@ const muatTenant = async () => {
     if (!existsSync(BERKAS_TENANT)) return;
     const isi = JSON.parse(await readFile(BERKAS_TENANT, 'utf8'));
     if (Array.isArray(isi)) tenants = isi;
+    // Registry lama menyimpan kunci apa adanya. Migrasikan ke hash saat
+    // dimuat, lalu simpan; kunci asli tidak lagi ada di berkas.
+    let berubah = false;
+    for (const t of tenants) {
+      if (t.kunciTulis) { t.kunciTulisHash = hashKunci(t.kunciTulis); delete t.kunciTulis; berubah = true; }
+      if (t.kunciBaca) { t.kunciBacaHash = hashKunci(t.kunciBaca); delete t.kunciBaca; berubah = true; }
+    }
+    if (berubah) await simpanTenant();
   } catch (e) {
     console.warn('Berkas tenant tidak terbaca, mulai kosong:', e.message);
   }
@@ -120,6 +128,36 @@ const simpanDataTenant = async (id, isi) => {
 };
 
 const cariTenant = (id) => tenants.find((t) => t.id === id) || null;
+
+// Kunci tenant disimpan sebagai hash scrypt, bukan teks biasa. Kunci asli
+// hanya dikembalikan sekali saat tenant dibuat.
+const hashKunci = (kunci) => {
+  const garam = randomBytes(16);
+  const hash = scryptSync(String(kunci), garam, 32);
+  return `scrypt$16384$8$1$${garam.toString('base64url')}$${hash.toString('base64url')}`;
+};
+
+const cocokHash = (dikirim, tersimpan) => {
+  const bagian = String(tersimpan || '').split('$');
+  if (bagian.length !== 6 || bagian[0] !== 'scrypt') return false;
+  const [, n, r, p, garamB64, hashB64] = bagian;
+  try {
+    const garam = Buffer.from(garamB64, 'base64url');
+    const hash = Buffer.from(hashB64, 'base64url');
+    const uji = scryptSync(String(dikirim || ''), garam, hash.length, {
+      N: Number(n), r: Number(r), p: Number(p),
+    });
+    return uji.length === hash.length && timingSafeEqual(uji, hash);
+  } catch { return false; }
+};
+
+const cocokKunciTenant = (dikirim, t, jenis) => {
+  const hash = jenis === 'tulis' ? t.kunciTulisHash : t.kunciBacaHash;
+  if (hash) return cocokHash(dikirim, hash);
+  // Kompatibilitas registry lama yang masih menyimpan kunci apa adanya.
+  const lama = jenis === 'tulis' ? t.kunciTulis : t.kunciBaca;
+  return lama ? kunciCocok(dikirim, lama) : false;
+};
 
 
 // Tujuan pembayaran warung. Hanya data ini yang boleh keluar ke pelanggan.
@@ -237,16 +275,18 @@ const server = createServer(async (req, res) => {
     if (diminta && tenants.some((x) => x.id === diminta)) {
       return kirim(res, 409, { ok: false, pesan: 'ID tenant sudah dipakai.' });
     }
+    const kunciTulis = randomBytes(18).toString('base64url');
+    const kunciBaca = randomBytes(18).toString('base64url');
     const t = {
       id: diminta || 'wt-' + randomBytes(6).toString('hex'),
       nama,
-      kunciTulis: randomBytes(18).toString('base64url'),
-      kunciBaca: randomBytes(18).toString('base64url'),
+      kunciTulisHash: hashKunci(kunciTulis),
+      kunciBacaHash: hashKunci(kunciBaca),
       dibuat: new Date().toISOString(),
     };
     tenants.push(t);
     await simpanTenant();
-    return kirim(res, 201, { ok: true, id: t.id, nama: t.nama, kunciTulis: t.kunciTulis, kunciBaca: t.kunciBaca });
+    return kirim(res, 201, { ok: true, id: t.id, nama: t.nama, kunciTulis, kunciBaca });
   }
 
   if (jalur === '/api/v1/tenant' && req.method === 'GET') {
@@ -262,8 +302,8 @@ const server = createServer(async (req, res) => {
     const t = cariTenant(decodeURIComponent(mt[1]));
     if (!t) return kirim(res, 404, { ok: false, pesan: 'Tenant tidak ditemukan.' });
     const sub = mt[2] || '';
-    const bolehBaca = kunciCocok(kunciKirim, t.kunciBaca);
-    const bolehTulis = kunciCocok(kunciKirim, t.kunciTulis);
+    const bolehBaca = cocokKunciTenant(kunciKirim, t, 'baca');
+    const bolehTulis = cocokKunciTenant(kunciKirim, t, 'tulis');
 
     if (sub === 'status' && req.method === 'GET') {
       if (!bolehBaca && !bolehTulis) return kirim(res, 401, { ok: false, pesan: 'Kunci tenant salah.' });

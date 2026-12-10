@@ -183,7 +183,7 @@ tetap hijau.
 - `KUNCI_ADMIN` wajib dipasang; tanpa itu pembuatan tenant ditolak 503.
 - Jalur lama `/api/laporan` tetap hidup. `bersama/sinkron.js` dan kedua tab
   Sinkron punya isian **ID tenant (opsional)**.
-- Uji: `uji/uji-multitenant.py` **19/19**, `uji/uji-tenant-klien.py` **7/7** (pemilik kirim & pengelola tarik lewat tenant), `uji/uji-sinkron.py` **23/23**.
+- Uji: `uji/uji-multitenant.py` **23/23** (termasuk hash kunci & migrasi registry lama), `uji/uji-tenant-klien.py` **7/7** (pemilik kirim & pengelola tarik lewat tenant), `uji/uji-sinkron.py` **23/23**.
 
 ### Tambahan sesi ini
 
