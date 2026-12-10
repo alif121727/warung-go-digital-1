@@ -1,0 +1,86 @@
+# Onboarding SaaS Multi-Tenant (Fondasi)
+
+Status: **fondasi lokal**, belum produksi. Jangan memasarkan sebagai SaaS
+multi-tenant siap produksi sebelum daftar periksa di bawah selesai.
+
+## 1. Siapkan server
+
+```bash
+KUNCI_ADMIN=$(openssl rand -hex 24) \
+KUNCI_TULIS=$(openssl rand -hex 24) \
+KUNCI_BACA=$(openssl rand -hex 24) \
+node sinkron/server.mjs
+```
+
+`KUNCI_TULIS`/`KUNCI_BACA` hanya untuk jalur lama. `KUNCI_ADMIN` diperlukan
+untuk membuat tenant.
+
+## 2. Buat tenant
+
+```bash
+curl -sS http://localhost:8787/api/v1/tenant \
+  -H "content-type: application/json" \
+  -H "x-kunci-admin: $KUNCI_ADMIN" \
+  -d '{"id":"warung-bu-tini","nama":"Warung Bu Tini"}'
+```
+
+Balasan memuat `kunciTulis` dan `kunciBaca`. **Kunci hanya ditampilkan pada
+pembuatan**; simpan di tempat aman. Server contoh menyimpan kunci apa adanya,
+jadi berkas server harus dilindungi.
+
+## 3. Hubungkan aplikasi
+
+**Pemilik** → tab Sinkron:
+
+| Isian | Nilai |
+|---|---|
+| Alamat server | `http://localhost:8787` (nanti HTTPS) |
+| ID tenant | `warung-bu-tini` |
+| Kunci | `kunciTulis` |
+
+**Pengelola** → tab Sinkron:
+
+| Isian | Nilai |
+|---|---|
+| Alamat server | sama |
+| ID tenant | `warung-bu-tini` |
+| Kunci | `kunciBaca` |
+
+Kosongkan ID tenant untuk memakai jalur lama `/api/laporan`. Jangan mencampur
+tenant dan jalur lama untuk warung yang sama.
+
+## 4. Periksa isolasi
+
+- Pemilik hanya bisa menulis tenant-nya; kunci tulis tenant A ditolak 401 di
+  tenant B.
+- Pengelola hanya membaca tenant yang kuncinya dipegang.
+- Data tersimpan di `tenant-<id>.json`; berkas tenant lain tidak boleh
+  terbaca lewat API.
+
+Uji otomatis: `python3 uji/uji-multitenant.py` dan
+`python3 uji/uji-tenant-klien.py`.
+
+## 5. Daftar periksa sebelum produksi
+
+- [ ] HTTPS + domain, di belakang reverse proxy.
+- [ ] Kunci tenant di-hash (scrypt/argon2), bukan teks biasa.
+- [ ] `KUNCI_ADMIN` disimpan di secret manager, bukan riwayat shell.
+- [ ] Backup harian + uji pemulihan.
+- [ ] Pembatasan laju di depan server (reverse proxy/WAF).
+- [ ] Log akses server dan audit perubahan data.
+- [ ] Kebijakan retensi & penghapusan data pelanggan.
+- [ ] Uji beban dan uji pemulihan bencana.
+- [ ] Pilihan backend: server Node ini, Supabase, atau Firebase — jangan
+      mencampur dua sumber kebenaran.
+
+## 6. Batas yang masih terbuka
+
+- Satu warung = satu tenant; **multi-outlet belum ada**.
+- Jalur tenant v1 baru untuk laporan. Menu publik dan pesanan masih lewat
+  jalur lama.
+- Audit aplikasi masih lokal, bukan audit server.
+- Belum ada akun pusat, penagihan, atau panel onboarding otomatis.
+
+Untuk menambah multi-outlet, ubah model data menjadi `tenant → outlet →
+catatan`, lalu buat laporan per outlet dan agregat tenant. Jangan hanya
+menambahkan daftar outlet di UI tanpa memisahkan data.
