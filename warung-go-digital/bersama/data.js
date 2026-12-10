@@ -22,7 +22,8 @@
 const Data = (() => {
   'use strict';
 
-  const VERSI = 1;
+  const VERSI = 1;        // versi bentuk berkas laporan (JSON yang dikirim)
+  const VERSI_DB = 3;     // versi bentuk data di localStorage
   const PENANDA = 'wgd';
 
   const uid = (awalan = 'id') =>
@@ -32,19 +33,55 @@ const Data = (() => {
   const buatPenyimpanan = (kunci) => {
     let db = null;
 
-    const bentukKosong = () => ({ meta: { versi: VERSI, dibuat: new Date().toISOString() } });
+    const bentukKosong = () => ({
+      meta: { versi: VERSI_DB, dibuat: new Date().toISOString() },
+      catatan: [], stokLog: [], utang: [],
+    });
+
+    // Data lama (versi 1) tetap dibaca. Migrasi hanya menambah koleksi baru
+    // dan tidak menghapus apa pun; versi tidak pernah diturunkan.
+    const migrasi = (isi) => {
+      if (!isi || typeof isi !== 'object' || Array.isArray(isi)) return null;
+      if (!isi.meta || typeof isi.meta !== 'object') isi.meta = { versi: 0 };
+      const v = Number(isi.meta.versi) || 0;
+      if (v < VERSI_DB) {
+        if (!Array.isArray(isi.catatan)) isi.catatan = [];
+        if (!Array.isArray(isi.stokLog)) isi.stokLog = [];
+        if (!Array.isArray(isi.utang)) isi.utang = [];
+      }
+      isi.meta.versi = Math.max(v, VERSI_DB);
+      return isi;
+    };
+
+    // Simpan salinan data lama sebelum impor/hapus. Satu kunci bergilir supaya
+    // tidak menumpuk dan memenuhi kuota.
+    const cadangkanLama = () => {
+      if (!db) return false;
+      try {
+        localStorage.setItem(kunci + '-cadangan', JSON.stringify(db));
+        return true;
+      } catch (e) { return false; }
+    };
+
+    // Data rusak tidak boleh langsung ditimpa: simpan mentahnya dulu agar
+    // pemilik masih bisa menyelamatkan isinya secara manual.
+    const simpanRusak = (mentah) => {
+      try { localStorage.setItem(kunci + '-rusak-' + Date.now(), mentah); } catch (e) { /* kuota penuh */ }
+    };
 
     const load = () => {
       if (db) return db;
+      let mentah = null;
       try {
-        const mentah = localStorage.getItem(kunci);
+        mentah = localStorage.getItem(kunci);
         if (mentah) {
-          const isi = JSON.parse(mentah);
-          if (isi && isi.meta) { db = isi; return db; }
+          const isi = migrasi(JSON.parse(mentah));
+          if (isi) { db = isi; simpanSegera(); return db; }
         }
       } catch (e) {
-        console.warn('Data tersimpan tidak terbaca, mulai kosong.', e);
+        console.warn('Data tersimpan tidak terbaca, menyimpan salinan lalu mulai kosong.', e);
       }
+      if (mentah) simpanRusak(mentah);
       db = bentukKosong();
       simpanSegera();
       return db;
@@ -53,7 +90,18 @@ const Data = (() => {
     let timer = null;
     const simpanSegera = () => {
       clearTimeout(timer);
-      try { localStorage.setItem(kunci, JSON.stringify(db)); } catch (e) { /* penuh: abaikan */ }
+      try {
+        localStorage.setItem(kunci, JSON.stringify(db));
+        return true;
+      } catch (e) {
+        // Kuota penuh / mode privat: beri tahu antarmuka, jangan diam saja.
+        if (typeof window !== 'undefined' && window.dispatchEvent) {
+          window.dispatchEvent(new CustomEvent('wgd-penyimpanan-gagal', {
+            detail: { kunci, pesan: e && e.message ? e.message : 'Penyimpanan penuh' },
+          }));
+        }
+        return false;
+      }
     };
 
     const simpan = () => {
@@ -61,16 +109,29 @@ const Data = (() => {
       timer = setTimeout(simpanSegera, 250);
     };
 
-    const ganti = (isi) => { db = isi; simpanSegera(); return db; };
+    const ganti = (isi) => {
+      const baru = migrasi(isi);
+      if (!baru) throw new Error('Bentuk data tidak dikenali.');
+      cadangkanLama();
+      db = baru;
+      simpanSegera();
+      return db;
+    };
 
     const hapusSemua = () => {
+      cadangkanLama();
       try { localStorage.removeItem(kunci); } catch (e) { /* abaikan */ }
       db = bentukKosong();
       simpanSegera();
       return db;
     };
 
-    return { kunci, load, simpan, simpanSegera, ganti, hapusSemua, bentukKosong };
+    const adaCadangan = () => {
+      try { return !!localStorage.getItem(kunci + '-cadangan'); } catch (e) { return false; }
+    };
+
+    return { kunci, load, simpan, simpanSegera, ganti, hapusSemua,
+             bentukKosong, adaCadangan, VERSI_DB };
   };
 
   /* ── Perhitungan ──────────────────────────────────────── */

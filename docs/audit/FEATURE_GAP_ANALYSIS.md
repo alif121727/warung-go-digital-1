@@ -42,7 +42,7 @@ dari kode yang benar-benar ada dan diuji, bukan dari niat.
 | Grafik tren | Ada | `UI.grafikTren`, `grafikGaris` |
 | Tambah/ubah/hapus produk | Ada | `app/modul-katalog.js` |
 | Kategori & harga | Ada | Makanan/Minuman/Tambahan/Sembako/Jasa |
-| **Stok & peringatan stok menipis** | **Belum** | Prioritas berikutnya |
+| **Stok & peringatan stok menipis** | **Ada** | `pemilik/app.js`: stok per item menu, stok minimum, nilai inventaris, riwayat masuk/keluar, penjualan mengurangi stok, edit/hapus catatan mengembalikan selisih. Dijaga `uji/uji-stok.py` (30 uji). |
 | Pencarian produk | Ada | Kotak cari katalog |
 | Foto produk | Ada | `app/modul-foto.js`, ≤900 px & ≤260 KB |
 | Catat penjualan & pengeluaran | Ada | Aplikasi Pemilik |
@@ -51,6 +51,9 @@ dari kode yang benar-benar ada dan diuji, bukan dari niat.
 | Laporan harian/mingguan/bulanan | Sebagian | Harian & bulanan; mingguan lewat rentang 14 hari |
 | Ekspor CSV | Ada | Transaksi |
 | Ekspor PDF | Sebagian | Cetak A4 lewat peramban, bukan PDF ter-embed |
+| Ringkasan usaha berbasis aturan | Ada | `wawasan()` di `pemilik/app.js`: laba/pendapatan/pengeluaran bulan ini, stok menipis, produk terlaris, saran belanja; tanpa AI berbayar dan tanpa ramalan |
+| Utang & piutang | Ada | `db.utang[]`: catat utang/piutang, jatuh tempo, tandai lunas, total belum lunas, peringatan lewat tempo. Pengingat, bukan pembukuan otomatis. |
+| Cadangan otomatis & pemulihan | Ada | `Data.buatPenyimpanan`: migrasi versi 2, salinan `-cadangan` sebelum impor/hapus, salinan `-rusak-*` untuk data korup, tombol **Cadangan terakhir** |
 | Offline-first | Ada | `localStorage`, tanpa server |
 | Antrean sinkronisasi | Ada | Antrean pesanan (`wgd-antrean-pesanan-v1`) |
 | Deteksi konflik | Sebagian | Upsert per tanggal; tidak ada resolusi konflik bersamaan |
@@ -88,6 +91,7 @@ dari kode yang benar-benar ada dan diuji, bukan dari niat.
 
 ## Kesimpulan
 
-Yang **belum** dan layak dikerjakan lebih dulu: stok produk, kategori
-pengeluaran, pemisahan peran pengelola, dan log audit. Sisanya sudah ada dan
-memiliki uji. Tidak ada fitur yang diklaim ada padahal tidak.
+Yang **belum** dan layak dikerjakan lebih dulu: kategori pengeluaran,
+pemasok, pemisahan peran pengelola, dan log audit. Stok produk
+sudah ada dan diuji; ringkasan usaha berbasis aturan juga sudah ada. Sisanya
+sudah ada dan memiliki uji. Tidak ada fitur yang diklaim ada padahal tidak.

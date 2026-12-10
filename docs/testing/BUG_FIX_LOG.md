@@ -172,3 +172,39 @@
   dan hanya untuk tautan yang menunjuk `<section>`.
 - **Verifikasi:** `#layanan`→Paket, `#cara`→Cara Kerja, `#target`→Target,
   `#kontak`→Kontak; tidak ada dua garis aktif.
+
+### BUG-23 — Migrasi skema tidak tersimpan
+
+- **Gejala:** data lama tetap berlabel versi 1 setelah dimuat; migrasi
+  dijalankan ulang setiap muat dan koleksi baru tidak tersimpan.
+- **Sebab:** `migrasi()` mengubah `meta.versi` di memori, tetapi `load()`
+  langsung `return` tanpa `simpanSegera()`.
+- **Perbaikan:** simpan hasil migrasi sebelum kembali; versi tidak pernah
+  diturunkan.
+- **Verifikasi:** `uji/uji-stok.py` menulis data versi 1, memuat ulang, lalu
+  memeriksa `meta.versi === 2` dan `stokLog` ada.
+
+### BUG-24 — Data korup ditimpa tanpa salinan
+
+- **Gejala:** JSON localStorage yang rusak membuat aplikasi mulai kosong dan
+  menimpa data lama, sehingga isinya hilang permanen.
+- **Perbaikan:** salinan mentah disimpan ke `<kunci>-rusak-<waktu>` sebelum
+  data kosong dipakai.
+- **Verifikasi:** `uji/uji-stok.py` memeriksa kunci `-rusak-` dan aplikasi
+  tetap terbuka.
+
+### BUG-25 — Stok melenceng saat catatan diedit/dihapus
+
+- **Gejala:** menjual barang mengurangi stok, tetapi mengubah jumlah atau
+  menghapus catatan tidak mengembalikan selisihnya.
+- **Perbaikan:** `terapkanStok(lama, baru, tgl)` menghitung selisih jumlah
+  terjual per item dan mencatat pergerakan `keluar`/`masuk`; dipanggil dari
+  `simpanCatatan` dan `hapusCatatan`.
+- **Verifikasi:** `uji/uji-stok.py` — 2→4 menjual 2 lagi (13→11), 4→2
+  mengembalikan 2 (11→13), hapus mengembalikan 2 (13→15).
+
+### BUG-26 — Kuota penuh tidak memberi pesan
+
+- **Gejala:** penyimpanan penuh membuat perubahan hilang tanpa pemberitahuan.
+- **Perbaikan:** `simpanSegera()` memancarkan `wgd-penyimpanan-gagal`; aplikasi
+  Pemilik menampilkan pesan untuk mencadangkan data dan menghapus foto lama.

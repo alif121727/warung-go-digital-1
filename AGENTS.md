@@ -884,6 +884,41 @@ Situs ini punya **tiga** aplikasi:
 Berkas bersama ada di `bersama/`: `inti.js` (DOM, format, komponen), `data.js`
 (penyimpanan + perhitungan laporan), `gaya.css` (sistem desain mobile-first).
 
+### Stok, inventaris & ringkasan usaha
+
+- `Data.buatPenyimpanan` kini memakai **skema versi 3**. `meta.versi` disimpan
+  setelah migrasi; jangan kembalikan `load()` yang langsung `return` tanpa
+  `simpanSegera()`. Migrasi hanya menambah koleksi (`stokLog`, `utang`), tidak menghapus.
+- Data JSON yang rusak **disalin** ke `<kunci>-rusak-<waktu>` sebelum aplikasi
+  mulai kosong. Jangan menimpa data korup tanpa salinan.
+- Sebelum impor/hapus, data lama disalin ke `<kunci>-cadangan`; tombol
+  **Cadangan terakhir** di tab Warung memulihkannya. `ganti()` dan
+  `hapusSemua()` yang memanggil pencadangan.
+- `localStorage` penuh memancarkan `wgd-penyimpanan-gagal`; aplikasi Pemilik
+  menampilkan pesan. Jangan menelan `QuotaExceededError` diam-diam.
+- Stok ada di item `warung.menu[]`: `stok` (`null` = belum dilacak),
+  `stokMin`, `hargaBeli`, `satuan`. `stokLog` menyimpan pergerakan
+  `masuk`/`keluar`/`opname` (maks 500).
+- Penjualan mengurangi stok lewat `terapkanStok(lama, baru, tgl)`:
+  selisih jumlah terjual dihitung per `menuId` (cadangan: nama yang
+  di-trim/lowercase). `simpanCatatan` dan `hapusCatatan` sama-sama memanggilnya
+  agar edit/hapus tidak membuat stok melenceng. Jangan menambah pengurangan
+  stok kedua di handler tombol.
+- Item penjualan menyimpan `menuId` bila dipilih dari menu; pemilih barang
+  mengisi nama & harga otomatis. Barang ketik manual tetap dicocokkan lewat nama.
+- `wawasan()` di `pemilik/app.js` adalah ringkasan **berbasis aturan**:
+  laba/pendapatan/pengeluaran bulan berjalan, stok menipis, produk terlaris,
+  rasio pengeluaran. Jangan menambahkan model bahasa berbayar atau klaim
+  ramalan; label kartu harus tetap "dari catatan".
+- **Utang & piutang** ada di `db.utang[]`: `{ id, jenis: 'utang'|'piutang',
+  nama, jumlah, jatuhTempo, ket, lunas, dibuat, tglLunas }`. Ini pengingat,
+  bukan pembukuan otomatis: jangan mengurangi laba sampai pemilik mencatat
+  pembayaran sendiri. Kartu ada di tab Riwayat; jatuh tempo lewat ditandai
+  dan masuk ke `wawasan()`.
+- Uji: `python3 uji/uji-stok.py` (37 uji) mencakup migrasi, data korup,
+  stok masuk, penjualan, edit, hapus, ringkasan, utang/piutang, dan pemulihan
+  cadangan.
+
 ### Cara data mengalir (Cara 2 — tanpa server)
 
 Tidak ada backend. Penyimpanan memakai `localStorage` dengan kunci terpisah

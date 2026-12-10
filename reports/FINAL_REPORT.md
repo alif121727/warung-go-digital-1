@@ -182,8 +182,9 @@ pengujian, dokumentasi, video.
 
 ## 10. Keterbatasan & berikutnya
 
-1. **Belum ada stok produk, kategori pengeluaran, dan peran pengelola.**
-   Ketiganya fitur baru, bukan perbaikan; sudah masuk roadmap.
+1. **Stok produk sudah ada** (stok, minimum, nilai inventaris, riwayat,
+   rekonsiliasi penjualan). Yang belum: kategori pengeluaran, utang-piutang,
+   pemasok, dan peran pengelola; semuanya fitur baru di roadmap.
 2. **Belum diuji di perangkat Android/iPhone, Safari, atau Firefox nyata.**
    Lingkungan hanya menyediakan Chromium.
 3. **Narasi video memakai Edge TTS.** Untuk iklan berbayar, ganti suara manusia.
@@ -199,3 +200,21 @@ Fungsi inti tetap berjalan, temuan keamanan Tinggi ditutup, pemuatan awal
 turun 92%, aksesibilitas target sentuh bersih, dan video promosi 1080p selesai
 dengan audio ternormalisasi. Pekerjaan yang tersisa adalah fitur baru dan
 pengujian perangkat nyata — bukan cacat yang menghalangi rilis.
+
+
+## 12. Pembaruan 2026-12-09 — fondasi data & inventaris
+
+- `Data.buatPenyimpanan` naik ke skema versi 3, menyimpan hasil migrasi,
+  menyalin data korup ke `-rusak-*`, mencadangkan data sebelum impor/hapus,
+  dan memberi tahu antarmuka saat kuota penuh.
+- Aplikasi Pemilik mendapat stok per item menu dan catatan utang/piutang: stok minimum, harga beli,
+  satuan, nilai inventaris, riwayat masuk/keluar/opname, serta rekonsiliasi
+  otomatis saat catatan penjualan diedit atau dihapus.
+- Kartu **Ringkasan Usaha** menampilkan laba/pendapatan/pengeluaran bulan
+  berjalan, stok menipis, dan produk terlaris dari data nyata. Saran memakai
+  aturan, bukan model bahasa; label "dari catatan" mencegah klaim ramalan.
+- Uji baru `uji/uji-stok.py`: **37/37 lulus**. Suite lama tetap hijau:
+  dua aplikasi 38/38, hitung 51/51, kosong 25/25, HP 190/190, tema gelap
+  19/19, masuk 69/69.
+- Tangkapan layar: `docs/visual/pemilik-stok-2026-12-09.jpg` dan
+  `docs/visual/pemilik-ringkasan-2026-12-09.jpg`.

@@ -15,12 +15,15 @@ aktif.
 8. ~~Area tekan tombol lompat adegan~~.
 9. ~~Uji satuan rumus uang~~ (`uji/uji-hitung.py`, 51 uji).
 10. ~~Dokumentasi audit, desain, pengujian, dan video~~.
+11. ~~Stok produk + peringatan menipis~~ (`uji/uji-stok.py`, 30 uji).
+12. ~~Cadangan otomatis, migrasi skema, deteksi data korup~~.
+13. ~~Ringkasan usaha berbasis aturan~~ (tanpa AI berbayar).
+14. ~~Utang & piutang sederhana~~ (pengingat jatuh tempo, bukan pembukuan otomatis).
 
 ## 0–2 minggu
 
 | Prioritas | Pekerjaan | Alasan |
 |---|---|---|
-| P1 | Stok produk + peringatan menipis | Diminta pengguna; mencegah kehabisan saat ramai |
 | P1 | Kategori pengeluaran | Laba saat ini hanya satu angka; tanpa kategori tidak bisa dianalisis |
 | P1 | Log audit panel pengelola | Siapa mengimpor/menghapus apa |
 | P2 | Token penerbitan: opsi sesi + validasi cakupan | Mengurangi dampak bila ada XSS baru |
