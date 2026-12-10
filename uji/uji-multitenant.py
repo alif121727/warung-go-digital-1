@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Uji isolasi multi-tenant di server sinkron: kunci dan berkas terpisah."""
+import json, os, subprocess, sys, tempfile, time, urllib.error, urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PORT = 8799
+BASE = f"http://127.0.0.1:{PORT}"
+lulus = gagal = 0
+
+
+def cek(nama, syarat, bukti=""):
+    global lulus, gagal
+    if syarat:
+        lulus += 1
+        print(f"LULUS  {nama:<52} {bukti}")
+    else:
+        gagal += 1
+        print(f"GAGAL  {nama:<52} {bukti}")
+
+
+def minta(method, jalur, isi=None, kunci=None, admin=None):
+    data = json.dumps(isi).encode() if isi is not None else None
+    req = urllib.request.Request(BASE + jalur, data=data, method=method)
+    req.add_header("content-type", "application/json")
+    if kunci: req.add_header("x-kunci-sinkron", kunci)
+    if admin: req.add_header("x-kunci-admin", admin)
+    try:
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, json.loads(r.read().decode())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read().decode())
+
+
+def laporan(wid, nama, tgl="2026-12-10", omzet=100000):
+    return {"wgd": 1, "jenis": "laporan-harian", "dibuat": "2026-12-10T08:00:00Z",
+            "warung": {"id": wid, "nama": nama, "pemilik": "Bu Uji", "wa": "6281234567890"},
+            "catatan": [{"id": "c1", "tgl": tgl, "omzet": omzet, "pengeluaran": 10000,
+                         "jumlahTransaksi": 5, "item": [], "catatan": "uji"}]}
+
+
+tmp = tempfile.mkdtemp(prefix="wgd-tenant-")
+env = os.environ.copy()
+env.update({
+    "PORT": str(PORT),
+    "DATA": os.path.join(tmp, "laporan.json"),
+    "KUNCI_TULIS": "tulis-legacy",
+    "KUNCI_BACA": "baca-legacy",
+    "KUNCI_ADMIN": "admin-uji",
+})
+proc = subprocess.Popen(["node", "sinkron/server.mjs"], cwd=str(ROOT), env=env,
+                        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+try:
+    for _ in range(40):
+        try:
+            kode, _ = minta("GET", "/api/status")
+            if kode == 200: break
+        except Exception:
+            time.sleep(0.15)
+    else:
+        raise RuntimeError("server tidak siap")
+
+    kode, isi = minta("POST", "/api/v1/tenant", {"nama": "Warung A"})
+    cek("tenant: tanpa kunci admin ditolak", kode in (401, 503), kode)
+    kode, isi = minta("POST", "/api/v1/tenant", {"nama": "Warung A"}, admin="salah")
+    cek("tenant: kunci admin salah ditolak", kode == 401, kode)
+
+    kode, a = minta("POST", "/api/v1/tenant", {"nama": "Warung A", "id": "warung-a"}, admin="admin-uji")
+    cek("tenant: A dibuat dengan id pilihan", kode == 201 and a.get("id") == "warung-a", a.get("id"))
+    kode, b = minta("POST", "/api/v1/tenant", {"nama": "Warung B", "id": "warung-b"}, admin="admin-uji")
+    cek("tenant: B dibuat", kode == 201 and b.get("id") != a.get("id"), b.get("id"))
+    kode, _ = minta("POST", "/api/v1/tenant", {"nama": "Warung A lagi", "id": "warung-a"}, admin="admin-uji")
+    cek("tenant: id ganda ditolak", kode == 409, kode)
+    cek("tenant: kunci A berbeda dari B", a.get("kunciBaca") != b.get("kunciBaca"))
+
+    kode, daftar = minta("GET", "/api/v1/tenant", admin="admin-uji")
+    cek("tenant: daftar admin", kode == 200 and len(daftar.get("tenant", [])) == 2)
+    cek("tenant: daftar tidak membocorkan kunci", all("kunciBaca" not in x and "kunciTulis" not in x for x in daftar.get("tenant", [])))
+
+    kode, isi = minta("POST", f"/api/v1/tenant/{a['id']}/laporan", laporan(a["id"], "Warung A"), kunci=a["kunciTulis"])
+    cek("laporan: A bisa menulis", kode == 200 and isi.get("jumlahHari") == 1, kode)
+    kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/laporan", kunci=a["kunciBaca"])
+    cek("laporan: A bisa membaca", kode == 200 and len(isi.get("data", [])) == 1)
+    kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/laporan", kunci=b["kunciBaca"])
+    cek("isolasi: kunci B tidak bisa baca A", kode == 401, kode)
+    kode, isi = minta("POST", f"/api/v1/tenant/{b['id']}/laporan", laporan(b["id"], "Warung B"), kunci=a["kunciTulis"])
+    cek("isolasi: kunci A tidak bisa tulis B", kode == 401, kode)
+    kode, isi = minta("POST", f"/api/v1/tenant/{a['id']}/laporan", laporan(a["id"], "Warung A"), kunci="salah")
+    cek("isolasi: kunci tulis salah ditolak", kode == 401, kode)
+
+    kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/status", kunci=a["kunciTulis"])
+    cek("status: kunci tulis boleh", kode == 200 and isi.get("jumlahLaporan") == 1, kode)
+    kode, isi = minta("GET", f"/api/v1/tenant/{a['id']}/status", kunci="salah")
+    cek("status: kunci salah ditolak", kode == 401, kode)
+
+    kode, isi = minta("GET", "/api/status", kunci="baca-legacy")
+    cek("legacy: status tetap jalan", kode == 200 and isi.get("ok") is True)
+    kode, isi = minta("POST", "/api/laporan", laporan("wr-legacy", "Warung Legacy"), kunci="tulis-legacy")
+    cek("legacy: kirim laporan tetap jalan", kode == 200, kode)
+
+    berkas = list(Path(tmp).glob("tenant-*.json"))
+    cek("berkas: data tenant terpisah", len(berkas) == 1, [x.name for x in berkas])
+    cek("berkas: tenant registry ada", (Path(tmp) / "tenant.json").exists())
+finally:
+    proc.terminate()
+    try:
+        proc.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+
+print("=" * 64)
+print(f"HASIL MULTITENANT: {lulus} lulus, {gagal} gagal, dari {lulus + gagal} uji")
+print("=" * 64)
+sys.exit(1 if gagal else 0)

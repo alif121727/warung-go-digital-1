@@ -23,7 +23,7 @@ const Data = (() => {
   'use strict';
 
   const VERSI = 1;        // versi bentuk berkas laporan (JSON yang dikirim)
-  const VERSI_DB = 3;     // versi bentuk data di localStorage
+  const VERSI_DB = 4;     // versi bentuk data di localStorage
   const PENANDA = 'wgd';
   const KATEGORI_PENGELUARAN = ['Belanja bahan', 'Operasional', 'Gaji', 'Sewa', 'Lainnya'];
 
@@ -36,7 +36,7 @@ const Data = (() => {
 
     const bentukKosong = () => ({
       meta: { versi: VERSI_DB, dibuat: new Date().toISOString() },
-      catatan: [], stokLog: [], utang: [],
+      catatan: [], stokLog: [], utang: [], pemasok: [], pembelian: [], pelanggan: [], audit: [],
     });
 
     // Data lama (versi 1) tetap dibaca. Migrasi hanya menambah koleksi baru
@@ -49,6 +49,10 @@ const Data = (() => {
         if (!Array.isArray(isi.catatan)) isi.catatan = [];
         if (!Array.isArray(isi.stokLog)) isi.stokLog = [];
         if (!Array.isArray(isi.utang)) isi.utang = [];
+        if (!Array.isArray(isi.pemasok)) isi.pemasok = [];
+        if (!Array.isArray(isi.pembelian)) isi.pembelian = [];
+        if (!Array.isArray(isi.audit)) isi.audit = [];
+        if (!Array.isArray(isi.pelanggan)) isi.pelanggan = [];
       }
       isi.meta.versi = Math.max(v, VERSI_DB);
       return isi;

@@ -65,3 +65,16 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
 - Kategori pengeluaran.
 - Peran pengelola terpisah + log audit.
 - Token penerbitan GitHub belum bisa dibatasi ke sesi.
+
+## Tambahan 2026-12-10 — operasional & multi-tenant
+
+- Pemasok, pembelian, dan saran restock dari stok minimum.
+- Log audit lokal untuk pemilik dan pengelola.
+- Pelanggan tetap + poin loyalitas dari kasir (1 poin / Rp10.000).
+- Fondasi API multi-tenant di `sinkron/server.mjs` dengan kunci dan berkas
+  terpisah per tenant; jalur lama tetap.
+- Developer Center internal di `warung-go-digital/dev/` dengan ekspor
+  diagnostik aman (tanpa data pelanggan/kunci).
+- Skema localStorage **v4**; `sw.js` cache **wgd-v30**.
+- Uji: **562 lulus, 0 gagal** pada sesi ini.
+- **Belum**: multi-outlet, backend produksi, menu/pesanan lewat tenant v1.

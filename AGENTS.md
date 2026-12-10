@@ -1284,3 +1284,31 @@ lagi bergantung pada `/workspace/repo`.
 
 Dokumen: `docs/audit/`, `docs/design/`, `docs/testing/`, `docs/release/`,
 `reports/FINAL_REPORT.md`.
+
+## Sesi 4 — operasional lanjutan (2026-12-10)
+
+Skema localStorage kini **versi 4**: `catatan, stokLog, utang, pemasok,
+pembelian, pelanggan, audit` (migrasi v3→v4 disimpan). Jangan menurunkan versi
+atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
+`uji/uji-pemasok.py`.
+
+- **Pemasok & pembelian**: kartu di tab Menu; pembelian menambah stok dan
+  `stokLog`, tetapi **tidak** otomatis menjadi pengeluaran harian (hindari
+  hitung ganda). Saran restock dari `stok` vs `stokMin`.
+- **Pelanggan & poin**: kartu di tab Warung; kasir punya pilihan pelanggan.
+  Poin = `floor(total / 10.000)` dari penjualan kasir, bukan hitungan lama.
+- **Audit lokal**: `audit[]` di data pemilik dan admin, maksimal 200 entri.
+  Pelaku dari `Masuk.sesiAktif(peran)`. Bukan audit server; jangan diklaim
+  tahan manipulasi.
+- **Multi-tenant API v1** di `sinkron/server.mjs`: `KUNCI_ADMIN` membuat tenant
+  (`POST /api/v1/tenant`), data di `tenant-<id>.json`, kunci tulis/baca per
+  tenant. Jalur lama `/api/laporan` tetap. `Sinkron` punya isian `tenant`.
+  Uji isolasi: `uji/uji-multitenant.py`.
+- **Developer Center** di `warung-go-digital/dev/` (noindex). Ekspor
+  diagnostik hanya hitungan, tanpa nama/WA pelanggan atau kunci. Uji
+  `uji/uji-dev.py`.
+- Uji baru: `uji-pemasok` 25, `uji-audit` 13, `uji-audit-admin` 11,
+  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 19.
+- **Belum**: multi-outlet, backend produksi (Supabase/Firebase/hosting),
+  menu/pesanan lewat jalur tenant v1. Jangan menyebut SaaS multi-outlet
+  sampai model per outlet dan laporannya benar-benar ada.

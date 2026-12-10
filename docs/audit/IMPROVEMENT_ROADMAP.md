@@ -67,3 +67,22 @@ aktif.
 - Tidak ada `ERR_ABORTED` pada pemuatan awal.
 - Tidak ada overflow horizontal 320–1920 px.
 - Semua temuan Tinggi di audit tertutup sebelum rilis berikutnya.
+
+## Selesai sesi 4 (2026-12-10)
+
+- ~~Kategori pengeluaran + rincian bulanan~~.
+- ~~Pemasok, pembelian, rekomendasi restock~~.
+- ~~Log audit pemilik & pengelola~~ (lokal, bukan audit server).
+- ~~Fondasi backend multi-tenant~~ (API v1 + isolasi kunci/berkas).
+- ~~Pelanggan tetap & poin loyalitas~~.
+- ~~Developer Center + ekspor diagnostik aman~~.
+
+Sisa yang masih terbuka:
+
+| Prioritas | Pekerjaan | Catatan |
+|---|---|---|
+| P1 | Multi-outlet | Butuh model data per outlet + laporan terpisah; belum dikerjakan |
+| P1 | Backend produksi | Deploy server multi-tenant ke hosting + HTTPS, atau Supabase/Firebase |
+| P2 | Menu & pesanan lewat tenant v1 | Saat ini hanya laporan |
+| P2 | Audit server tahan manipulasi | Audit sekarang lokal |
+| P2 | `ASAL` eksplisit di server sinkron | CORS produksi |

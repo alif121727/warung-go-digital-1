@@ -75,7 +75,7 @@ with sync_playwright() as p:
     pg.reload(wait_until="load")
     pg.wait_for_timeout(1500)
     d = db(pg)
-    cek("migrasi: versi data naik ke 3", d["meta"]["versi"] == 3, d["meta"]["versi"])
+    cek("migrasi: versi data naik ke 4", d["meta"]["versi"] == 4, d["meta"]["versi"])
     cek("migrasi: stokLog dibuat", isinstance(d.get("stokLog"), list))
     cek("migrasi: utang dibuat", isinstance(d.get("utang"), list))
     cek("migrasi: catatan lama tetap ada", len(d.get("catatan", [])) == 1)

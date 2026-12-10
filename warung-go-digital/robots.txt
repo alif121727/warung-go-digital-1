@@ -12,6 +12,7 @@ Allow: /app/menu.html
 Disallow: /app/
 Disallow: /pemilik/
 Disallow: /admin/
+Disallow: /dev/
 Disallow: /pasang-ios.html
 
 Sitemap: https://alif121727.github.io/warung-go-digital-1/sitemap.xml

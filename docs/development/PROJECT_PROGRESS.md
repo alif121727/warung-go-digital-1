@@ -130,3 +130,78 @@ Lihat `docs/audit/IMPROVEMENT_ROADMAP.md`. Urutan yang disarankan:
 - Video final: 85,97 s (12,96 MB), 15 s (3,66 MB), 9:16 (3,66 MB).
 - Tangkapan layar hasil akhir ada di `reports/tangkapan/`.
 - Laporan akhir: `reports/FINAL_REPORT.md`.
+
+## 2026-12-10 — sesi 4: roadmap operasional 1–4
+
+Empat butir peta jalan dikerjakan berurutan. Semua uji baru lulus; suite lama
+tetap hijau.
+
+### 1. Kategori pengeluaran & rincian belanja
+
+- `catatan.kategoriPengeluaran` ∈ `Data.KATEGORI_PENGELUARAN`
+  (Belanja bahan, Operasional, Gaji, Sewa, Lainnya).
+- `Data.pengeluaranPerKategori()`; kartu "Pengeluaran bulan ini" di Riwayat
+  dengan batang proporsi.
+- Kasir mempertahankan kategori yang sudah dipilih.
+- Uji: `uji/uji-kategori.py` **19/19**. Commit `6a3921b`.
+
+### 2. Pemasok, pembelian, dan rekomendasi restock
+
+- Skema naik ke **versi 4**: `pemasok`, `pembelian`, lalu `audit` dan
+  `pelanggan` ikut di versi yang sama. Migrasi v3 → v4 disimpan.
+- Pemasok: nama, WA, alamat, catatan; bisa diubah/dihapus tanpa menghapus
+  riwayat pembelian.
+- Pembelian: pilih menu + jumlah + harga beli + pemasok; stok bertambah dan
+  `stokLog` mencatat masuk. Nilai pembelian **tidak** otomatis menjadi
+  pengeluaran harian agar tidak dihitung dua kali.
+- Saran restock dari `stok` vs `stokMin`, bukan ramalan penjualan.
+- Uji: `uji/uji-pemasok.py` **25/25**.
+
+### 3. Peran pengelola + log audit
+
+- Peran sudah dipisah sejak gerbang masuk: Pemilik (`wgd-pemilik-v1`) dan
+  Pengelola (`wgd-admin-v1`), akun di `wgd-akun-v1`.
+- Log audit lokal di aplikasi Pemilik: simpan/hapus catatan, ubah stok,
+  pembelian, pemasok, utang/piutang, pelanggan, cadangan, hapus semua.
+  Maksimal 200 entri; pelaku diambil dari sesi.
+- Log audit panel Pengelola: impor laporan dan hapus mitra.
+- Bukan log server dan bukan pengganti audit backend. Siapa pun yang memegang
+  perangkat dapat membacanya.
+- Uji: `uji/uji-audit.py` **13/13**, `uji/uji-audit-admin.py` **11/11**.
+
+### 4. Backend multi-tenant (fondasi)
+
+- `sinkron/server.mjs` mendapat jalur v1:
+  - `POST /api/v1/tenant` (kunci admin) membuat tenant + kunci tulis/baca acak;
+    ID bisa dipilih (`id`), duplikat ditolak 409.
+  - `GET /api/v1/tenant` (kunci admin) daftar tenant tanpa membocorkan kunci.
+  - `POST /api/v1/tenant/:id/laporan` (kunci tulis tenant).
+  - `GET /api/v1/tenant/:id/laporan` (kunci baca tenant).
+  - `GET /api/v1/tenant/:id/status` (kunci baca atau tulis).
+- Data tiap tenant disimpan di `tenant-<id>.json` terpisah; kunci tenant A
+  tidak bisa membaca/menulis tenant B.
+- `KUNCI_ADMIN` wajib dipasang; tanpa itu pembuatan tenant ditolak 503.
+- Jalur lama `/api/laporan` tetap hidup. `bersama/sinkron.js` dan kedua tab
+  Sinkron punya isian **ID tenant (opsional)**.
+- Uji: `uji/uji-multitenant.py` **19/19**; `uji/uji-sinkron.py` **23/23**.
+
+### Tambahan sesi ini
+
+- **Pelanggan & loyalitas**: daftar pelanggan, kunjungan, total belanja, poin
+  1 per Rp10.000 dari kasir. Bukan poin yang dikarang. Uji
+  `uji/uji-pelanggan.py` **17/17**.
+- **Developer Center** di `warung-go-digital/dev/` (noindex, tidak ditautkan
+  dari navigasi publik): ringkasan data, audit terakhir, status service worker,
+  ekspor diagnostik **tanpa** nama/WA pelanggan atau kunci. Uji
+  `uji/uji-dev.py` **14/14**.
+- Tangkapan: `docs/visual/pemilik-pemasok-2026-12-09.jpg`.
+
+### Batas yang masih ada
+
+- **Multi-outlet belum** dikerjakan. Butuh model data per outlet dan laporan
+  terpisah; menambah daftar outlet tanpa itu hanya kosmetik.
+- **Backend produksi belum** dideploy. Fondasi multi-tenant ada di server
+  Node lokal; Supabase/Firebase/hosting tetap keputusan pemilik.
+- Jalur tenant v1 baru mencakup laporan; menu publik dan pesanan masih lewat
+  jalur lama.
+- Log audit masih lokal, bukan audit server yang tahan manipulasi.

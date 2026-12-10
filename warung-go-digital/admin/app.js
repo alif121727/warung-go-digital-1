@@ -23,6 +23,22 @@
   const semua = () => Object.values(db().mitra || {});
   const cariMitra = (id) => (db().mitra || {})[id] || null;
 
+  const pelaku = () => {
+    try {
+      const s = Masuk.sesiAktif('pengelola');
+      return s && s.username ? s.username : 'pengelola';
+    } catch { return 'pengelola'; }
+  };
+
+  const catatAudit = (aksi, detail = '') => {
+    const d = db();
+    d.audit = [{
+      id: Data.uid('au'), waktu: new Date().toISOString(),
+      aksi, detail, oleh: pelaku(),
+    }, ...(d.audit || [])].slice(0, 200);
+    S.simpanSegera();
+  };
+
   /* ── Impor laporan ────────────────────────────────────── */
   const simpanLaporan = (hasil) => {
     const d = db();
@@ -36,11 +52,13 @@
       diimpor: new Date().toISOString(),
     };
     S.simpanSegera();
-    return {
+    const hasilImpor = {
       baru: !lama,
       tambah: digabung.length - sebelum,
       total: digabung.length,
     };
+    catatAudit('Impor laporan', hasil.warung.nama + ': ' + (hasilImpor.baru ? 'mitra baru' : '+' + hasilImpor.tambah + ' catatan'));
+    return hasilImpor;
   };
 
   // Memasukkan laporan yang ditarik dari server sinkron.
@@ -195,6 +213,17 @@
                 </tr>`).join('')}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Log aktivitas pengelola</h3><div class="card__spacer"></div><span class="pill">${(db().audit || []).length}</span></div>
+        <div class="card__body">
+          ${(db().audit || []).length ? (db().audit || []).slice(0, 10).map((x) => `<div class="kv">
+            <span class="kv__k">${Inti.esc(x.aksi)}<div class="dim" style="font-size:11.5px">${Inti.esc(x.detail || '')}${x.oleh ? ' · ' + Inti.esc(x.oleh) : ''}</div></span>
+            <span class="kv__v dim kecil" style="white-space:nowrap">${new Date(x.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+          </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada aktivitas. Impor dan hapus mitra akan tercatat di sini.</p>'}
+          <p class="dim kecil" style="margin:9px 0 0">Log lokal panel pengelola. Bukan log server; siapa pun yang memegang perangkat dapat membacanya.</p>
         </div>
       </div>
     `;
@@ -381,6 +410,7 @@
       if (!ya) return;
       const d = db();
       delete d.mitra[m.warung.id];
+      catatAudit('Hapus mitra', m.warung.nama + ' (' + m.warung.id + ')');
       S.simpanSegera();
       Inti.tutupModal();
       Inti.toast('Mitra dihapus', 'ok');
@@ -507,6 +537,11 @@
             <input id="kunciSinkron" type="password" placeholder="Hanya Anda yang tahu kunci ini" value="${Inti.esc(s.kunciBaca)}">
             <div class="dim" style="font-size:12px;margin-top:4px">Jangan berikan kunci ini kepada pemilik. Pemilik cukup memegang kunci tulis.</div>
           </div>
+          <div class="bidang">
+            <label for="tenantSinkron">ID tenant (opsional)</label>
+            <input id="tenantSinkron" placeholder="mis. warung-bu-sari" value="${Inti.esc(s.tenant || '')}">
+            <div class="dim" style="font-size:12px;margin-top:4px">Isi bila memakai server multi-tenant. Kosongkan untuk server lama.</div>
+          </div>
           <div class="baris-tombol">
             <button class="btn btn--pri" id="simpanSinkron">${Inti.ikon('save')} Simpan</button>
             <button class="btn" id="ujiSinkron">${Inti.ikon('refresh')} Uji sambungan</button>
@@ -545,6 +580,7 @@
       Sinkron.simpanSetelan({
         alamat: Inti.q('#alamatSinkron', root).value,
         kunciBaca: Inti.q('#kunciSinkron', root).value,
+        tenant: Inti.q('#tenantSinkron', root).value,
       });
       Inti.toast('Setelan sinkron disimpan', 'ok');
       render();
@@ -554,6 +590,7 @@
       Sinkron.simpanSetelan({
         alamat: Inti.q('#alamatSinkron', root).value,
         kunciBaca: Inti.q('#kunciSinkron', root).value,
+        tenant: Inti.q('#tenantSinkron', root).value,
       });
       tulisStatus('Menghubungi server…');
       try {

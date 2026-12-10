@@ -14,6 +14,7 @@
  *     KUNCI_BACA=rahasia-2      kunci untuk PENGELOLA (boleh membaca)
  *     KUNCI=rahasia             kunci tunggal; dipakai untuk keduanya
  *     ASAL=*                    asal yang diizinkan (CORS)
+ *     KUNCI_ADMIN=rahasia-3     kunci untuk membuat/mendaftar tenant (multi-tenant)
  *
  * Kunci tulis dan kunci baca sengaja dipisah: pemilik hanya memegang
  * kunci tulis, sehingga ia tidak punya cara membaca data mitra lain.
@@ -22,7 +23,7 @@
  */
 
 import { createServer } from 'node:http';
-import { timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual, randomBytes } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -36,6 +37,7 @@ const KUNCI = String(process.env.KUNCI || '');
 const KUNCI_TULIS = String(process.env.KUNCI_TULIS || KUNCI);
 const KUNCI_BACA = String(process.env.KUNCI_BACA || KUNCI);
 const ASAL = String(process.env.ASAL || '*');
+const KUNCI_ADMIN = String(process.env.KUNCI_ADMIN || '');
 const BATAS = 5000; // batas jumlah laporan tersimpan
 const BATAS_PESANAN = 400; // batas pesanan tersimpan (yang lama dibuang)
 
@@ -43,6 +45,9 @@ let data = []; // [{ diterima, warung, catatan }]
 let pesanan = []; // [{ id, warungId, dibuat, batas, item, total, status, ... }]
 
 const BERKAS_PESANAN = BERKAS.replace(/\.json$/, '') + '-pesanan.json';
+const DIR_DATA = path.dirname(BERKAS);
+const BERKAS_TENANT = path.join(DIR_DATA, 'tenant.json');
+let tenants = []; // [{ id, nama, kunciTulis, kunciBaca, dibuat }]
 
 const muat = async () => {
   try {
@@ -79,6 +84,44 @@ const simpanPesanan = async () => {
   await rename(sementara, BERKAS_PESANAN);
 };
 
+const muatTenant = async () => {
+  try {
+    if (!existsSync(BERKAS_TENANT)) return;
+    const isi = JSON.parse(await readFile(BERKAS_TENANT, 'utf8'));
+    if (Array.isArray(isi)) tenants = isi;
+  } catch (e) {
+    console.warn('Berkas tenant tidak terbaca, mulai kosong:', e.message);
+  }
+};
+
+const simpanTenant = async () => {
+  await mkdir(DIR_DATA, { recursive: true });
+  const sementara = BERKAS_TENANT + '.tmp';
+  await writeFile(sementara, JSON.stringify(tenants), 'utf8');
+  await rename(sementara, BERKAS_TENANT);
+};
+
+const berkasTenant = (id) => path.join(DIR_DATA, 'tenant-' + id + '.json');
+
+const muatDataTenant = async (id) => {
+  try {
+    if (!existsSync(berkasTenant(id))) return [];
+    const isi = JSON.parse(await readFile(berkasTenant(id), 'utf8'));
+    return Array.isArray(isi) ? isi : [];
+  } catch { return []; }
+};
+
+const simpanDataTenant = async (id, isi) => {
+  await mkdir(DIR_DATA, { recursive: true });
+  const berkas = berkasTenant(id);
+  const sementara = berkas + '.tmp';
+  await writeFile(sementara, JSON.stringify(isi), 'utf8');
+  await rename(sementara, berkas);
+};
+
+const cariTenant = (id) => tenants.find((t) => t.id === id) || null;
+
+
 // Tujuan pembayaran warung. Hanya data ini yang boleh keluar ke pelanggan.
 const bersihkanBayar = (b) => {
   if (!b || typeof b !== 'object') return null;
@@ -91,6 +134,29 @@ const bersihkanBayar = (b) => {
   };
   return (bersih.nomor || bersih.qris || bersih.tautan) ? bersih : null;
 };
+
+const rapikanWarung = (w) => ({
+  id: String(w.id),
+  nama: String(w.nama || 'Warung tanpa nama').slice(0, 60),
+  pemilik: String(w.pemilik || '').slice(0, 60),
+  wa: String(w.wa || '').replace(/[^0-9]/g, '').slice(0, 18),
+  alamat: String(w.alamat || '').slice(0, 120),
+  jenis: String(w.jenis || '').slice(0, 40),
+  lat: w.lat ?? null,
+  lng: w.lng ?? null,
+  placeId: w.placeId ? String(w.placeId).slice(0, 80) : null,
+  rating: Number.isFinite(+w.rating) ? +w.rating : null,
+  ulasan: Number.isFinite(+w.ulasan) ? +w.ulasan : null,
+  bayar: bersihkanBayar(w.bayar),
+  menu: Array.isArray(w.menu)
+    ? w.menu.slice(0, 200).map((m) => ({
+        nama: String(m && m.nama || '').slice(0, 80),
+        harga: Number(m && m.harga) || 0,
+        kategori: String(m && m.kategori || 'Menu').slice(0, 40),
+        ket: String(m && m.ket || '').slice(0, 120),
+      })).filter((m) => m.nama)
+    : [],
+});
 
 // Perbandingan kunci dengan waktu tetap: perbandingan string biasa berhenti
 // di huruf pertama yang beda, sehingga panjang kecocokan bisa ditebak.
@@ -123,7 +189,7 @@ const kirim = (res, kode, isi) => {
   res.writeHead(kode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': ASAL,
-    'Access-Control-Allow-Headers': 'content-type, x-kunci-sinkron',
+    'Access-Control-Allow-Headers': 'content-type, x-kunci-sinkron, x-kunci-admin',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Cache-Control': 'no-store',
   });
@@ -151,6 +217,86 @@ const server = createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return kirim(res, 204, {});
 
   const kunciKirim = String(req.headers['x-kunci-sinkron'] || '');
+
+  /* ── Multi-tenant (v1) ─────────────────────────────────
+     Setiap tenant punya kunci tulis & baca sendiri dan berkas data sendiri.
+     Kunci admin hanya untuk membuat tenant; tidak bisa membaca data tenant. */
+  if (jalur === '/api/v1/tenant' && req.method === 'POST') {
+    if (!KUNCI_ADMIN) return kirim(res, 503, { ok: false, pesan: 'KUNCI_ADMIN belum dipasang di server.' });
+    if (!kunciCocok(String(req.headers['x-kunci-admin'] || ''), KUNCI_ADMIN)) {
+      return kirim(res, 401, { ok: false, pesan: 'Kunci admin salah.' });
+    }
+    let isi;
+    try { isi = await bacaBadan(req); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
+    const nama = String(isi.nama || '').trim().slice(0, 80);
+    if (!nama) return kirim(res, 400, { ok: false, pesan: 'Nama tenant wajib diisi.' });
+    const diminta = String(isi.id || '').trim().toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 40);
+    if (diminta && tenants.some((x) => x.id === diminta)) {
+      return kirim(res, 409, { ok: false, pesan: 'ID tenant sudah dipakai.' });
+    }
+    const t = {
+      id: diminta || 'wt-' + randomBytes(6).toString('hex'),
+      nama,
+      kunciTulis: randomBytes(18).toString('base64url'),
+      kunciBaca: randomBytes(18).toString('base64url'),
+      dibuat: new Date().toISOString(),
+    };
+    tenants.push(t);
+    await simpanTenant();
+    return kirim(res, 201, { ok: true, id: t.id, nama: t.nama, kunciTulis: t.kunciTulis, kunciBaca: t.kunciBaca });
+  }
+
+  if (jalur === '/api/v1/tenant' && req.method === 'GET') {
+    if (!KUNCI_ADMIN) return kirim(res, 503, { ok: false, pesan: 'KUNCI_ADMIN belum dipasang di server.' });
+    if (!kunciCocok(String(req.headers['x-kunci-admin'] || ''), KUNCI_ADMIN)) {
+      return kirim(res, 401, { ok: false, pesan: 'Kunci admin salah.' });
+    }
+    return kirim(res, 200, { ok: true, tenant: tenants.map((t) => ({ id: t.id, nama: t.nama, dibuat: t.dibuat })) });
+  }
+
+  const mt = jalur.match(/^\/api\/v1\/tenant\/([^/]+)(?:\/(.+))?$/);
+  if (mt) {
+    const t = cariTenant(decodeURIComponent(mt[1]));
+    if (!t) return kirim(res, 404, { ok: false, pesan: 'Tenant tidak ditemukan.' });
+    const sub = mt[2] || '';
+    const bolehBaca = kunciCocok(kunciKirim, t.kunciBaca);
+    const bolehTulis = kunciCocok(kunciKirim, t.kunciTulis);
+
+    if (sub === 'status' && req.method === 'GET') {
+      if (!bolehBaca && !bolehTulis) return kirim(res, 401, { ok: false, pesan: 'Kunci tenant salah.' });
+      const isi = await muatDataTenant(t.id);
+      return kirim(res, 200, { ok: true, id: t.id, nama: t.nama, jumlahLaporan: isi.length });
+    }
+
+    if (sub === 'laporan' && req.method === 'POST') {
+      if (!bolehTulis) return kirim(res, 401, { ok: false, pesan: 'Kunci tulis tenant salah.' });
+      if (!batasi(ipDari(req), 'tenant-laporan', 240, 60_000)) {
+        return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak kiriman. Coba lagi sebentar.' });
+      }
+      let isi;
+      try { isi = await bacaBadan(req); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
+      if (!isi || isi.wgd !== 1 || !isi.warung || !isi.warung.id || !Array.isArray(isi.catatan)) {
+        return kirim(res, 400, { ok: false, pesan: 'Ini bukan laporan Warung Go Digital.' });
+      }
+      const warung = rapikanWarung(isi.warung);
+      const lama = await muatDataTenant(t.id);
+      const peta = new Map((lama[0] ? lama[0].catatan : []).map((c) => [c.tgl, c]));
+      for (const c of isi.catatan) {
+        if (c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.tgl || ''))) peta.set(String(c.tgl).slice(0, 10), c);
+      }
+      const catatan = [...peta.values()].sort((a, b) => (a.tgl < b.tgl ? 1 : -1));
+      const hasil = [{ warung, catatan, diterima: new Date().toISOString() }];
+      await simpanDataTenant(t.id, hasil);
+      return kirim(res, 200, { ok: true, jumlahHari: catatan.length });
+    }
+
+    if (sub === 'laporan' && req.method === 'GET') {
+      if (!bolehBaca) return kirim(res, 401, { ok: false, pesan: 'Kunci baca tenant salah.' });
+      return kirim(res, 200, { ok: true, data: await muatDataTenant(t.id) });
+    }
+
+    return kirim(res, 404, { ok: false, pesan: 'Jalur tenant tidak dikenali.' });
+  }
 
   // Periksa status: tidak pernah membocorkan isi laporan.
   if (jalur === '/' || jalur === '/api/status') {
@@ -181,29 +327,7 @@ const server = createServer(async (req, res) => {
     // Bila pemilik mengirim catatan kosong tetapi menyertakan menu, ini
     // berarti pembaruan menu saja — tetap sah. Lihat berkas menu publik.
 
-    const warung = {
-      id: String(isi.warung.id),
-      nama: String(isi.warung.nama || 'Warung tanpa nama').slice(0, 60),
-      pemilik: String(isi.warung.pemilik || '').slice(0, 60),
-      wa: String(isi.warung.wa || '').replace(/[^0-9]/g, '').slice(0, 18),
-      alamat: String(isi.warung.alamat || '').slice(0, 120),
-      jenis: String(isi.warung.jenis || '').slice(0, 40),
-      lat: isi.warung.lat ?? null,
-      lng: isi.warung.lng ?? null,
-      placeId: isi.warung.placeId ? String(isi.warung.placeId).slice(0, 80) : null,
-      rating: Number.isFinite(+isi.warung.rating) ? +isi.warung.rating : null,
-      ulasan: Number.isFinite(+isi.warung.ulasan) ? +isi.warung.ulasan : null,
-      bayar: bersihkanBayar(isi.warung.bayar),
-      // Daftar menu untuk halaman publik. Dibatasi agar berkas tidak membengkak.
-      menu: Array.isArray(isi.warung.menu)
-        ? isi.warung.menu.slice(0, 200).map((m) => ({
-            nama: String(m && m.nama || '').slice(0, 80),
-            harga: Number(m && m.harga) || 0,
-            kategori: String(m && m.kategori || 'Menu').slice(0, 40),
-            ket: String(m && m.ket || '').slice(0, 120),
-          })).filter((m) => m.nama)
-        : [],
-    };
+    const warung = rapikanWarung(isi.warung);
 
     // Simpan per warung, bukan per kiriman: kiriman baru menimpa catatan
     // tanggal yang sama, sehingga riwayat tidak menumpuk.
@@ -437,6 +561,7 @@ const server = createServer(async (req, res) => {
 
 await muat();
 await muatPesanan();
+await muatTenant();
 server.listen(PORT, () => {
   console.log(`Server sinkron Warung Go Digital berjalan di http://localhost:${PORT}`);
   console.log(KUNCI ? 'Kunci sinkron: aktif' : 'Kunci sinkron: tidak dipakai (terbuka)');

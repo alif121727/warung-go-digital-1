@@ -76,3 +76,28 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 - Safari/Firefox nyata.
 - Beban banyak pengguna (tidak ada backend produksi).
 - Pemindaian kamera QR secara fisik (QR didekode ulang secara program).
+
+## Sesi 4 — roadmap 1–4 (2026-12-10)
+
+| Suite | Hasil | Cakupan |
+|---|---|---|
+| `uji-hp.py` | 190/190 | HP 320–430 + tablet, overflow, target sentuh |
+| `uji-pos.py` | 30/30 | Kasir, stok, diskon, struk |
+| `uji-stok.py` | 37/37 | Stok, opname, migrasi v4 |
+| `uji-hitung.py` | 51/51 | Rumus uang |
+| `uji-kosong.py` | 25/25 | Data kosong, tanpa NaN |
+| `uji-tema-gelap.py` | 19/19 | Kontras & latar gelap |
+| `uji-pemasok.py` | 25/25 | Pemasok, pembelian, restock, migrasi |
+| `uji-kategori.py` | 19/19 | Kategori pengeluaran |
+| `uji-audit.py` | 13/13 | Audit pemilik |
+| `uji-audit-admin.py` | 11/11 | Audit pengelola |
+| `uji-pelanggan.py` | 17/17 | Pelanggan & poin |
+| `uji-dev.py` | 14/14 | Developer Center & ekspor aman |
+| `uji-multitenant.py` | 19/19 | Isolasi tenant & jalur lama |
+| `uji-sinkron.py` | 23/23 | Sinkron lama tetap jalan |
+| `uji-masuk.py` | 69/69 | Gerbang masuk & peran |
+
+- **Total sesi ini: 562 uji**, 0 gagal.
+- Uji baru menulis datanya sendiri; tidak bergantung data contoh.
+- Semua suite memakai Chromium `/usr/bin/chromium` melalui Playwright dan
+  server statis `http://localhost:12000/warung-go-digital/`.
