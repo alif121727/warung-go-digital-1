@@ -1,6 +1,11 @@
 {
-  "dibuat": "2026-12-09T15:04:31",
+  "dibuat": "2026-12-12T09:45:03",
   "hasil": {
+    "main": {
+      "video": "media/promotional-video/warung-go-digital-promo.mp4",
+      "durasi": 85.952,
+      "ukuran_mb": 13.21
+    },
     "short": {
       "video": "media/promotional-video/warung-go-digital-promo-15s.mp4",
       "durasi": 17.928,
@@ -9,7 +14,7 @@
     "short-tall": {
       "video": "media/promotional-video/warung-go-digital-promo-9x16.mp4",
       "durasi": 17.928,
-      "ukuran_mb": 3.21
+      "ukuran_mb": 3.22
     }
   }
 }

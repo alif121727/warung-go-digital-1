@@ -43,15 +43,15 @@ Panel Pengelola menampilkan rekap seluruh mitra.
 Pendapatan, transaksi, dan performa warung dalam satu dasbor.
 
 12
-00:00:56,110 --> 00:00:57,037
+00:00:56,110 --> 00:00:58,856
 Mulai dari paket Hemat sepuluh ribu.
 
 13
-00:00:57,037 --> 00:01:02,599
+00:00:58,856 --> 00:01:03,433
 Premium empat puluh lima ribu, Platinum sembilan puluh ribu.
 
 14
-00:01:02,599 --> 00:01:05,950
+00:01:03,433 --> 00:01:05,950
 Semuanya berlaku tiga puluh hari.
 
 15
