@@ -15,13 +15,17 @@ aktif.
 8. ~~Area tekan tombol lompat adegan~~.
 9. ~~Uji satuan rumus uang~~ (`uji/uji-hitung.py`, 51 uji).
 10. ~~Dokumentasi audit, desain, pengujian, dan video~~.
+11. ~~Stok produk + peringatan menipis~~ (`uji/uji-stok.py`, 30 uji).
+12. ~~Cadangan otomatis, migrasi skema, deteksi data korup~~.
+13. ~~Ringkasan usaha berbasis aturan~~ (tanpa AI berbayar).
+14. ~~Utang & piutang sederhana~~ (pengingat jatuh tempo, bukan pembukuan otomatis).
+15. ~~Kasir cepat (keranjang, diskon, kembalian, struk)~~ (`uji/uji-pos.py`).
+16. ~~Kategori pengeluaran + rincian bulanan~~ (`uji/uji-kategori.py`).
 
 ## 0–2 minggu
 
 | Prioritas | Pekerjaan | Alasan |
 |---|---|---|
-| P1 | Stok produk + peringatan menipis | Diminta pengguna; mencegah kehabisan saat ramai |
-| P1 | Kategori pengeluaran | Laba saat ini hanya satu angka; tanpa kategori tidak bisa dianalisis |
 | P1 | Log audit panel pengelola | Siapa mengimpor/menghapus apa |
 | P2 | Token penerbitan: opsi sesi + validasi cakupan | Mengurangi dampak bila ada XSS baru |
 | P2 | `ASAL` eksplisit di server sinkron | CORS produksi |
@@ -63,3 +67,22 @@ aktif.
 - Tidak ada `ERR_ABORTED` pada pemuatan awal.
 - Tidak ada overflow horizontal 320–1920 px.
 - Semua temuan Tinggi di audit tertutup sebelum rilis berikutnya.
+
+## Selesai sesi 4 (2026-12-10)
+
+- ~~Kategori pengeluaran + rincian bulanan~~.
+- ~~Pemasok, pembelian, rekomendasi restock~~.
+- ~~Log audit pemilik & pengelola~~ (lokal, bukan audit server).
+- ~~Fondasi backend multi-tenant~~ (API v1 + isolasi kunci/berkas).
+- ~~Pelanggan tetap & poin loyalitas~~.
+- ~~Developer Center + ekspor diagnostik aman~~.
+
+Sisa yang masih terbuka:
+
+| Prioritas | Pekerjaan | Catatan |
+|---|---|---|
+| P1 | Multi-outlet | **Selesai** — `db.outlets[]`, catatan/menu/stok per outlet, laporan `indukId`/`outletId`, server per `warung.id`; uji 26/26 |
+| P1 | Backend produksi | Deploy server multi-tenant ke hosting + HTTPS, atau Supabase/Firebase |
+| P2 | Menu & pesanan lewat tenant v1 | Saat ini hanya laporan |
+| P2 | Audit server tahan manipulasi | Audit sekarang lokal |
+| P2 | `ASAL` eksplisit di server sinkron | CORS produksi |

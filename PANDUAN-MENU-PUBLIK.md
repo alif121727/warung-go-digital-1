@@ -125,6 +125,12 @@ Agar halaman menu membacanya, isi juga `<meta name="wgd-menu-server">` di
 `app/menu.html` dengan alamat server itu — dengan begitu seluruh pelanggan
 membaca dari server, bukan hanya perangkat yang menyimpan di `localStorage`.
 
+Bila memakai **multi-tenant**, isi juga **ID tenant** di panel yang sama.
+Berkas menu akan memuat `tenant`, memakai
+`POST /api/v1/tenant/<id>/menu-publik`, dan halaman pelanggan membaca
+`/api/v1/tenant/<id>/menu`. Pesanan ikut ke `/api/v1/tenant/<id>/pesanan`,
+jadi data antar-warung tidak tercampur.
+
 Tekan **Uji sambungan** untuk memastikan pengaturan bekerja sebelum dipakai
 sehari-hari. Bila belum diatur, tombol **Terbitkan menu** tetap bisa dipakai
 seperti biasa (unduh lalu unggah sendiri).

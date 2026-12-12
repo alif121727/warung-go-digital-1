@@ -23,6 +23,22 @@
   const semua = () => Object.values(db().mitra || {});
   const cariMitra = (id) => (db().mitra || {})[id] || null;
 
+  const pelaku = () => {
+    try {
+      const s = Masuk.sesiAktif('pengelola');
+      return s && s.username ? s.username : 'pengelola';
+    } catch { return 'pengelola'; }
+  };
+
+  const catatAudit = (aksi, detail = '') => {
+    const d = db();
+    d.audit = [{
+      id: Data.uid('au'), waktu: new Date().toISOString(),
+      aksi, detail, oleh: pelaku(),
+    }, ...(d.audit || [])].slice(0, 200);
+    S.simpanSegera();
+  };
+
   /* ── Impor laporan ────────────────────────────────────── */
   const simpanLaporan = (hasil) => {
     const d = db();
@@ -36,11 +52,13 @@
       diimpor: new Date().toISOString(),
     };
     S.simpanSegera();
-    return {
+    const hasilImpor = {
       baru: !lama,
       tambah: digabung.length - sebelum,
       total: digabung.length,
     };
+    catatAudit('Impor laporan', hasil.warung.nama + ': ' + (hasilImpor.baru ? 'mitra baru' : '+' + hasilImpor.tambah + ' catatan'));
+    return hasilImpor;
   };
 
   // Memasukkan laporan yang ditarik dari server sinkron.
@@ -197,6 +215,17 @@
           </table>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Log aktivitas pengelola</h3><div class="card__spacer"></div><span class="pill">${(db().audit || []).length}</span></div>
+        <div class="card__body">
+          ${(db().audit || []).length ? (db().audit || []).slice(0, 10).map((x) => `<div class="kv">
+            <span class="kv__k">${Inti.esc(x.aksi)}<div class="dim" style="font-size:11.5px">${Inti.esc(x.detail || '')}${x.oleh ? ' · ' + Inti.esc(x.oleh) : ''}</div></span>
+            <span class="kv__v dim kecil" style="white-space:nowrap">${new Date(x.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+          </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada aktivitas. Impor dan hapus mitra akan tercatat di sini.</p>'}
+          <p class="dim kecil" style="margin:9px 0 0">Log lokal panel pengelola. Bukan log server; siapa pun yang memegang perangkat dapat membacanya.</p>
+        </div>
+      </div>
     `;
     Inti.tabelResponsif(root);
 
@@ -249,6 +278,7 @@
                 ? Inti.lencana('Hari ini ' + Inti.rupiah(m.omzetHariIni), 'hijau')
                 : Inti.lencana(m.hariSejak === null ? 'Belum ada catatan' : `Terakhir ${m.hariSejak} hari lalu`, m.hariSejak !== null && m.hariSejak > 3 ? 'merah' : 'kuning')}
               ${Inti.lencana(m.ringkas.hariTercatat + ' hari tercatat')}
+              ${m.warung.indukId && m.warung.indukId !== m.warung.id ? Inti.lencana('Outlet dari ' + m.warung.indukId, 'biru') : ''}
             </div>
             ${m.warung.alamat ? `<div class="dim kecil" style="margin-top:9px;display:flex;gap:5px;align-items:flex-start">${Inti.ikon('pin', '', 13)}<span>${Inti.esc(m.warung.alamat)}</span></div>` : ''}
           </div>
@@ -308,6 +338,7 @@
             <div class="kv"><span class="kv__k">Lokasi jualan</span><span class="kv__v">${Inti.esc(m.warung.alamat || '—')}</span></div>
             <div class="kv"><span class="kv__k">WhatsApp</span><span class="kv__v">${Inti.esc(m.warung.wa || '—')}</span></div>
             <div class="kv"><span class="kv__k">Kode warung</span><span class="kv__v mono kecil">${Inti.esc(m.warung.id)}</span></div>
+            ${m.warung.indukId && m.warung.indukId !== m.warung.id ? `<div class="kv"><span class="kv__k">Induk usaha</span><span class="kv__v mono kecil">${Inti.esc(m.warung.indukId)}</span></div>` : ''}
             <div class="kv"><span class="kv__k">Laporan terakhir masuk</span><span class="kv__v">${Inti.esc(Inti.waktuID(m.diimpor))}</span></div>
           </div>
           ${peta ? `<div class="card__foot"><div class="baris-tombol">
@@ -381,6 +412,7 @@
       if (!ya) return;
       const d = db();
       delete d.mitra[m.warung.id];
+      catatAudit('Hapus mitra', m.warung.nama + ' (' + m.warung.id + ')');
       S.simpanSegera();
       Inti.tutupModal();
       Inti.toast('Mitra dihapus', 'ok');
@@ -487,6 +519,217 @@
     });
   };
 
+  /* ── Tenant SaaS ──────────────────────────────────────── */
+  const KUNCI_TENANT_ADMIN = 'wgd-tenant-admin-v1';
+
+  const bacaSetelanTenant = () => {
+    try {
+      const isi = JSON.parse(sessionStorage.getItem(KUNCI_TENANT_ADMIN) || '{}');
+      return {
+        alamat: String(isi.alamat || Sinkron.setelan().alamat || ''),
+        kunciAdmin: String(isi.kunciAdmin || ''),
+      };
+    } catch (e) {
+      return { alamat: Sinkron.setelan().alamat || '', kunciAdmin: '' };
+    }
+  };
+
+  const simpanSetelanTenant = (s) => {
+    try {
+      sessionStorage.setItem(KUNCI_TENANT_ADMIN, JSON.stringify({
+        alamat: String(s.alamat || '').trim().replace(/\/+$/, ''),
+        kunciAdmin: String(s.kunciAdmin || '').trim(),
+      }));
+    } catch (e) { /* mode privat */ }
+  };
+
+  const panggilTenant = async (metode, jalur, isi) => {
+    const s = bacaSetelanTenant();
+    if (!s.alamat) throw new Error('Alamat server belum diisi.');
+    if (!s.kunciAdmin) throw new Error('Kunci admin belum diisi.');
+    let res;
+    try {
+      res = await fetch(s.alamat.replace(/\/+$/, '') + jalur, {
+        method: metode,
+        headers: { 'content-type': 'application/json', 'x-kunci-admin': s.kunciAdmin },
+        body: isi === undefined ? undefined : JSON.stringify(isi),
+      });
+    } catch (e) {
+      throw new Error('Tidak dapat menghubungi server. Periksa alamat dan jaringan.');
+    }
+    let jawab = null;
+    try { jawab = await res.json(); } catch (e) { /* biarkan null */ }
+    if (!res.ok) throw new Error((jawab && jawab.pesan) || `Server menolak (${res.status}).`);
+    return jawab;
+  };
+
+  const renderDaftarTenant = (wadah, daftar, onHapus) => {
+    if (!Array.isArray(daftar) || !daftar.length) {
+      wadah.innerHTML = Inti.kosong({
+        ikon: 'users', judul: 'Belum ada tenant',
+        pesan: 'Buat tenant pertama. Setiap tenant mendapat kunci tulis dan baca sendiri.',
+      });
+      return;
+    }
+    wadah.innerHTML = `
+      <div class="tablewrap">
+        <table class="tbl">
+          <thead><tr><th>ID</th><th>Nama</th><th>Laporan</th><th>Pesanan</th><th>Dibuat</th><th></th></tr></thead>
+          <tbody>${daftar.map((t) => `
+            <tr>
+              <td><code>${Inti.esc(t.id)}</code></td>
+              <td>${Inti.esc(t.nama || '')}</td>
+              <td>${Number(t.jumlahLaporan) || 0}</td>
+              <td>${Number(t.jumlahPesanan) || 0}</td>
+              <td>${t.dibuat ? Inti.esc(Inti.waktuID(t.dibuat)) : '-'}</td>
+              <td><div class="baris-tombol" style="gap:4px">
+                <button class="btn btn--sm btn--icon" data-salin-tenant="${Inti.esc(t.id)}" title="Salin ID" aria-label="Salin ID ${Inti.esc(t.id)}">${Inti.ikon('copy', '', 14)}</button>
+                <button class="btn btn--sm btn--icon btn--dgr" data-hapus-tenant="${Inti.esc(t.id)}" title="Hapus tenant" aria-label="Hapus tenant ${Inti.esc(t.id)}">${Inti.ikon('trash', '', 14)}</button>
+              </div></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    Inti.qa('[data-salin-tenant]', wadah).forEach((b) =>
+      b.addEventListener('click', async () => {
+        await Inti.salin(b.dataset.salinTenant);
+        Inti.toast('ID tenant disalin', 'ok');
+      }));
+    Inti.qa('[data-hapus-tenant]', wadah).forEach((b) =>
+      b.addEventListener('click', () => onHapus && onHapus(b.dataset.hapusTenant)));
+    Inti.tabelResponsif(wadah);
+  };
+
+  const renderTenant = (root) => {
+    const s = bacaSetelanTenant();
+    root.innerHTML = `
+      <div class="card">
+        <div class="card__head"><h3>Server & kunci admin</h3></div>
+        <div class="card__body">
+          <p class="teks-biasa">Buat dan lihat tenant di server sinkron produksi. Kunci admin hanya untuk mengelola daftar tenant; ia tidak bisa membaca laporan warung.</p>
+          <div class="bidang">
+            <label for="t-alamat">Alamat server</label>
+            <input id="t-alamat" type="url" inputmode="url" placeholder="https://sinkron.domain-anda.id" value="${Inti.esc(s.alamat)}">
+          </div>
+          <div class="bidang">
+            <label for="t-kunci">Kunci admin (KUNCI_ADMIN)</label>
+            <input id="t-kunci" type="password" placeholder="Hanya Anda yang tahu" value="${Inti.esc(s.kunciAdmin)}">
+            <div class="dim" style="font-size:12px;margin-top:4px">Disimpan hanya di tab ini (sessionStorage). Jangan berikan kunci ini kepada pemilik.</div>
+          </div>
+          <div class="baris-tombol">
+            <button class="btn btn--pri" id="t-muat">${Inti.ikon('refresh')} Muat daftar</button>
+            <button class="btn" id="t-lupakan">${Inti.ikon('logout')} Lupakan kunci</button>
+          </div>
+          <div id="t-status" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Buat tenant</h3></div>
+        <div class="card__body">
+          <div class="bidang">
+            <label for="t-nama">Nama warung</label>
+            <input id="t-nama" placeholder="mis. Warung Bu Tini" maxlength="80">
+          </div>
+          <div class="bidang">
+            <label for="t-id">ID tenant (opsional)</label>
+            <input id="t-id" placeholder="mis. warung-bu-tini" maxlength="40">
+            <div class="dim" style="font-size:12px;margin-top:4px">Huruf kecil, angka, dan tanda minus. Kosongkan agar server membuat ID acak.</div>
+          </div>
+          <div class="baris-tombol">
+            <button class="btn btn--pri" id="t-buat">${Inti.ikon('plus')} Buat tenant</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Daftar tenant</h3></div>
+        <div class="card__body" id="t-daftar">
+          ${Inti.kosong({ ikon: 'users', judul: 'Daftar belum dimuat', pesan: 'Isi alamat server dan kunci admin, lalu tekan Muat daftar.' })}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Catatan penting</h3></div>
+        <div class="card__body">
+          <div class="notis notis--kuning">${Inti.ikon('alert', '', 18)}<span>Kunci tenant hanya ditampilkan <b>sekali</b> saat dibuat. Salin dan berikan ke pemilik lewat jalur aman; server tidak menyimpan kunci aslinya.</span></div>
+          <div class="notis notis--biru">${Inti.ikon('shield', '', 18)}<span>Kunci admin tidak boleh disimpan di berkas cadangan, dikirim lewat WhatsApp, atau ditempel di kode publik.</span></div>
+        </div>
+      </div>
+    `;
+
+    const status = Inti.q('#t-status', root);
+    const tulisStatus = (pesan, jenis = 'info') => {
+      status.innerHTML = `<div class="notis notis--${jenis === 'ok' ? 'hijau' : jenis === 'err' ? 'merah' : 'biru'}">${Inti.ikon(jenis === 'ok' ? 'check' : jenis === 'err' ? 'alert' : 'info', '', 18)}<span>${Inti.esc(pesan)}</span></div>`;
+    };
+    const simpan = () => simpanSetelanTenant({
+      alamat: Inti.q('#t-alamat', root).value,
+      kunciAdmin: Inti.q('#t-kunci', root).value,
+    });
+
+    const muat = async () => {
+      simpan();
+      tulisStatus('Memuat daftar tenant…');
+      try {
+        const jawab = await panggilTenant('GET', '/api/v1/tenant');
+        renderDaftarTenant(Inti.q('#t-daftar', root), jawab.tenant || [], hapusTenant);
+        tulisStatus(`${(jawab.tenant || []).length} tenant dimuat.`, 'ok');
+      } catch (e) { tulisStatus(e.message, 'err'); }
+    };
+
+    const hapusTenant = async (id) => {
+      const ya = await Inti.konfirmasi({
+        judul: 'Hapus tenant?',
+        pesan: `Tenant ${id} beserta laporan, menu, dan pesanannya akan dihapus permanen. Kunci tenant langsung tidak berlaku.`,
+        labelYa: 'Hapus tenant', bahaya: true,
+      });
+      if (!ya) return;
+      try {
+        await panggilTenant('DELETE', '/api/v1/tenant/' + encodeURIComponent(id));
+        catatAudit('Hapus tenant', id);
+        Inti.toast('Tenant dihapus', 'ok');
+        await muat();
+      } catch (e) { tulisStatus(e.message, 'err'); }
+    };
+
+    Inti.q('#t-muat', root).addEventListener('click', muat);
+    Inti.q('#t-lupakan', root).addEventListener('click', () => {
+      try { sessionStorage.removeItem(KUNCI_TENANT_ADMIN); } catch (e) { /* abaikan */ }
+      Inti.q('#t-kunci', root).value = '';
+      tulisStatus('Kunci admin dilupakan dari tab ini.', 'ok');
+    });
+    Inti.q('#t-buat', root).addEventListener('click', async () => {
+      simpan();
+      const nama = Inti.q('#t-nama', root).value.trim();
+      const id = Inti.q('#t-id', root).value.trim();
+      if (!nama) { tulisStatus('Nama warung wajib diisi.', 'err'); return; }
+      tulisStatus('Membuat tenant…');
+      try {
+        const t = await panggilTenant('POST', '/api/v1/tenant', { nama, id });
+        catatAudit('Buat tenant', `${t.nama} (${t.id})`);
+        Inti.modal({
+          judul: 'Tenant dibuat',
+          isi: `
+            <p class="teks-biasa">Simpan kunci ini sekarang. Kunci hanya ditampilkan sekali dan tidak bisa dilihat lagi.</p>
+            <div class="bidang"><label>ID tenant</label><input readonly value="${Inti.esc(t.id)}" id="k-id"></div>
+            <div class="bidang"><label>Kunci tulis (untuk pemilik)</label><input readonly value="${Inti.esc(t.kunciTulis)}" id="k-tulis"></div>
+            <div class="bidang"><label>Kunci baca (untuk pengelola)</label><input readonly value="${Inti.esc(t.kunciBaca)}" id="k-baca"></div>
+            <div class="notis notis--kuning">${Inti.ikon('alert', '', 18)}<span>Jangan kirim kunci ini lewat grup publik.</span></div>`,
+          aksi: `<button class="btn" data-tutup>${Inti.ikon('x')} Tutup</button>
+                 <button class="btn btn--pri" id="salin-semua">${Inti.ikon('copy')} Salin semua</button>`,
+        });
+        Inti.q('#salin-semua').addEventListener('click', async () => {
+          await Inti.salin(`ID tenant: ${t.id}\nKunci tulis: ${t.kunciTulis}\nKunci baca: ${t.kunciBaca}`);
+          Inti.toast('Kunci disalin', 'ok');
+        });
+        await muat();
+        tulisStatus(`Tenant ${t.id} dibuat. Kunci ditampilkan sekali.`, 'ok');
+      } catch (e) { tulisStatus(e.message, 'err'); }
+    });
+
+    if (s.alamat && s.kunciAdmin) muat();
+  };
+
   const renderSinkron = (root) => {
     Sinkron.aturPeran('pengelola');
     const s = Sinkron.setelan();
@@ -506,6 +749,11 @@
             <label for="kunciSinkron">Kunci baca (KUNCI_BACA di server)</label>
             <input id="kunciSinkron" type="password" placeholder="Hanya Anda yang tahu kunci ini" value="${Inti.esc(s.kunciBaca)}">
             <div class="dim" style="font-size:12px;margin-top:4px">Jangan berikan kunci ini kepada pemilik. Pemilik cukup memegang kunci tulis.</div>
+          </div>
+          <div class="bidang">
+            <label for="tenantSinkron">ID tenant (opsional)</label>
+            <input id="tenantSinkron" placeholder="mis. warung-bu-sari" value="${Inti.esc(s.tenant || '')}">
+            <div class="dim" style="font-size:12px;margin-top:4px">Isi bila memakai server multi-tenant. Kosongkan untuk server lama.</div>
           </div>
           <div class="baris-tombol">
             <button class="btn btn--pri" id="simpanSinkron">${Inti.ikon('save')} Simpan</button>
@@ -545,6 +793,7 @@
       Sinkron.simpanSetelan({
         alamat: Inti.q('#alamatSinkron', root).value,
         kunciBaca: Inti.q('#kunciSinkron', root).value,
+        tenant: Inti.q('#tenantSinkron', root).value,
       });
       Inti.toast('Setelan sinkron disimpan', 'ok');
       render();
@@ -554,6 +803,7 @@
       Sinkron.simpanSetelan({
         alamat: Inti.q('#alamatSinkron', root).value,
         kunciBaca: Inti.q('#kunciSinkron', root).value,
+        tenant: Inti.q('#tenantSinkron', root).value,
       });
       tulisStatus('Menghubungi server…');
       try {
@@ -590,6 +840,7 @@
   const TAB = [
     { id: 'ringkasan', label: 'Ringkasan', ic: 'dashboard', judul: 'Ringkasan Mitra', sub: 'Semua warung dalam satu layar' },
     { id: 'mitra', label: 'Mitra', ic: 'store', judul: 'Daftar Mitra', sub: 'Pemilik warung terdaftar' },
+    { id: 'tenant', label: 'Tenant', ic: 'users', judul: 'Tenant SaaS', sub: 'Buat & kelola penyewa server' },
     { id: 'peta', label: 'Lokasi', ic: 'pin', judul: 'Lokasi Warung', sub: 'Tempat jualan mitra' },
     { id: 'impor', label: 'Impor', ic: 'upload', judul: 'Impor Laporan', sub: 'Masukkan data dari pemilik' },
     { id: 'sinkron', label: 'Sinkron', ic: 'refresh', judul: 'Sinkron Otomatis', sub: 'Sambungkan ke server Anda' },
@@ -622,6 +873,7 @@
       if (t.id === 'ringkasan') renderRingkasan(view);
       else if (t.id === 'mitra') renderMitra(view);
       else if (t.id === 'peta') renderPeta(view);
+      else if (t.id === 'tenant') renderTenant(view);
       else if (t.id === 'sinkron') renderSinkron(view);
       else renderImpor(view);
     } catch (e) {
@@ -678,6 +930,7 @@
     render();
 
     // Sinkron otomatis: tarik laporan dari server secara berkala (bila alamat diisi).
+    Sinkron.aturPeran('pengelola');
     Sinkron.pasangAutoTarik((hasil) => {
       if (!hasil.ok) return;
       const r = imporDariSinkron(hasil.daftar);

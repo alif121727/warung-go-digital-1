@@ -376,7 +376,7 @@ const App = (() => {
           <div class="toolbar__spacer"></div>
           <select class="sel" id="fPaket" style="width:auto">
             <option value="">Semua paket</option>
-            ${['Gratis', 'Hemat', 'Plus'].map((p) => `<option ${saringWarung.paket === p ? 'selected' : ''}>${p}</option>`).join('')}
+            ${['Hemat', 'Premium', 'Platinum'].map((p) => `<option ${saringWarung.paket === p ? 'selected' : ''}>${p}</option>`).join('')}
           </select>
         </div>
 
@@ -390,11 +390,11 @@ const App = (() => {
                 const lewat = new Date(w.tglLanggananSampai) < new Date();
                 return `<tr class="clickable" data-lihat="${w.id}">
                   <td>${UI.who(w.nama, w.pemilik + ' · ' + w.wa)}</td>
-                  <td><span class="badge badge--${w.paket === 'Plus' ? 'ungu' : w.paket === 'Hemat' ? 'biru' : 'abu'}">${w.paket}</span></td>
+                  <td><span class="badge badge--${w.paket === 'Platinum' ? 'ungu' : w.paket === 'Premium' ? 'biru' : 'abu'}">${w.paket}</span></td>
                   <td class="muted">${UI.esc(w.kategori)}</td>
                   <td class="num"><span class="mono" style="font-weight:600">${w.ratingMaps.toFixed(1)}</span> <span class="dim">(${w.jumlahUlasan})</span></td>
                   <td class="num mono">${w.menu.length}</td>
-                  <td class="mono nowrap ${lewat && w.paket !== 'Gratis' ? '' : 'dim'}" ${lewat && w.paket !== 'Gratis' ? 'style="color:var(--merah);font-weight:600"' : ''}>${Store.tglID(w.tglLanggananSampai)}</td>
+                  <td class="mono nowrap ${lewat ? '' : 'dim'}" ${lewat ? 'style="color:var(--merah);font-weight:600"' : ''}>${Store.tglID(w.tglLanggananSampai)}</td>
                   <td>${UI.lencanaStatus(w.status)}</td>
                   <td class="aksi">
                     <button class="btn btn--sm" data-qr="${w.id}" title="QR menu">${UI.icon('qr')}</button>
@@ -467,9 +467,9 @@ const App = (() => {
           <div class="field full"><label>Alamat</label><input class="inp" id="w-alamat" value="${UI.esc(nilai.alamat)}" placeholder="Jl. Melati No. 12, Sleman"></div>
           <div class="field"><label>Paket</label>
             <select class="sel" id="w-paket">
-              <option value="Gratis" ${nilai.paket === 'Gratis' ? 'selected' : ''}>Gratis — Rp 0</option>
-              <option value="Hemat" ${nilai.paket === 'Hemat' ? 'selected' : ''}>Hemat — Rp 35.000</option>
-              <option value="Plus" ${nilai.paket === 'Plus' ? 'selected' : ''}>Plus — Rp 100.000</option>
+              <option value="Hemat" ${nilai.paket === 'Hemat' ? 'selected' : ''}>Hemat — Rp 10.000 / 30 hari</option>
+              <option value="Premium" ${nilai.paket === 'Premium' ? 'selected' : ''}>Premium — Rp 45.000 / 30 hari</option>
+              <option value="Platinum" ${nilai.paket === 'Platinum' ? 'selected' : ''}>Platinum — Rp 90.000 / 30 hari</option>
             </select>
           </div>
           <div class="field"><label>Status</label>
@@ -542,7 +542,7 @@ const App = (() => {
           <div>
             <div style="font-family:var(--f-display);font-size:19px;font-weight:700">${UI.esc(w.nama)}</div>
             <div class="muted" style="font-size:12.5px">${UI.esc(w.pemilik)} · ${UI.esc(w.kategori)}</div>
-            <div style="margin-top:6px">${UI.lencanaStatus(w.status)} <span class="badge badge--biru">${w.paket}</span></div>
+            <div style="margin-top:6px">${UI.lencanaStatus(w.status)} <span class="badge badge--${w.paket === 'Platinum' ? 'ungu' : w.paket === 'Premium' ? 'biru' : 'abu'}">${w.paket}</span></div>
           </div>
         </div>
 
@@ -646,7 +646,7 @@ const App = (() => {
 
   /* Isi berkas menu terbit. Memuat nama, WA, dan menu — tanpa data pribadi
      lain (tanpa transaksi, tanpa catatan harian). */
-  const berkasMenu = (w, server = '') => {
+  const berkasMenu = (w, server = '', tenant = '') => {
     const foto = {};
     for (const f of Store.where('foto', (x) => x.warungId === w.id && x.dataUrl)) {
       const kunci = f.nama.toLowerCase().replace(/\s*—\s*foto\s*\d+$/, '').trim();
@@ -657,6 +657,7 @@ const App = (() => {
       jenis: 'menu-publik',
       dibuat: new Date().toISOString(),
       server: String(server || '').replace(/\/+$/, ''),
+      tenant: String(tenant || '').trim(),
       warung: {
         id: w.id, nama: w.nama, pemilik: w.pemilik, wa: w.wa, alamat: w.alamat,
         kategori: w.kategori, placeId: w.placeId,
@@ -757,7 +758,8 @@ const App = (() => {
   const terbitkanMenu = (w) => {
     const setelanTerbit = typeof Terbit !== 'undefined' ? Terbit.baca() : null;
     const serverTerbit = setelanTerbit && setelanTerbit.metode === 'server' ? setelanTerbit.server : '';
-    const isi = JSON.stringify(berkasMenu(w, serverTerbit), null, 2);
+    const tenantTerbit = setelanTerbit && setelanTerbit.metode === 'server' ? setelanTerbit.tenant : '';
+    const isi = JSON.stringify(berkasMenu(w, serverTerbit, tenantTerbit), null, 2);
     UI.unduh(namaBerkasMenu(w), isi, 'application/json');
 
     const tujuan = situsPublik() + 'menu/' + namaBerkasMenu(w);
@@ -833,6 +835,7 @@ const App = (() => {
         <div id="t-bagian-server">
           <div class="form-grid">
             <div class="field full"><label>Alamat server sinkron</label><input class="inp mono" id="t-server" value="${UI.esc(s.server)}" placeholder="https://contoh.id"></div>
+            <div class="field full"><label>ID tenant (kosongkan untuk jalur lama)</label><input class="inp mono" id="t-tenant" value="${UI.esc(s.tenant || '')}" placeholder="warung-bu-tini"></div>
             <div class="field full"><label>Kunci tulis server</label><input class="inp mono" id="t-kunci" type="password" placeholder="KUNCI_TULIS"></div>
           </div>
           <div class="note note--info" style="margin-top:10px">${UI.icon('info')}
@@ -865,6 +868,7 @@ const App = (() => {
             cabang: UI.q('#t-cabang', box).value.trim() || 'main',
             folder: UI.q('#t-folder', box).value.trim(),
             server: UI.q('#t-server', box).value.trim(),
+            tenant: UI.q('#t-tenant', box).value.trim(),
             kunciServer: UI.q('#t-kunci', box).value.trim() || lamaS.kunciServer,
             token: token || lamaS.token,
           });
@@ -882,6 +886,7 @@ const App = (() => {
             cabang: UI.q('#t-cabang', box).value.trim() || 'main',
             folder: UI.q('#t-folder', box).value.trim(),
             server: UI.q('#t-server', box).value.trim(),
+            tenant: UI.q('#t-tenant', box).value.trim(),
             kunciServer: UI.q('#t-kunci', box).value.trim() || lamaS.kunciServer,
             token: token || lamaS.token,
           });

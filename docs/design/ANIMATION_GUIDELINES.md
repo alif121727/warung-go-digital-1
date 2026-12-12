@@ -42,6 +42,22 @@ Ada tiga lapisan gerak:
 | Modal | 220 ms | `ease-out` |
 | Perpindahan adegan cerita | 500 ms | `ease` |
 
+## Standar hover (wajib)
+
+- Durasi 180–300 ms untuk perubahan warna, bayangan, dan posisi. Kartu memakai
+  280 ms.
+- **Satu pseudo-elemen, satu pemilik.** Cincin memakai `::before`, kilau
+  memakai `::after`. Dua aturan yang menulis pseudo-elemen sama akan saling
+  menghapus, dan opacity-nya bisa melompat 0→1 dalam satu bingkai — itulah
+  kilatan cahaya yang pernah dilaporkan.
+- Efek yang muncul dari opacity 0 **wajib** punya `transition: opacity`.
+  Jangan menyalakan opacity langsung di `:hover`.
+- Intensitas kilau putih maksimal 14%. Cincin maksimal 1 px.
+- `@media (hover: none)` mematikan cincin, kilau, dan kemiringan agar tidak
+  menempel setelah ketukan.
+- Hover tidak boleh mengubah ukuran/posisi elemen lain. Uji dengan mengukur
+  `scrollWidth`, `scrollHeight`, dan kotak elemen sebelum/sesudah.
+
 ## Video promosi
 
 Semua gerak dihitung dari satu nilai `t` (detik) di `studio.js`. Tidak ada
@@ -58,5 +74,5 @@ direproduksi persis. Prinsipnya:
 
 ## Uji
 
-`uji/uji-animasi.py` (192 uji) menjaga aturan di atas. `uji/uji-cerita.py`
+`uji/uji-animasi.py` (197 uji) menjaga aturan di atas. `uji/uji-cerita.py`
 menjaga pemotongan video cerita. `uji/uji-pembuka.py` menjaga lapisan pembuka.

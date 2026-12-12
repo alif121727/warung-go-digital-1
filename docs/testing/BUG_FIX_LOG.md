@@ -148,3 +148,83 @@
   versi 390 px (`shots/app-mobile-*.png`); `studio.css` menyembunyikan desktop
   dan memusatkan adegan pada `data-layout="tall"`.
 - **Verifikasi:** bingkai 12 dtk terisi penuh dari judul sampai kartu.
+
+### BUG-21 — Kilatan cahaya saat kursor menyentuh kartu
+
+- **Gejala:** permukaan kartu harga/fitur sempat tampak lebih terang seketika
+  saat kursor masuk, lalu meredup.
+- **Sebab:** cincin `.ax-ringkas` dan kilau `.ax-glide` memakai pseudo-elemen
+  `::after` yang sama. Aturan cincin memberi `opacity: 0`; hover menaikkannya
+  ke 1 tanpa transisi, sehingga gradasi putih 28% muncul dalam satu bingkai.
+- **Perbaikan:** cincin pindah ke `::before`, kilau tetap di `::after` dengan
+  `opacity: 0` + transisi 0,38 dtk, intensitas putih 14%, cincin 1 px 55%.
+- **Verifikasi:** opacity kilau 0 pada 16 ms (sebelumnya 1), 0,41 pada 60 ms,
+  0,99 pada 320 ms; sapuan tetap berjalan. Dijaga 5 uji baru di
+  `uji/uji-animasi.py` (197/197).
+
+### BUG-22 — Dua tautan navigasi aktif sekaligus
+
+- **Gejala:** garis bawah muncul di "Paket" dan "Cerita" (atau "Target" dan
+  "Aplikasi") pada saat yang sama.
+- **Sebab:** pengamat menyalakan tautan tiap bagian yang menyentuh pita,
+  tanpa mematikan yang lain; `#unduh-apk` juga dianggap bagian.
+- **Perbaikan:** hanya satu tautan aktif, dipilih dari rasio irisan terbesar,
+  dan hanya untuk tautan yang menunjuk `<section>`.
+- **Verifikasi:** `#layanan`→Paket, `#cara`→Cara Kerja, `#target`→Target,
+  `#kontak`→Kontak; tidak ada dua garis aktif.
+
+### BUG-23 — Migrasi skema tidak tersimpan
+
+- **Gejala:** data lama tetap berlabel versi 1 setelah dimuat; migrasi
+  dijalankan ulang setiap muat dan koleksi baru tidak tersimpan.
+- **Sebab:** `migrasi()` mengubah `meta.versi` di memori, tetapi `load()`
+  langsung `return` tanpa `simpanSegera()`.
+- **Perbaikan:** simpan hasil migrasi sebelum kembali; versi tidak pernah
+  diturunkan.
+- **Verifikasi:** `uji/uji-stok.py` menulis data versi 1, memuat ulang, lalu
+  memeriksa `meta.versi === 2` dan `stokLog` ada.
+
+### BUG-24 — Data korup ditimpa tanpa salinan
+
+- **Gejala:** JSON localStorage yang rusak membuat aplikasi mulai kosong dan
+  menimpa data lama, sehingga isinya hilang permanen.
+- **Perbaikan:** salinan mentah disimpan ke `<kunci>-rusak-<waktu>` sebelum
+  data kosong dipakai.
+- **Verifikasi:** `uji/uji-stok.py` memeriksa kunci `-rusak-` dan aplikasi
+  tetap terbuka.
+
+### BUG-25 — Stok melenceng saat catatan diedit/dihapus
+
+- **Gejala:** menjual barang mengurangi stok, tetapi mengubah jumlah atau
+  menghapus catatan tidak mengembalikan selisihnya.
+- **Perbaikan:** `terapkanStok(lama, baru, tgl)` menghitung selisih jumlah
+  terjual per item dan mencatat pergerakan `keluar`/`masuk`; dipanggil dari
+  `simpanCatatan` dan `hapusCatatan`.
+- **Verifikasi:** `uji/uji-stok.py` — 2→4 menjual 2 lagi (13→11), 4→2
+  mengembalikan 2 (11→13), hapus mengembalikan 2 (13→15).
+
+### BUG-26 — Kuota penuh tidak memberi pesan
+
+- **Gejala:** penyimpanan penuh membuat perubahan hilang tanpa pemberitahuan.
+- **Perbaikan:** `simpanSegera()` memancarkan `wgd-penyimpanan-gagal`; aplikasi
+  Pemilik menampilkan pesan untuk mencadangkan data dan menghapus foto lama.
+
+### BUG-27 — Petunjuk uang kurang tidak berubah setelah diisi
+
+- **Gejala:** setelah uang diterima diisi cukup, tombol simpan aktif tetapi
+  teks "Uang diterima masih kurang" tetap tampil.
+- **Sebab:** handler input hanya memperbarui total, kembalian, dan status
+  tombol; paragraf petunjuk tidak punya `id` sehingga tidak ikut diperbarui.
+- **Perbaikan:** paragraf diberi `id="kasirHint"` dan isinya diperbarui di
+  kedua handler (diskon dan uang diterima).
+- **Verifikasi:** `uji/uji-pos.py` memeriksa pesan kurang lalu memastikan
+  tombol aktif setelah uang cukup.
+
+### BUG-28 — Baris keranjang berantakan di 390 px
+
+- **Gejala:** tombol hapus terlempar ke baris baru sendirian di kiri, membuat
+  kartu kasir terlihat patah.
+- **Perbaikan:** kontrol jumlah dan tombol hapus dibungkus `.kasir-row__aksi`;
+  subtotal diberi lebar minimum dan rata kanan.
+- **Verifikasi:** tangkapan `docs/visual/pemilik-kasir-2026-12-09.jpg` dan uji
+  anti-geser `uji/uji-pos.py`.

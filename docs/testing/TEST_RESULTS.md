@@ -7,9 +7,12 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | Rangkaian | Hasil | Catatan |
 |---|---|---|
 | `uji-hitung.py` | **51 / 51 lulus** | Rumus uang, kosong, tren, CSV |
+| `uji-stok.py` | **37 / 37 lulus** | Migrasi, data korup, stok, edit/hapus, ringkasan, utang |
+| `uji-pos.py` | **30 / 30 lulus** | Keranjang, diskon, tunai, QRIS, struk, stok |
+| `uji-kategori.py` | **19 / 19 lulus** | Kategori, rincian bulanan, data kosong |
 | `uji-masuk.py` | **69 / 69 lulus** | Gerbang, PBKDF2, sesi, akun lama |
 | `uji-landing.py` | **48 / 48 lulus** | 9 lebar, font, harga, WA, QR |
-| `uji-animasi.py` | **192 / 192 lulus** | 13 aturan gerak |
+| `uji-animasi.py` | **197 / 197 lulus** | 13 aturan gerak + 5 uji kilatan hover |
 | `uji-menu-publik.py` | **16 / 16 lulus** | Menu, berkas terbit, QR, tautan aman |
 | `uji-pesanan.py` | **40 / 40 lulus** | Pesanan, status, 30 menit, antrean |
 | `uji-pembuka.py` | **38 / 38 lulus** | Lapisan pembuka, versi, lewati |
@@ -21,7 +24,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-sinkron.py` | **23 / 23 lulus** | Kunci baca/tulis, upsert |
 | `uji-ios.py` | **44 / 44 lulus** | Panduan iPhone/iPad |
 | `uji-cerita.py` | **42 / 42 lulus** | Enam adegan video |
-| `uji-terbit-otomatis.py` | **14 / 14 lulus** | Pemicu `Store.padaUbah` |
+| `uji-terbit-otomatis.py` | **18 / 18 lulus** | Pemicu `Store.padaUbah`, jalur tenant |
 | `uji-qr.py` | **9 / 9 lulus** | QR dibuat & didekode ulang |
 | `uji-native.py` | **19 / 19 lulus** | Jembatan Capacitor |
 | `uji-pembuka-apk.py` | **11 / 11 lulus** | Tautan folder di WebView |
@@ -33,7 +36,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-playstore.py` | **27 / 27 lulus** | Tangkapan 1080×1920 |
 | `uji-akar.py` | **13 / 13 lulus** | Sajian dari akar domain |
 | `uji-logo.py` | **118 / 118 lulus** | XML, palet, ukuran, viewBox |
-| **Total** | **±1.174 uji, 0 gagal** | |
+| **Total** | **±1.265 uji, 0 gagal** | |
 
 ## Audit web
 
@@ -41,7 +44,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 
 | Halaman | Status | Galat konsol | Alt kosong | Label kurang | H1 | Overflow | LCP |
 |---|---|---|---|---|---|---|---|
-| landing | 200 | 0 | 0 | 0 | 1 | bersih | 333 ms |
+| landing | 200 | 0 | 0 | 0 | 1 | bersih | 380 ms |
 | unduh | 200 | 0 | 0 | 0 | 1 | bersih | 251 ms |
 | privasi | 200 | 0 | 0 | 0 | 1 | bersih | 93 ms |
 | panel-mitra | 200 | 0 | 0 | 0 | 1 | bersih | 178 ms |
@@ -73,3 +76,48 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 - Safari/Firefox nyata.
 - Beban banyak pengguna (tidak ada backend produksi).
 - Pemindaian kamera QR secara fisik (QR didekode ulang secara program).
+
+## Sesi 4 — roadmap 1–4 (2026-12-10)
+
+| Suite | Hasil | Cakupan |
+|---|---|---|
+| `uji-hp.py` | 190/190 | HP 320–430 + tablet, overflow, target sentuh |
+| `uji-pos.py` | 30/30 | Kasir, stok, diskon, struk |
+| `uji-stok.py` | 37/37 | Stok, opname, migrasi v4 |
+| `uji-hitung.py` | 51/51 | Rumus uang |
+| `uji-kosong.py` | 25/25 | Data kosong, tanpa NaN |
+| `uji-tema-gelap.py` | 19/19 | Kontras & latar gelap |
+| `uji-pemasok.py` | 25/25 | Pemasok, pembelian, restock, migrasi |
+| `uji-kategori.py` | 19/19 | Kategori pengeluaran |
+| `uji-audit.py` | 13/13 | Audit pemilik |
+| `uji-audit-admin.py` | 11/11 | Audit pengelola |
+| `uji-pelanggan.py` | 17/17 | Pelanggan & poin |
+| `uji-dev.py` | 14/14 | Developer Center & ekspor aman |
+| `uji-multitenant.py` | 42/42 | Isolasi tenant, hash, menu, pesanan, health, hitung & hapus |
+| `uji-tenant-klien.py` | 12/12 | Pemilik kirim, pengelola tarik, menu & pesanan |
+| `uji-tenant-admin.py` | 16/16 | Tab Tenant: muat, buat, salin kunci, hapus |
+| `uji-paket.py` | 25/25 | Hemat/Premium/Platinum, tabel, formulir, app |
+| `uji-sinkron.py` | 23/23 | Sinkron lama tetap jalan |
+| `uji-masuk.py` | 69/69 | Gerbang masuk & peran |
+
+- **Total sesi ini: 642 uji**, 0 gagal.
+- Uji baru menulis datanya sendiri; tidak bergantung data contoh.
+- Semua suite memakai Chromium `/usr/bin/chromium` melalui Playwright dan
+  server statis `http://localhost:12000/warung-go-digital/`.
+
+## Sesi 5 — multi-outlet (2026-12-12)
+
+| Suite | Hasil | Cakupan |
+|---|---|---|
+| `uji-multi-outlet.py` | 26/26 | Pemilih outlet, isolasi catatan/menu, laporan `indukId`/`outletId`, dua outlet di server tenant |
+| `uji-fungsional.py` | 33/33 | Semua modul Panel Mitra + menu publik |
+| `uji-stok.py` | 37/37 | Stok, migrasi v4, cadangan |
+| `uji-pemasok.py` | 25/25 | Pemasok & pembelian |
+| `uji-pelanggan.py` | 17/17 | Pelanggan & poin |
+| `uji-hp.py` | 190/190 | HP 320–768 px |
+| `uji-multitenant.py` | 42/42 | Isolasi tenant & menu |
+| `uji-tenant-klien.py` | 12/12 | Menu & pesanan tenant |
+
+- **Total sesi ini: 382 uji**, 0 gagal.
+- Video promosi dirender ulang dengan paket Hemat/Premium/Platinum:
+  utama 85,95 dtk 1920×1080; pendek 17,93 dtk; vertikal 1080×1920.

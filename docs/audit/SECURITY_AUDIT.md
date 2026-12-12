@@ -97,3 +97,48 @@ endpoint terbuka**.
    gunakan cookie `HttpOnly` + `SameSite`.
 4. Tambahkan Content-Security-Policy di hosting. Situs memakai Google Fonts
    dan `wa.me`, jadi CSP harus mengizinkannya secara eksplisit.
+
+## Sesi 4 — multi-tenant & audit lokal (2026-12-10)
+
+### Ditutup
+
+- **Isolasi tenant di server**: kunci tulis/baca per tenant; data di
+  `tenant-<id>.json`; kunci tenant A ditolak 401 pada tenant B. Diuji
+  `uji/uji-multitenant.py` 19/19.
+- **Pembuatan tenant hanya dengan kunci admin** (`KUNCI_ADMIN`), dibatasi
+  20 permintaan/menit per IP; ID disanitasi; duplikat 409. Bila kunci admin
+  kosong, endpoint menjawab 503.
+- **Daftar tenant tidak membocorkan kunci**; hanya id, nama, waktu.
+- **Klien tenant** mengirim header kunci yang benar dan membaca bentuk
+  `laporan[]` yang lolos `Data.bacaLaporan`; diuji `uji/uji-tenant-klien.py`
+  7/7.
+- **Developer Center** tidak mengekspor nama, WA, atau kunci; hanya hitungan
+  dan status. Halaman `noindex` + `Disallow: /dev/`.
+- **Audit lokal** mencatat aksi sensitif di perangkat pemilik/pengelola.
+
+### Sisa risiko (jangan diklaim tertutup)
+
+- ~~Kunci tenant disimpan apa adanya~~. Sekarang disimpan sebagai hash scrypt
+  (`scrypt$N$r$p$salt$hash`); kunci asli hanya dikembalikan sekali saat tenant
+  dibuat. Registry lama dimigrasikan otomatis saat server dimuat. Tetap perlu
+  HTTPS dan perlindungan berkas server.
+- **Menu publik dan pesanan tenant** memakai berkas terpisah
+  (`tenant-<id>-menu.json`, `tenant-<id>-pesanan.json`). Kunci tenant A ditolak
+  401 saat membaca/mengubah data tenant B. `POST pesanan` tetap terbuka untuk
+  pelanggan, dengan validasi bentuk, batas 60 item, dan pembatasan laju.
+- **Server produksi**: `/health` tanpa data bisnis, header `nosniff`,
+  `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, batas waktu
+  header/permintaan, dan `TRUST_PROXY` opt-in agar `X-Forwarded-For` tidak
+  bisa dipalsukan saat server dibuka langsung. Contoh deploy memakai Caddy
+  untuk HTTPS dan volume data terpisah; `.env` diabaikan git.
+- **Panel Tenant**: kunci admin hanya disimpan di `sessionStorage` dan bisa
+  dilupakan. `DELETE /api/v1/tenant/:id` khusus admin; kunci tenant yang
+  dihapus langsung tidak berlaku. Panel tidak pernah menampilkan kunci tenant
+  lagi setelah modal awal.
+- **Belum ada HTTPS/domain produksi**; server contoh berjalan di HTTP lokal.
+- **Audit masih lokal** dan bisa diubah pemegang perangkat. Bukan audit
+  server tahan manipulasi.
+- **Belum ada backend produksi** (Supabase/Firebase/hosting). Fondasi ini
+  belum boleh disebut SaaS multi-tenant siap produksi.
+- **Multi-outlet** memakai satu ID per outlet; laporan tetap dipisah per
+  `warung.id`, sehingga kunci tenant tidak membuka data tenant lain.

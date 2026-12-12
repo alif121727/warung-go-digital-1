@@ -29,6 +29,14 @@ Setiap temuan menyebut bukti berkas/baris. Status diisi apa adanya.
 | FEAT-01 | Sedang | Panel Pengelola belum memisahkan peran (least privilege) | Terbuka |
 | FEAT-02 | Info | Sinkronisasi multi-perangkat butuh server dinyalakan | Diterima |
 | FEAT-03 | Info | APK/IPA bertanda tangan menunggu rahasia pemilik | Eksternal |
+| DATA-01 | Tinggi | Data korup ditimpa diam-diam saat gagal dibaca | Diperbaiki |
+| DATA-02 | Sedang | Migrasi skema tidak tersimpan, versi lama terus terbaca | Diperbaiki |
+| DATA-03 | Sedang | Kuota penuh diabaikan tanpa pemberitahuan | Diperbaiki |
+| FEAT-04 | Sedang | Stok produk & peringatan menipis belum ada | Diperbaiki |
+| FEAT-05 | Rendah | Ringkasan usaha hanya angka, tanpa saran yang bisa ditindaklanjuti | Diperbaiki (berbasis aturan) |
+| FEAT-06 | Sedang | Utang-piutang tidak tercatat, jatuh tempo mudah terlupa | Diperbaiki (pengingat) |
+| FEAT-07 | Tinggi | Penjualan hanya bisa dicatat sebagai angka harian, tanpa keranjang/struk | Diperbaiki |
+| FEAT-08 | Sedang | Pengeluaran hanya satu angka, tidak bisa dianalisis per jenis | Diperbaiki |
 
 ## Bukti utama
 
@@ -75,10 +83,58 @@ Uji yang ada memeriksa tampilan, bukan rumus. `uji/uji-hitung.py` kini menguji
 `Store.trenPendapatan`, dan `Store.perMetode` dengan angka harapan eksplisit,
 termasuk keadaan kosong (tanpa `NaN`).
 
+### DATA-01 — Data korup ditimpa
+`Data.buatPenyimpanan.load()` dulu memulai data kosong lalu menyimpan di atas
+kunci yang sama bila JSON rusak. Sekarang isi mentah disalin ke
+`<kunci>-rusak-<waktu>` lebih dulu, baru data kosong dipakai. Dijaga
+`uji/uji-stok.py`.
+
+### DATA-02 — Migrasi tidak tersimpan
+`migrasi()` menaikkan `meta.versi` di memori, tetapi `load()` tidak menulis
+hasilnya. Akibatnya versi di localStorage tetap 1 dan migrasi dijalankan ulang
+tiap muat. Sekarang `load()` memanggil `simpanSegera()` setelah migrasi.
+
+### DATA-03 — Kuota penuh diam
+`simpanSegera()` dulu menelan `QuotaExceededError`. Sekarang kegagalan
+memancarkan `wgd-penyimpanan-gagal`; aplikasi Pemilik menampilkan pesan agar
+pengguna mencadangkan data dan menghapus foto lama.
+
+### FEAT-04 — Stok produk
+Stok per item menu (opsional, `null` = belum dilacak), stok minimum, harga
+beli, satuan, nilai inventaris, riwayat masuk/keluar/opname. Penjualan
+mengurangi stok; mengedit jumlah atau menghapus catatan mengembalikan selisih.
+Pencocokan memakai `menuId`, lalu nama yang dinormalkan. Dijaga
+`uji/uji-stok.py` (30 uji).
+
+### FEAT-05 — Ringkasan usaha
+Kartu "Ringkasan Usaha" di tab Riwayat menghitung laba/pendapatan/pengeluaran
+bulan berjalan, stok menipis, dan produk terlaris dari catatan nyata. Saran
+memakai aturan sederhana; tidak ada model bahasa, tidak ada ramalan, dan
+labelnya menyatakan "dari catatan".
+
+### FEAT-06 — Utang & piutang
+Kartu di tab Riwayat mencatat utang saya dan piutang pelanggan, jumlah,
+jatuh tempo, catatan, serta status lunas. Total belum lunas dan jumlah yang
+lewat tempo tampil di ringkasan. Nilainya **tidak** otomatis mengurangi laba;
+itu keputusan pemilik saat mencatat pembayaran. Dijaga `uji/uji-stok.py`.
+
+### FEAT-07 — Kasir cepat
+Kartu kasir di tab Catat: ketuk menu, atur jumlah, diskon, pilih metode,
+masukkan uang tunai, lihat kembalian, simpan, lalu struk muncul. Penjualan
+menambah catatan harian yang sama (`item`, `omzet`, `jumlahTransaksi`) dan
+menyimpan struk di `catatan.penjualan[]`. Stok berkurang lewat jalur yang
+sudah ada. Dijaga `uji/uji-pos.py` (30 uji).
+
+### FEAT-08 — Kategori pengeluaran
+Setiap catatan harian menyimpan satu kategori pengeluaran. Tab Riwayat
+menampilkan total bulan berjalan per kategori dengan batang proporsi.
+`Data.pengeluaranPerKategori()` adalah satu-satunya perhitungan; catatan
+lama tanpa kategori masuk "Lainnya". Dijaga `uji/uji-kategori.py` (19 uji).
+
 ## Yang tidak berubah
 
-- Harga layanan: Gratis Rp 0, Hemat Rp 35.000, Plus Rp 100.000, langganan
-  Rp 15.000/bulan.
+- Harga layanan (revisi proposal): Hemat Rp 10.000, Premium Rp 45.000,
+  Platinum Rp 90.000 — masing-masing per 30 hari; tidak ada paket gratis.
 - Alur data lokal (`localStorage`) dan batas peran Pemilik/Pengelola.
 - Struktur URL publik dan deployment GitHub Pages.
 - Seluruh video cerita dan pembuka yang sudah ada.

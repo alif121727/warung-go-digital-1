@@ -47,13 +47,15 @@ const Store = (() => {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 
-  /* ── Harga (sesuai ketentuan PKM-K) ────────────────────── */
+  /* ── Harga paket 30 hari (Proposal PKM-K revisi) ───────── */
+  // Paket tidak memakai biaya sekali bayar terpisah: setiap pembayaran
+  // berlaku 30 hari, dan perpanjangan memakai harga paket yang sama.
   const HARGA = {
-    Gratis: { sekali: 0, bulanan: 0 },
-    Hemat: { sekali: 35000, bulanan: 15000 },
-    Plus: { sekali: 100000, bulanan: 15000 },
+    Hemat: { sekali: 10000, bulanan: 10000 },
+    Premium: { sekali: 45000, bulanan: 45000 },
+    Platinum: { sekali: 90000, bulanan: 90000 },
   };
-  const LANGGANAN = 15000;
+  const LANGGANAN = 10000;
 
   /* ── Data kosong (kondisi awal) ────────────────────────── */
   // Pemilik warung baru belum punya pelanggan, jadi aplikasi dimulai
@@ -72,13 +74,13 @@ const Store = (() => {
 
     const daftarWarung = [
       ['Warung Bu Sari', 'Sari Wulandari', '6281563324546', 'Jl. Melati No. 12, Sleman', 'Makanan', 'Hemat', -7.7162, 110.3554, 'ChIJ0001'],
-      ['Kopi Pakde Jum', 'Jumadi', '6281234567890', 'Jl. Kaliurang KM 5, Sleman', 'Minuman', 'Plus', -7.7053, 110.3702, 'ChIJ0002'],
+      ['Kopi Pakde Jum', 'Jumadi', '6281234567890', 'Jl. Kaliurang KM 5, Sleman', 'Minuman', 'Platinum', -7.7053, 110.3702, 'ChIJ0002'],
       ['Bakso Mas Gendut', 'Agus Priyanto', '6281298765432', 'Jl. Godean No. 88, Sleman', 'Makanan', 'Hemat', -7.7699, 110.3245, 'ChIJ0003'],
-      ['Sate Ayam Pak Karyo', 'Karyono', '6281355512345', 'Jl. Monjali No. 3, Sleman', 'Makanan', 'Gratis', -7.7562, 110.3688, 'ChIJ0004'],
-      ['Es Dawet Bu Tinah', 'Tinah', '6281377788899', 'Jl. Magelang KM 6, Sleman', 'Minuman', 'Gratis', -7.7285, 110.3480, 'ChIJ0005'],
-      ['Nasi Goreng Mbak Rini', 'Rini Astuti', '6281122233344', 'Jl. Palagan KM 8, Sleman', 'Makanan', 'Plus', -7.6948, 110.3629, 'ChIJ0006'],
+      ['Sate Ayam Pak Karyo', 'Karyono', '6281355512345', 'Jl. Monjali No. 3, Sleman', 'Makanan', 'Premium', -7.7562, 110.3688, 'ChIJ0004'],
+      ['Es Dawet Bu Tinah', 'Tinah', '6281377788899', 'Jl. Magelang KM 6, Sleman', 'Minuman', 'Premium', -7.7285, 110.3480, 'ChIJ0005'],
+      ['Nasi Goreng Mbak Rini', 'Rini Astuti', '6281122233344', 'Jl. Palagan KM 8, Sleman', 'Makanan', 'Platinum', -7.6948, 110.3629, 'ChIJ0006'],
       ['Warung Sembako Pak Slamet', 'Slamet Riyadi', '6281400011122', 'Jl. Wates KM 4, Yogyakarta', 'Sembako', 'Hemat', -7.7862, 110.3401, 'ChIJ0007'],
-      ['Angkringan Mas Budi', 'Budi Santoso', '6281555566677', 'Jl. Gejayan No. 21, Sleman', 'Makanan', 'Plus', -7.7767, 110.3831, 'ChIJ0008'],
+      ['Angkringan Mas Budi', 'Budi Santoso', '6281555566677', 'Jl. Gejayan No. 21, Sleman', 'Makanan', 'Platinum', -7.7767, 110.3831, 'ChIJ0008'],
     ];
 
     const menuUmum = [
@@ -130,20 +132,14 @@ const Store = (() => {
         const hari = Math.min(27, Math.floor(rnd() * 27) + 1);
         const tgl = new Date(bulan.getFullYear(), bulan.getMonth(), hari);
 
-        if (m === 5 || (rnd() > 0.85 && h.sekali > 0)) {
-          if (h.sekali > 0) {
-            transaksi.push({
-              id: uid('tr'), warungId: w.id, tgl: tgl.toISOString(),
-              jenis: 'paket', item: `Paket ${w.paket} (sekali bayar)`,
-              jumlah: h.sekali, metode: metode[Math.floor(rnd() * 3)],
-              status: 'lunas', ref: 'INV-' + Math.floor(rnd() * 90000 + 10000),
-            });
-          }
-        }
         if (h.bulanan > 0) {
+          const awal = m === 5;
           transaksi.push({
             id: uid('tr'), warungId: w.id, tgl: tgl.toISOString(),
-            jenis: 'langganan', item: `Langganan bulanan ${labelPeriode(periodeDari(bulan))}`,
+            jenis: awal ? 'paket' : 'langganan',
+            item: awal
+              ? `Paket ${w.paket} (30 hari)`
+              : `Perpanjangan ${w.paket} ${labelPeriode(periodeDari(bulan))}`,
             jumlah: h.bulanan, metode: metode[Math.floor(rnd() * 3)],
             status: rnd() > 0.12 ? 'lunas' : 'pending',
             ref: 'INV-' + Math.floor(rnd() * 90000 + 10000),
@@ -274,13 +270,22 @@ const Store = (() => {
   /* ── Muat / simpan ─────────────────────────────────────── */
   let db = null;
 
+  // Data lama memakai nama Gratis/Plus. Petakan ke paket berbayar terdekat
+  // agar warung yang sudah tersimpan tidak kehilangan paketnya.
+  const normalisasiPaket = (d) => {
+    for (const w of (d && d.warung) || []) {
+      if (w.paket === 'Gratis') w.paket = 'Hemat';
+      else if (w.paket === 'Plus') w.paket = 'Platinum';
+    }
+  };
+
   const load = () => {
     if (db) return db;
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         db = JSON.parse(raw);
-        if (db && db.meta && db.meta.versi === 1) return db;
+        if (db && db.meta && db.meta.versi === 1) { normalisasiPaket(db); return db; }
       }
     } catch (e) {
       console.warn('Data tersimpan tidak terbaca, memuat data kosong.', e);
@@ -445,7 +450,7 @@ const Store = (() => {
 
   const perPaket = () => {
     const d = load();
-    const out = { Gratis: 0, Hemat: 0, Plus: 0 };
+    const out = { Hemat: 0, Premium: 0, Platinum: 0 };
     for (const w of d.warung) out[w.paket] = (out[w.paket] || 0) + 1;
     return Object.entries(out).map(([paket, jumlah]) => ({ paket, jumlah }));
   };

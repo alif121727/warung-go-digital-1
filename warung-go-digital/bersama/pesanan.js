@@ -51,10 +51,26 @@ const Pesanan = (() => {
     return '';
   };
 
+  // ID tenant (bila dipakai) ikut menentukan jalur API. Sumbernya sama
+  // dengan alamat server: meta halaman, berkas menu, lalu setelan Sinkron.
+  const tenant = () => {
+    const meta = document.querySelector('meta[name="wgd-menu-tenant"]');
+    const dariMeta = meta && meta.content ? meta.content.trim() : '';
+    const dariMenu = (typeof localStorage !== 'undefined' && localStorage.getItem('wgd-menu-tenant')) || '';
+    if (dariMeta || dariMenu) return String(dariMeta || dariMenu).trim();
+    try {
+      if (typeof Sinkron !== 'undefined') return String(Sinkron.setelan().tenant || '').trim();
+    } catch (e) { /* abaikan */ }
+    return '';
+  };
+
   const panggil = async (jalur, opsi = {}) => {
     const alamat = alamatServer();
     if (!alamat) throw new Error('Server belum diatur.');
-    const res = await fetch(alamat + jalur, opsi);
+    const t = tenant();
+    const akhiran = t ? jalur.replace(/^\/api/, '') : jalur;
+    const prefiks = t ? '/api/v1/tenant/' + encodeURIComponent(t) : '';
+    const res = await fetch(alamat + prefiks + akhiran, opsi);
     let isi = null;
     try { isi = await res.json(); } catch (e) { /* biarkan null */ }
     if (!res.ok) throw new Error((isi && isi.pesan) || 'Server menolak (' + res.status + ').');
@@ -188,7 +204,7 @@ const Pesanan = (() => {
     tarik, ubahStatus,
     sisaMenit, lewatBatas, labelSisa,
     antrean: bacaAntrean,
-    alamatServer,
+    alamatServer, tenant,
   };
 })();
 

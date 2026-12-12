@@ -13,9 +13,9 @@ yang dihitung dari panjang narasi.
 | 3 | QR menu | Ponsel berisi menu publik asli, QR asli, tiga callout | Ponsel masuk dari kanan, QR pop, callout muncul | Pindai satu QR; menu, harga, rating, pesan WhatsApp |
 | 4 | Aplikasi | Jendela desktop berisi dasbor Panel Mitra asli; bilah sisi berganti ke Transaksi | Jendela masuk, KPI beranimasi, layar berganti | Catat penjualan, pantau produk terlaris, catat pengeluaran, laporan laba |
 | 5 | Panel Pengelola | Dasbor pengelola asli: total mitra, omzet, transaksi, tren | Angka beranimasi, grafik tumbuh | Rekap seluruh mitra dalam satu dasbor |
-| 6 | Paket | Tiga kartu harga: Gratis, Hemat, Plus + langganan | Kartu muncul berjenjang, kartu tengah disorot | Gratis; Hemat 35 ribu; Plus 100 ribu; langganan 15 ribu |
+| 6 | Paket | Tiga kartu harga: Hemat, Premium, Platinum | Kartu muncul berjenjang, kartu tengah disorot | Hemat 10 ribu; Premium 45 ribu; Platinum 90 ribu; semua 30 hari |
 | 7 | Manfaat | Empat kartu: rapi, cepat, terpercaya, siap digital | Kartu muncul, ikon pop | Lebih rapi, lebih cepat, lebih terpercaya |
-| 8 | Penutup | Logo, nama, tagline, URL, tombol "Mulai Gratis Hari Ini", WhatsApp | Logo pop, teks muncul, kartu URL | Warung lebih modern, bisnis lebih terarah; kunjungi situs |
+| 8 | Penutup | Logo, nama, tagline, URL, tombol "Mulai dari Rp 10.000", WhatsApp | Logo pop, teks muncul, kartu URL | Warung lebih modern, bisnis lebih terarah; kunjungi situs |
 
 ## Palet & tipografi
 

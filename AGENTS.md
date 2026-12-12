@@ -85,11 +85,14 @@ bagian Deploy.
 
 | Hal | Nilai |
 |---|---|
-| Paket Gratis | Rp 0 |
-| Paket Hemat | Rp 35.000 sekali bayar |
-| Paket Plus | Rp 100.000 sekali bayar |
-| Langganan bulanan | Rp 15.000 / bulan |
-| Paket Hemat mencakup | QR menu digital **dan** katalog WhatsApp Business |
+| Paket Hemat | Rp 10.000 / 30 hari |
+| Paket Premium | Rp 45.000 / 30 hari |
+| Paket Platinum | Rp 90.000 / 30 hari |
+| Perpanjangan | sukarela, harga paket sama |
+| Tidak ada paket gratis | — |
+| Hemat mencakup | QR menu digital + tautan pesanan WhatsApp |
+| Premium menambah | katalog WhatsApp Business, bantuan Google Maps, QR ulasan |
+| Platinum menambah | materi promosi, foto maks. 5, pelatihan 30 menit, ringkasan layanan |
 | Nomor WhatsApp | 081563324546 → link `wa.me/6281563324546` |
 
 Harga menu di mockup ponsel (Nasi Goreng Rp 15.000, Es Teh Rp 5.000, Ayam Bakar
@@ -392,7 +395,7 @@ digeser samping. Uji anti-geser samping: `uji/uji-landing.py`.
 
 ### Aturan lapisan gerak (`ax-`)
 
-Tiga belas aturan yang gampang dilanggar dan akibatnya tidak kelihatan sampai
+Lima belas aturan yang gampang dilanggar dan akibatnya tidak kelihatan sampai
 seseorang mengeluh. Uji semuanya ada di `uji/uji-animasi.py`.
 
 1. **Pakai `translate`/`scale`, jangan `transform`, untuk kemunculan.**
@@ -474,7 +477,18 @@ seseorang mengeluh. Uji semuanya ada di `uji/uji-animasi.py`.
     diam-diam tidak bekerja. `animasi.js` karena itu melewati elemen
     ber-`ax-reveal` dan anak langsung wadah ber-`ax-stagger`. Kedalaman 3D
     pada anak wadah berjenjang juga dilewati, dengan alasan yang sama.
-13. **Ubah efek gerak harus disertai sidik jari tata letak.** Bandingkan
+13. **Satu pseudo-elemen, satu pemilik.** Cincin hover memakai `::before`,
+    kilau `.ax-glide` memakai `::after`. Dulu keduanya memakai `::after`;
+    aturan cincin memberi `opacity: 0`, lalu hover menaikkannya ke 1 tanpa
+    transisi, sehingga gradasi putih 28% muncul dalam satu bingkai — terbaca
+    sebagai kilatan cahaya. Kilau sekarang `opacity: 0` + transisi 0,38 dtk,
+    intensitas 14%, cincin 1 px. Jangan menyatukan keduanya lagi. Dijaga
+    `uji/uji-animasi.py` (197 uji).
+
+14. **Efek hover mati di layar sentuh.** Bungkus dengan
+    `@media (hover: none)`; tanpa itu efek menempel setelah ketukan.
+
+15. **Ubah efek gerak harus disertai sidik jari tata letak.** Bandingkan
     posisi setiap elemen sebelum dan sesudah (versi lama vs baru, dua putaran
     bergantian untuk membatalkan derau pemuatan font). Tata letak harus
     identik. Dua percobaan awal gagal di sini: padding pada ikon emoji
@@ -699,6 +713,11 @@ empat halaman aplikasi (`pemilik/`, `admin/`, `app/`, `app/menu.html`) benar-ben
 berlatar gelap, `color-scheme` gelap, teks kecil lolos kontras WCAG AA, tidak ada
 galat JS, dan kotak QR tetap putih agar bisa dipindai.
 
+**Paket layanan** — `python3 uji/uji-paket.py` (25 uji). Menjaga tiga paket
+berbayar Hemat/Premium/Platinum, harga Rp 10.000/45.000/90.000 per 30 hari,
+tidak ada paket gratis, tabel fitur, formulir, FAQ, JSON-LD, dan harga di
+Panel Mitra tetap sama.
+
 **Panel Mitra** — `http://localhost:12000/warung-go-digital/app/`:
 1. Kedelapan modul terbuka tanpa error (`#/dasbor` … `#/laporan`).
 2. Overflow bersih di 11 lebar layar × 8 modul = 88 kombinasi.
@@ -872,6 +891,78 @@ Situs ini punya **tiga** aplikasi:
 
 Berkas bersama ada di `bersama/`: `inti.js` (DOM, format, komponen), `data.js`
 (penyimpanan + perhitungan laporan), `gaya.css` (sistem desain mobile-first).
+
+### Kategori pengeluaran
+
+- `catatan.kategoriPengeluaran` berisi salah satu dari
+  `Data.KATEGORI_PENGELUARAN` (`Belanja bahan`, `Operasional`, `Gaji`,
+  `Sewa`, `Lainnya`). Catatan lama tanpa kategori dihitung `Lainnya`.
+- Formulir Catat menyimpan kategori dari `#kategoriPengeluaran`; kasir
+  mempertahankan kategori yang sudah ada di catatan hari itu. Jangan
+  menghapus kategori saat kasir menyimpan.
+- `Data.pengeluaranPerKategori(daftar, periode)` menjumlahkan pengeluaran
+  per kategori, mengabaikan nol, dan mengurutkan terbesar. Kartu
+  **Pengeluaran bulan ini** di Riwayat memakai fungsi ini; jangan menghitung
+  ulang dengan cara lain.
+- Uji: `python3 uji/uji-kategori.py` (19 uji).
+
+### Kasir cepat (POS) di tab Catat
+
+- Kartu **Kasir cepat** ada di atas formulir manual tab Catat. Tidak menambah
+  tab: tabbar tetap 7. Produk diambil dari `warung.menu[]`.
+- Keranjang disimpan di `state.keranjang` (`{menuId,nama,harga,jumlah}`),
+  diskon di `state.kasirDiskon`, uang diterima di `state.kasirBayar`, metode
+  di `state.kasirMetode` (Tunai/QRIS/Transfer/E-wallet).
+- Menyimpan penjualan **bukan** model transaksi kedua: ia menambah
+  `catatan.item` (digabung per `menuId`/nama), `catatan.omzet`,
+  `catatan.jumlahTransaksi`, dan menyimpan struk di `catatan.penjualan[]`.
+  Stok berkurang lewat `simpanCatatan()` → `terapkanStok()`. Jangan mengurangi
+  stok lagi di handler kasir.
+- Stok terlacak membatasi jumlah: tombol produk mati saat stok 0, tombol `+`
+  mati saat jumlah mencapai stok, dan simpan memeriksa ulang stok.
+- Tunai wajib `bayar >= total`; kembalian = bayar − total. Metode non-tunai
+  tidak meminta uang diterima. Diskon dibatasi subtotal.
+- Struk tampil di modal setelah simpan; tombol **Cetak** membuka jendela
+  cetak kecil. Jangan memakai `window.print()` pada halaman aplikasi.
+- Formulir manual tetap ada untuk koreksi/omzet tanpa rincian. Jangan
+  menghapusnya; uji lama bergantung pada `#omzet`, `#pengeluaran`, `#trx`,
+  `#tambahItem`, dan `#simpan`.
+- Uji: `python3 uji/uji-pos.py` (30 uji).
+
+### Stok, inventaris & ringkasan usaha
+
+- `Data.buatPenyimpanan` kini memakai **skema versi 3**. `meta.versi` disimpan
+  setelah migrasi; jangan kembalikan `load()` yang langsung `return` tanpa
+  `simpanSegera()`. Migrasi hanya menambah koleksi (`stokLog`, `utang`), tidak menghapus.
+- Data JSON yang rusak **disalin** ke `<kunci>-rusak-<waktu>` sebelum aplikasi
+  mulai kosong. Jangan menimpa data korup tanpa salinan.
+- Sebelum impor/hapus, data lama disalin ke `<kunci>-cadangan`; tombol
+  **Cadangan terakhir** di tab Warung memulihkannya. `ganti()` dan
+  `hapusSemua()` yang memanggil pencadangan.
+- `localStorage` penuh memancarkan `wgd-penyimpanan-gagal`; aplikasi Pemilik
+  menampilkan pesan. Jangan menelan `QuotaExceededError` diam-diam.
+- Stok ada di item `warung.menu[]`: `stok` (`null` = belum dilacak),
+  `stokMin`, `hargaBeli`, `satuan`. `stokLog` menyimpan pergerakan
+  `masuk`/`keluar`/`opname` (maks 500).
+- Penjualan mengurangi stok lewat `terapkanStok(lama, baru, tgl)`:
+  selisih jumlah terjual dihitung per `menuId` (cadangan: nama yang
+  di-trim/lowercase). `simpanCatatan` dan `hapusCatatan` sama-sama memanggilnya
+  agar edit/hapus tidak membuat stok melenceng. Jangan menambah pengurangan
+  stok kedua di handler tombol.
+- Item penjualan menyimpan `menuId` bila dipilih dari menu; pemilih barang
+  mengisi nama & harga otomatis. Barang ketik manual tetap dicocokkan lewat nama.
+- `wawasan()` di `pemilik/app.js` adalah ringkasan **berbasis aturan**:
+  laba/pendapatan/pengeluaran bulan berjalan, stok menipis, produk terlaris,
+  rasio pengeluaran. Jangan menambahkan model bahasa berbayar atau klaim
+  ramalan; label kartu harus tetap "dari catatan".
+- **Utang & piutang** ada di `db.utang[]`: `{ id, jenis: 'utang'|'piutang',
+  nama, jumlah, jatuhTempo, ket, lunas, dibuat, tglLunas }`. Ini pengingat,
+  bukan pembukuan otomatis: jangan mengurangi laba sampai pemilik mencatat
+  pembayaran sendiri. Kartu ada di tab Riwayat; jatuh tempo lewat ditandai
+  dan masuk ke `wawasan()`.
+- Uji: `python3 uji/uji-stok.py` (37 uji) mencakup migrasi, data korup,
+  stok masuk, penjualan, edit, hapus, ringkasan, utang/piutang, dan pemulihan
+  cadangan.
 
 ### Cara data mengalir (Cara 2 — tanpa server)
 
@@ -1201,3 +1292,72 @@ lagi bergantung pada `/workspace/repo`.
 
 Dokumen: `docs/audit/`, `docs/design/`, `docs/testing/`, `docs/release/`,
 `reports/FINAL_REPORT.md`.
+
+## Sesi 4 — operasional lanjutan (2026-12-10)
+
+Skema localStorage kini **versi 4**: `catatan, stokLog, utang, pemasok,
+pembelian, pelanggan, audit` (migrasi v3→v4 disimpan). Jangan menurunkan versi
+atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
+`uji/uji-pemasok.py`.
+
+- **Pemasok & pembelian**: kartu di tab Menu; pembelian menambah stok dan
+  `stokLog`, tetapi **tidak** otomatis menjadi pengeluaran harian (hindari
+  hitung ganda). Saran restock dari `stok` vs `stokMin`.
+- **Pelanggan & poin**: kartu di tab Warung; kasir punya pilihan pelanggan.
+  Poin = `floor(total / 10.000)` dari penjualan kasir, bukan hitungan lama.
+- **Audit lokal**: `audit[]` di data pemilik dan admin, maksimal 200 entri.
+  Pelaku dari `Masuk.sesiAktif(peran)`. Bukan audit server; jangan diklaim
+  tahan manipulasi.
+- **Multi-tenant API v1** di `sinkron/server.mjs`: `KUNCI_ADMIN` membuat tenant
+  (`POST /api/v1/tenant`), data di `tenant-<id>.json`, kunci tulis/baca per
+  tenant. Kunci disimpan sebagai hash scrypt; registry lama dimigrasikan saat
+  dimuat. Jalur tenant juga mencakup `menu-publik`, `menu`, `pesanan`, dan
+  `pesanan-ubah`; menu/berkas pesanan disimpan per tenant. Jalur lama `/api/laporan` tetap. `Sinkron` punya isian `tenant`.
+  Uji isolasi: `uji/uji-multitenant.py`.
+- **Developer Center** di `warung-go-digital/dev/` (noindex). Ekspor
+  diagnostik hanya hitungan, tanpa nama/WA pelanggan atau kunci. Uji
+  `uji/uji-dev.py`.
+- Uji baru: `uji-pemasok` 25, `uji-audit` 13, `uji-audit-admin` 11,
+  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 42, `uji-tenant-klien` 12, `uji-tenant-admin` 16, `uji-paket` 25.
+- **Tenant SaaS**: tab **Tenant** di `admin/` memuat daftar, membuat tenant,
+  menyalin kunci sekali, dan menghapus tenant. `DELETE /api/v1/tenant/:id`
+  khusus admin; kunci admin hanya di `sessionStorage`.
+- **Produksi**: `sinkron/Dockerfile` + `docker-compose.yml` + `Caddyfile`;
+  data di volume `wgd_data`, HTTPS oleh Caddy, `/health` untuk healthcheck.
+  `TRUST_PROXY=1` hanya di belakang Caddy. Panduan:
+  `sinkron/PANDUAN-PRODUKSI.md`. Cadangan: `sinkron/backup.sh`.
+- **Multi-outlet** sudah ada di aplikasi Pemilik (lihat bagian di bawah).
+  Yang belum: deployment ke host/domain nyata dan backend Supabase/Firebase.
+  Jalur tenant v1 sudah mencakup menu dan pesanan per outlet.
+
+
+### Multi-outlet (satu usaha, beberapa lokasi)
+
+Aplikasi Pemilik kini bisa menangani lebih dari satu outlet tanpa memisahkan
+aplikasi. Aturannya:
+
+- Outlet utama tetap di `db.warung`; outlet tambahan di `db.outlets[]`. Data
+  lama tidak perlu dimigrasikan dan tetap terbaca. **Jangan** memindahkan
+  outlet utama ke `outlets` tanpa alasan — cadangan lama dan uji lama
+  mengandalkan `db.warung`.
+- Outlet aktif disimpan di `localStorage` `wgd-pemilik-outlet-v1` dan dipilih
+  lewat `<select id="outletAktif">` di bilah atas. Pemilih hanya tampil bila
+  ada lebih dari satu outlet.
+- Setiap `catatan` menyimpan `outletId`. Catatan lama tanpa `outletId`
+  dianggap milik outlet utama. `catatan()` di `pemilik/app.js` menyaring
+  berdasarkan outlet aktif; jangan membaca `db().catatan` langsung untuk
+  tampilan.
+- Menu dan stok ikut per outlet karena `warung()` mengembalikan outlet aktif.
+  Menambah outlet menyalin menu utama dengan **id menu baru** dan `stok: null`,
+  supaya stok tidak ikut tercampur.
+- Laporan membawa `warung.indukId` (id outlet utama) dan `warung.outletId`.
+  `Data.bacaLaporan` mempertahankan kedua bidang itu.
+- Outlet utama tidak bisa dihapus. Outlet yang masih punya catatan juga
+  ditolak; hapus catatannya dulu agar tidak ada data yang hilang diam-diam.
+- Server tenant menyimpan laporan **per `warung.id`** (bukan menimpa seluruh
+  tenant), sehingga kiriman outlet B tidak menghapus catatan outlet A. Menu
+  tenant disimpan sebagai peta `{ [warungId]: { warung, diterima } }` dan
+  dibaca lewat `GET /api/v1/tenant/<id>/menu?id=<warungId>`.
+- `PesananPemilik` dan lencana tab Pesanan menyaring pesanan outlet aktif.
+- Uji: `python3 uji/uji-multi-outlet.py` (26 uji) — isolasi catatan/menu,
+  laporan `outletId`/`indukId`, dan dua outlet di server tenant.

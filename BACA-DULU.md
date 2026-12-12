@@ -241,10 +241,10 @@ Data server disimpan di `sinkron/data/laporan.json`. Cadangkan berkas itu berkal
 
 ## Alamat resmi di situs
 
-- Paket Gratis — Rp 0
-- Paket Hemat — Rp 35.000 (sekali bayar)
-- Paket Plus — Rp 100.000 (sekali bayar)
-- Langganan bulanan — Rp 15.000 / bulan
+- Paket Hemat — Rp 10.000 / 30 hari
+- Paket Premium — Rp 45.000 / 30 hari
+- Paket Platinum — Rp 90.000 / 30 hari
+- Perpanjangan — sukarela, harga paket sama
 - WhatsApp — 081563324546 (tautan `wa.me/6281563324546`)
 
 Angka-angka ini sudah tertulis di halaman. Kalau ingin mengubahnya, sunting

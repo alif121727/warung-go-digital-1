@@ -71,7 +71,7 @@
 | 1 | Audit proyek | Selesai |
 | 2 | Masalah kritis ditangani | Selesai untuk Tinggi; Sedang sebagian |
 | 3 | Situs didesain ulang | Identitas yang ada dipertahankan & dirapikan; bukan desain ulang total |
-| 4 | Aplikasi mobile diperbaiki | Perbaikan a11y/UX; stok belum |
+| 4 | Aplikasi mobile diperbaiki | Perbaikan a11y/UX; stok, utang-piutang, ringkasan sudah |
 | 5 | Panel pengelola diperbaiki | Audit & rekomendasi; peran belum |
 | 6 | Fungsi inti tetap jalan | Ya, diuji |
 | 7 | Responsif diuji | Ya, 320–1920 |
@@ -82,9 +82,41 @@
 | 12 | Deployment disiapkan | Ya (GitHub Pages tetap) |
 | 13 | Laporan akhir | Ya |
 
+## 2026-12-09 — sesi 3: fondasi data & operasional
+
+- Skema localStorage naik ke **versi 3**. Migrasi menambah `stokLog` dan
+  `utang`; hasil migrasi disimpan, bukan hanya di memori.
+- Data korup disalin ke `<kunci>-rusak-<waktu>` sebelum aplikasi mulai kosong.
+  Impor/hapus mencadangkan data ke `<kunci>-cadangan`; tombol **Cadangan
+  terakhir** memulihkannya. Kuota penuh memberi pesan, bukan diam.
+- Stok per item menu: stok minimum, harga beli, satuan, nilai inventaris,
+  riwayat masuk/keluar/opname, peringatan menipis.
+- Penjualan mengurangi stok; edit jumlah dan hapus catatan mengembalikan
+  selisih. Ini mencegah stok melenceng saat catatan dikoreksi.
+- Utang/piutang dengan jatuh tempo dan status lunas; pengingat lewat tempo.
+- Ringkasan Usaha berbasis aturan: laba/pendapatan/pengeluaran bulan ini,
+  stok menipis, produk terlaris, tagihan lewat tempo. Tanpa AI berbayar dan
+  tanpa klaim ramalan.
+- Kasir cepat (POS) di tab Catat: keranjang dari menu, diskon, tunai/kembalian,
+  QRIS/transfer/e-wallet, struk cetak, dan stok otomatis. Tidak menambah tab.
+- Kategori pengeluaran: belanja bahan, operasional, gaji, sewa, lainnya;
+  rincian bulanan dengan batang proporsi di Riwayat.
+- Uji baru `uji/uji-stok.py` **37/37**, `uji/uji-pos.py` **30/30**, dan
+  `uji/uji-kategori.py` **19/19** lulus. Suite lama tetap hijau.
+- Tangkapan: `docs/visual/pemilik-kasir-2026-12-09.jpg`,
+  `docs/visual/pemilik-kategori-2026-12-09.jpg`,
+  `docs/visual/pemilik-stok-2026-12-09.jpg`,
+  `docs/visual/pemilik-ringkasan-2026-12-09.jpg`.
+
 ## Berikutnya
 
-Lihat `docs/audit/IMPROVEMENT_ROADMAP.md`.
+Lihat `docs/audit/IMPROVEMENT_ROADMAP.md`. Urutan yang disarankan:
+
+1. Pemasok, pembelian, dan rekomendasi restock dari riwayat stok.
+2. Peran pengelola + log audit.
+3. Backend multi-tenant (Supabase/Firebase) sebelum klaim SaaS; isolasi data
+   harus di server/database, bukan hanya tampilan.
+
 
 ## Penutupan (2026-12-09, sesi 2)
 
@@ -98,3 +130,129 @@ Lihat `docs/audit/IMPROVEMENT_ROADMAP.md`.
 - Video final: 85,97 s (12,96 MB), 15 s (3,66 MB), 9:16 (3,66 MB).
 - Tangkapan layar hasil akhir ada di `reports/tangkapan/`.
 - Laporan akhir: `reports/FINAL_REPORT.md`.
+
+## 2026-12-10 — sesi 4: roadmap operasional 1–4
+
+Empat butir peta jalan dikerjakan berurutan. Semua uji baru lulus; suite lama
+tetap hijau.
+
+### 1. Kategori pengeluaran & rincian belanja
+
+- `catatan.kategoriPengeluaran` ∈ `Data.KATEGORI_PENGELUARAN`
+  (Belanja bahan, Operasional, Gaji, Sewa, Lainnya).
+- `Data.pengeluaranPerKategori()`; kartu "Pengeluaran bulan ini" di Riwayat
+  dengan batang proporsi.
+- Kasir mempertahankan kategori yang sudah dipilih.
+- Uji: `uji/uji-kategori.py` **19/19**. Commit `6a3921b`.
+
+### 2. Pemasok, pembelian, dan rekomendasi restock
+
+- Skema naik ke **versi 4**: `pemasok`, `pembelian`, lalu `audit` dan
+  `pelanggan` ikut di versi yang sama. Migrasi v3 → v4 disimpan.
+- Pemasok: nama, WA, alamat, catatan; bisa diubah/dihapus tanpa menghapus
+  riwayat pembelian.
+- Pembelian: pilih menu + jumlah + harga beli + pemasok; stok bertambah dan
+  `stokLog` mencatat masuk. Nilai pembelian **tidak** otomatis menjadi
+  pengeluaran harian agar tidak dihitung dua kali.
+- Saran restock dari `stok` vs `stokMin`, bukan ramalan penjualan.
+- Uji: `uji/uji-pemasok.py` **25/25**.
+
+### 3. Peran pengelola + log audit
+
+- Peran sudah dipisah sejak gerbang masuk: Pemilik (`wgd-pemilik-v1`) dan
+  Pengelola (`wgd-admin-v1`), akun di `wgd-akun-v1`.
+- Log audit lokal di aplikasi Pemilik: simpan/hapus catatan, ubah stok,
+  pembelian, pemasok, utang/piutang, pelanggan, cadangan, hapus semua.
+  Maksimal 200 entri; pelaku diambil dari sesi.
+- Log audit panel Pengelola: impor laporan dan hapus mitra.
+- Bukan log server dan bukan pengganti audit backend. Siapa pun yang memegang
+  perangkat dapat membacanya.
+- Uji: `uji/uji-audit.py` **13/13**, `uji/uji-audit-admin.py` **11/11**.
+
+### 4. Backend multi-tenant (fondasi)
+
+- `sinkron/server.mjs` mendapat jalur v1:
+  - `POST /api/v1/tenant` (kunci admin) membuat tenant + kunci tulis/baca acak;
+    ID bisa dipilih (`id`), duplikat ditolak 409.
+  - `GET /api/v1/tenant` (kunci admin) daftar tenant tanpa membocorkan kunci.
+  - `POST /api/v1/tenant/:id/laporan` (kunci tulis tenant).
+  - `GET /api/v1/tenant/:id/laporan` (kunci baca tenant).
+  - `GET /api/v1/tenant/:id/status` (kunci baca atau tulis).
+  - `POST /api/v1/tenant/:id/menu-publik` dan `GET /api/v1/tenant/:id/menu`
+    (menu etalase; GET publik untuk pelanggan).
+  - `POST /api/v1/tenant/:id/pesanan` (publik), `GET .../pesanan` dan
+    `POST .../pesanan-ubah` (kunci baca/tulis).
+- Data tiap tenant disimpan di `tenant-<id>.json` terpisah; kunci tenant A
+  tidak bisa membaca/menulis tenant B.
+- `KUNCI_ADMIN` wajib dipasang; tanpa itu pembuatan tenant ditolak 503.
+- Jalur lama `/api/laporan` tetap hidup. `bersama/sinkron.js` dan kedua tab
+  Sinkron punya isian **ID tenant (opsional)**.
+- Uji: `uji/uji-multitenant.py` **42/42** (hash kunci, migrasi, menu, pesanan, health, hitung & hapus tenant), `uji/uji-tenant-admin.py` **16/16** (tab Tenant), `uji/uji-tenant-klien.py` **12/12** (pemilik kirim, pengelola tarik, pelanggan buka menu & pesan lewat tenant), `uji/uji-sinkron.py` **23/23**.
+
+### Tambahan sesi ini
+
+- **Pelanggan & loyalitas**: daftar pelanggan, kunjungan, total belanja, poin
+  1 per Rp10.000 dari kasir. Bukan poin yang dikarang. Uji
+  `uji/uji-pelanggan.py` **17/17**.
+- **Developer Center** di `warung-go-digital/dev/` (noindex, tidak ditautkan
+  dari navigasi publik): ringkasan data, audit terakhir, status service worker,
+  ekspor diagnostik **tanpa** nama/WA pelanggan atau kunci. Uji
+  `uji/uji-dev.py` **14/14**.
+- Tangkapan: `docs/visual/pemilik-pemasok-2026-12-09.jpg`.
+- Panduan onboarding tenant: `docs/development/SAAS_ONBOARDING.md`.
+- Menu publik & pesanan kini punya jalur tenant v1; `Terbit` dan `Pesanan`
+  memakai ID tenant bila diisi, tanpa mengubah jalur lama.
+
+### Panel Tenant SaaS
+
+- Tab **Tenant** di Panel Pengelola: muat daftar, buat tenant, salin kunci
+  sekali, dan hapus tenant.
+- `GET /api/v1/tenant` mengembalikan `jumlahLaporan` dan `jumlahPesanan`.
+- `DELETE /api/v1/tenant/:id` khusus admin; menghapus registry + berkas
+  laporan/menu/pesanan, sehingga kunci tenant langsung mati.
+- Kunci admin hanya di `sessionStorage`; tombol **Lupakan kunci** menghapusnya.
+- Uji: `uji/uji-tenant-admin.py` **16/16**; `uji/uji-multitenant.py` **42/42**.
+
+### Paket produksi server
+
+- `sinkron/Dockerfile`, `docker-compose.yml`, dan `Caddyfile` menyiapkan
+  server + HTTPS otomatis. Data di volume Docker `wgd_data`, bukan di image.
+- `sinkron/PANDUAN-PRODUKSI.md` memuat langkah domain, kunci, tenant pertama,
+  cadangan, pemulihan, dan pembaruan.
+- `sinkron/backup.sh` membuat arsip `data-*.tgz` dan menghapus arsip >14 hari.
+- `server.mjs`: `/health`, header keamanan, `TRUST_PROXY` opt-in, batas waktu
+  header/permintaan, dan penutupan rapi saat SIGTERM/SIGINT.
+- Diuji lokal: image terbangun, container `healthy`, volume dapat ditulis,
+  Caddy membalas HTTPS di `localhost`, tenant dapat dibuat lewat Caddy, dan
+  header HSTS/nosniff/frame aktif. Belum dideploy ke host/domain nyata.
+
+### Batas yang masih ada
+
+- **Multi-outlet sudah** dikerjakan: outlet tambahan, catatan/menu/stok
+  terpisah, laporan `indukId`/`outletId`, dan server tenant menyimpan laporan
+  per `warung.id`. Uji `uji/uji-multi-outlet.py` 26/26.
+- **Backend produksi belum** dideploy. Paket Docker/Caddy sudah tersedia dan
+  diuji lokal, tetapi host, domain, DNS, dan sertifikat tetap milik pengguna.
+  Supabase/Firebase tetap pilihan bila ingin tanpa mengelola server.
+- Jalur tenant v1 mencakup laporan, menu, dan pesanan. Data jalur lama yang
+  sudah ada belum dimigrasikan otomatis ke tenant.
+- Log audit masih lokal, bukan audit server yang tahan manipulasi.
+
+
+## 2026-12-12 — paket revisi proposal
+
+- Paket Hemat Rp 10.000, Premium Rp 45.000, Platinum Rp 90.000 per 30 hari.
+- Paket gratis dan langganan Rp 15.000 dihapus dari landing dan aplikasi.
+- Uji `uji/uji-paket.py` 25/25; total 642 lulus.
+
+
+## 2026-12-12 — multi-outlet
+
+- Aplikasi Pemilik punya `db.outlets[]`; outlet utama tetap `db.warung`.
+- Pemilih outlet di bilah atas (`wgd-pemilik-outlet-v1`), hanya tampil bila
+  ada lebih dari satu outlet.
+- Catatan menyimpan `outletId`; menu dan stok mengikuti outlet aktif.
+- Laporan membawa `indukId` dan `outletId`; admin menampilkan induk usaha.
+- Server tenant menyimpan laporan per `warung.id` dan menu per outlet
+  (`/menu?id=<warungId>`).
+- Uji baru `uji/uji-multi-outlet.py` 26/26.

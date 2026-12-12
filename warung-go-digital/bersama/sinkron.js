@@ -29,9 +29,10 @@ const Sinkron = (() => {
         alamat: String(isi.alamat || ''),
         kunci: String(isi.kunci || ''),
         kunciBaca: String(isi.kunciBaca || ''),
+        tenant: String(isi.tenant || ''),
       };
     } catch (e) {
-      return { alamat: '', kunci: '', kunciBaca: '' };
+      return { alamat: '', kunci: '', kunciBaca: '', tenant: '' };
     }
   };
 
@@ -42,6 +43,7 @@ const Sinkron = (() => {
       alamat: String(s.alamat || '').trim().replace(/\/+$/, ''),
       kunci: String(s.kunci || '').trim(),
       kunciBaca: String(s.kunciBaca ?? s.kunci ?? '').trim(),
+      tenant: String(s.tenant || '').trim().replace(/[^a-zA-Z0-9-]/g, ''),
     };
     try { localStorage.setItem(KUNCI_SETELAN, JSON.stringify(setelan)); } catch (e) { /* abaikan */ }
     return setelan;
@@ -51,7 +53,13 @@ const Sinkron = (() => {
 
   const aktif = () => Boolean(setelan.alamat);
 
-  const alamatApi = (jalur) => setelan.alamat.replace(/\/+$/, '') + jalur;
+  const alamatApi = (jalur) => {
+    const dasar = setelan.alamat.replace(/\/+$/, '');
+    if (!setelan.tenant) return dasar + jalur;
+    // Jalur tenant tidak memakai awalan /api lagi: /api/laporan → /laporan.
+    return dasar + '/api/v1/tenant/' + encodeURIComponent(setelan.tenant)
+      + jalur.replace(/^\/api/, '');
+  };
 
   const kunciDipakai = () => (peran === 'pengelola' ? setelan.kunciBaca : setelan.kunci);
 
@@ -83,7 +91,7 @@ const Sinkron = (() => {
 
   const tarikLaporan = async () => {
     const isi = await panggil('/api/laporan');
-    return (isi && isi.laporan) || [];
+    return (isi && (isi.laporan || isi.data)) || [];
   };
 
   /* ── Pengiriman otomatis (aplikasi Pemilik) ───────────── */
@@ -100,6 +108,7 @@ const Sinkron = (() => {
       // Menu dan cara bayar ikut dihitung: mengubah daftar menu harus
       // memicu kiriman walau catatan harian tidak berubah.
       const cap = JSON.stringify([
+        laporan.warung && laporan.warung.id,
         laporan.catatan || [],
         (laporan.warung && laporan.warung.menu) || [],
         (laporan.warung && laporan.warung.bayar) || null,

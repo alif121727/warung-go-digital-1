@@ -45,11 +45,22 @@ menghasilkan video promosi 1080p.
 - Potongan 16:9 ±18 detik dan vertikal 1080×1920.
 - Storyboard, naskah, subtitle, kredit musik, catatan produksi.
 
+## 2026-12-12 — paket revisi proposal
+
+- Paket layanan menjadi **Hemat Rp 10.000**, **Premium Rp 45.000**, dan
+  **Platinum Rp 90.000**, semuanya untuk **30 hari**. Tidak ada paket gratis.
+- Landing: kartu paket, tabel fitur, formulir, FAQ, JSON-LD, target, dan footer
+  diselaraskan. Langganan bulanan Rp 15.000 dihapus.
+- Panel Mitra: harga paket, pilihan paket, transaksi, dan laporan memakai
+  paket baru; data lama `Gratis`/`Plus` dimigrasikan ke `Hemat`/`Platinum`.
+- Uji baru `uji/uji-paket.py` **25/25**; total sesi **642 lulus, 0 gagal**.
+- Cache service worker **wgd-v33**.
+
 ## Verifikasi
 
 Lihat `docs/testing/TEST_RESULTS.md` dan `reports/audit-web.json`.
 Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
-51/51 uji hitung lulus, dan seluruh uji inti lulus.
+25/25 uji paket, 51/51 uji hitung lulus, dan seluruh uji inti lulus.
 
 ## Catatan deploy
 
@@ -65,3 +76,30 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
 - Kategori pengeluaran.
 - Peran pengelola terpisah + log audit.
 - Token penerbitan GitHub belum bisa dibatasi ke sesi.
+
+## Tambahan 2026-12-10 — operasional & multi-tenant
+
+- Pemasok, pembelian, dan saran restock dari stok minimum.
+- Log audit lokal untuk pemilik dan pengelola.
+- Pelanggan tetap + poin loyalitas dari kasir (1 poin / Rp10.000).
+- Fondasi API multi-tenant di `sinkron/server.mjs` dengan kunci dan berkas
+  terpisah per tenant; jalur lama tetap.
+- Developer Center internal di `warung-go-digital/dev/` dengan ekspor
+  diagnostik aman (tanpa data pelanggan/kunci).
+- Skema localStorage **v4**; `sw.js` cache **wgd-v33**.
+- Uji: **642 lulus, 0 gagal** pada sesi ini.
+- **Multi-outlet** tersedia di aplikasi Pemilik; backend produksi belum
+  dideploy. Menu/pesanan lewat tenant v1 sudah per outlet.
+
+## 2026-12-12 — multi-outlet & video paket baru
+
+- **Multi-outlet** di aplikasi Pemilik: outlet tambahan di `db.outlets[]`,
+  pemilih outlet di bilah atas, catatan/menu/stok terpisah per outlet.
+- Laporan membawa `indukId` dan `outletId`; admin menampilkan induk usaha.
+- Server tenant menyimpan laporan per `warung.id` dan menu per outlet
+  (`GET /api/v1/tenant/<id>/menu?id=<warungId>`).
+- Uji baru `uji/uji-multi-outlet.py` **26/26**; regresi terkait lulus
+  (`uji-stok` 37, `uji-hp` 190, `uji-multitenant` 42, `uji-pesanan` 40).
+- Video promosi dirender ulang dengan paket Hemat/Premium/Platinum:
+  utama **85,95 dtk**, pendek **17,93 dtk**, vertikal **1080×1920**.
+- Cache service worker **wgd-v34**.

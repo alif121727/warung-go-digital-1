@@ -54,7 +54,19 @@ Rincian: `docs/audit/`.
 - `aria-label` tombol tong sampah dan input impor.
 - Tautan "Buat akun" diberi padding 6 px (tinggi 31 px).
 
-### Tampilan
+### Tampilan & interaksi
+- **Kilatan hover diperbaiki**: cincin dan kilau kartu dulu berebut
+  `::after`, sehingga gradasi putih muncul seketika (opacity 0→1 dalam satu
+  bingkai). Cincin kini di `::before`, kilau di `::after` dengan fade 0,38 dtk,
+  intensitas 28% → 14%. Rincian: `docs/audit/VISUAL_INTERACTION_AUDIT.md`.
+- Sorotan kursor diredam (alpha 13% → 7%, radius 240 → 300 px).
+- `.tile`, `.price`, `.inno__card` mendapat transisi 280 ms; efek hover mati
+  di layar sentuh.
+- Nomor bagian hantu 01–10 memberi irama editorial.
+- Corong pemasaran di bagian Target: empat batang mengecil dari kunjungan
+  sampai naik paket, dengan catatan "target kerja, bukan janji hasil".
+- Tipografi: `text-wrap: balance/pretty`, judul dirapatkan, lebar 18ch.
+- Navigasi aktif tunggal + tombol kembali ke atas (muncul setelah 600 px).
 - Tab menu tidak lagi memakai margin negatif; tombol aksi `nowrap`.
 - Dasbor video memakai bingkai 16:9 penuh (1080×675); potongan 9:16 memakai
   tangkapan aplikasi 390 px di dalam bingkai ponsel.
@@ -77,7 +89,23 @@ Rincian: `docs/audit/`.
 
 ## 4. Tangkapan layar
 
-Beranda (1440 px):
+Beranda (1440 px) setelah penyempurnaan visual:
+
+![Beranda 1440](../docs/visual/landing-2026-12-09-hero.jpg)
+
+Corong pemasaran (1440 px):
+
+![Corong pemasaran](../docs/visual/landing-2026-12-09-funnel.jpg)
+
+Bagian cara kerja (1440 px):
+
+![Cara kerja](../docs/visual/landing-2026-12-09-cara.jpg)
+
+Corong pemasaran (390 px):
+
+![Corong pemasaran mobile](../docs/visual/landing-2026-12-09-funnel-mobile.jpg)
+
+Beranda (1440 px, sebelum penyempurnaan):
 
 ![Beranda 1440](tangkapan/beranda-1440.jpg)
 
@@ -99,10 +127,12 @@ Halaman unduh:
 
 ## 5. Hasil uji
 
-- **±1.174 uji, 0 gagal** (rincian: `docs/testing/TEST_RESULTS.md`).
+- **±1.179 uji, 0 gagal** (rincian: `docs/testing/TEST_RESULTS.md`).
 - Audit 6 halaman × 7 lebar: 0 galat konsol, 0 permintaan gagal,
   0 overflow, 0 target sentuh < 24 px di landing/aplikasi.
-- LCP beranda 333 ms pada server lokal.
+- LCP beranda 252 ms pada server lokal (audit terakhir).
+- Uji khusus kilatan hover: opacity kilau 0 pada 16 ms, 0,41 pada 60 ms,
+  0,99 pada 320 ms — tidak ada lompatan satu bingkai.
 
 ## 6. Perbandingan performa
 
@@ -111,7 +141,7 @@ Halaman unduh:
 | Transfer awal beranda | 16,11 MB | **1,22 MB** |
 | Permintaan gagal saat muat | 2 | **0** |
 | Target sentuh < 24 px (landing) | 6 | **0** |
-| LCP beranda (lokal) | 212 ms* | 333 ms** |
+| LCP beranda (lokal) | 212 ms* | 380 ms** |
 
 \* pengukuran lama setelah video terunduh; \** tanpa video pembuka karena
 lapisan dilewati pada audit. Angka LCP tidak sebanding langsung; yang penting
@@ -152,8 +182,9 @@ pengujian, dokumentasi, video.
 
 ## 10. Keterbatasan & berikutnya
 
-1. **Belum ada stok produk, kategori pengeluaran, dan peran pengelola.**
-   Ketiganya fitur baru, bukan perbaikan; sudah masuk roadmap.
+1. **Stok produk sudah ada** (stok, minimum, nilai inventaris, riwayat,
+   rekonsiliasi penjualan). Yang belum: kategori pengeluaran, utang-piutang,
+   pemasok, dan peran pengelola; semuanya fitur baru di roadmap.
 2. **Belum diuji di perangkat Android/iPhone, Safari, atau Firefox nyata.**
    Lingkungan hanya menyediakan Chromium.
 3. **Narasi video memakai Edge TTS.** Untuk iklan berbayar, ganti suara manusia.
@@ -169,3 +200,86 @@ Fungsi inti tetap berjalan, temuan keamanan Tinggi ditutup, pemuatan awal
 turun 92%, aksesibilitas target sentuh bersih, dan video promosi 1080p selesai
 dengan audio ternormalisasi. Pekerjaan yang tersisa adalah fitur baru dan
 pengujian perangkat nyata — bukan cacat yang menghalangi rilis.
+
+
+## 12. Pembaruan 2026-12-09 — fondasi data & inventaris
+
+- `Data.buatPenyimpanan` naik ke skema versi 3, menyimpan hasil migrasi,
+  menyalin data korup ke `-rusak-*`, mencadangkan data sebelum impor/hapus,
+  dan memberi tahu antarmuka saat kuota penuh.
+- Aplikasi Pemilik mendapat kasir cepat, kategori pengeluaran, stok per item menu, dan catatan utang/piutang: stok minimum, harga beli,
+  satuan, nilai inventaris, riwayat masuk/keluar/opname, serta rekonsiliasi
+  otomatis saat catatan penjualan diedit atau dihapus.
+- Kartu **Ringkasan Usaha** menampilkan laba/pendapatan/pengeluaran bulan
+  berjalan, stok menipis, dan produk terlaris dari data nyata. Saran memakai
+  aturan, bukan model bahasa; label "dari catatan" mencegah klaim ramalan.
+- Uji baru `uji/uji-stok.py` **37/37**, `uji/uji-pos.py` **30/30**, dan
+  `uji/uji-kategori.py` **19/19** lulus. Suite lama tetap hijau:
+  dua aplikasi 38/38, hitung 51/51, kosong 25/25, HP 190/190, tema gelap
+  19/19, masuk 69/69.
+- Tangkapan layar: `docs/visual/pemilik-kasir-2026-12-09.jpg`,
+  `docs/visual/pemilik-kategori-2026-12-09.jpg`,
+  `docs/visual/pemilik-stok-2026-12-09.jpg`, dan
+  `docs/visual/pemilik-ringkasan-2026-12-09.jpg`.
+
+## 13. Pembaruan 2026-12-10 — operasional, audit, dan multi-tenant
+
+Empat butir peta jalan dikerjakan berurutan.
+
+| Butir | Hasil | Uji |
+|---|---|---|
+| Kategori pengeluaran | Rincian belanja bulanan + batang proporsi | 19/19 |
+| Pemasok & pembelian | Pemasok, pembelian, stok masuk, saran restock | 25/25 |
+| Peran & audit | Log audit lokal pemilik + pengelola | 13/13, 11/11 |
+| Backend multi-tenant | API v1, kunci & berkas per tenant, klien sinkron | 19/19, 7/7 |
+| Tambahan | Pelanggan/poin, Developer Center | 17/17, 14/14 |
+
+- Skema data **v4**; cache service worker **wgd-v33**.
+- Total uji sesi ini **642 lulus, 0 gagal**.
+- Commit: `22f9d33` (fitur), `62ab907` (perbaikan jalur tenant),
+  `904516f` (batas laju), `19d3a3e` (hash kunci tenant), dan commit lanjutan
+  untuk isolasi menu/pesanan tenant.
+- Kunci tenant kini hash scrypt; menu publik dan pesanan punya jalur tenant
+  sendiri (`/api/v1/tenant/<id>/menu`, `/pesanan`).
+- Paket produksi `sinkron/Dockerfile` + `docker-compose.yml` + `Caddyfile`
+  diuji lokal: image terbangun, container `healthy`, volume data dapat ditulis,
+  Caddy membalas HTTPS, dan tenant dapat dibuat lewat Caddy. Host/domain nyata
+  belum dipasang.
+- Panel Pengelola punya tab **Tenant** untuk memuat, membuat, menyalin kunci
+  sekali, dan menghapus tenant; `DELETE /api/v1/tenant/:id` khusus admin.
+- **Sudah selesai:** multi-outlet (aplikasi Pemilik + server tenant).
+- **Belum selesai dan tidak diklaim selesai:** backend produksi
+  (Supabase/Firebase/hosting + HTTPS) dan audit server tahan manipulasi.
+  Menu/pesanan lewat jalur tenant v1 sudah ada. Kunci tenant sudah di-hash,
+  tetapi server contoh belum layak produksi tanpa HTTPS, backup, dan
+  pemantauan.
+
+
+## 14. Pembaruan 2026-12-12 — paket revisi proposal
+
+- Sumber: `Proposal_PKM-K_Warung_Go_Digital_Revisi.docx`.
+- Tiga paket berbayar: **Hemat Rp 10.000 / 30 hari**, **Premium Rp 45.000 /
+  30 hari**, **Platinum Rp 90.000 / 30 hari**. Paket gratis dan langganan
+  bulanan Rp 15.000 dihapus dari situs.
+- Landing (`index.html`) mencakup kartu paket, tabel fitur, formulir, FAQ,
+  JSON-LD, target, dan footer yang konsisten dengan proposal.
+- Panel Mitra memakai harga dan nama paket baru; data lama dimigrasikan
+  (`Gratis` → `Hemat`, `Plus` → `Platinum`).
+- Uji `uji/uji-paket.py` **25/25**; total **642 lulus, 0 gagal**.
+- Cache service worker **wgd-v33**. Commit menyusul di branch
+  `warung-go-digital-2-0`.
+
+
+## 15. Pembaruan 2026-12-12 — multi-outlet & video promosi
+
+- **Multi-outlet**: `db.outlets[]`, pemilih outlet di bilah atas, catatan/
+  menu/stok terpisah per outlet. Outlet utama tetap `db.warung` agar data lama
+  tetap terbaca.
+- Laporan membawa `indukId`/`outletId`; admin menampilkan induk usaha.
+- Server tenant menyimpan laporan per `warung.id` dan menu per outlet.
+- Uji baru `uji/uji-multi-outlet.py` **26/26**; regresi `uji-stok` 37,
+  `uji-hp` 190, `uji-multitenant` 42, `uji-pesanan` 40, `uji-dua-aplikasi` 38.
+- Video promosi dirender ulang: utama **85,95 dtk 1920×1080 30 fps**,
+  pendek **17,93 dtk**, vertikal **1080×1920**. Frame paket menunjukkan
+  Hemat/Premium/Platinum.
+- Cache service worker **wgd-v34**.

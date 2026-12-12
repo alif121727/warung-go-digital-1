@@ -953,6 +953,27 @@ with sync_playwright() as p:
           }
           return out;}""")
         cek("kilau bergerak saat kartu disorot", len(set(posisi)) > 2, posisi[:3])
+
+        # Pindahkan kursor dulu: yang diuji adalah keadaan dasar, bukan saat
+        # kartu sedang disorot.
+        pg.mouse.move(5, 5)
+        pg.wait_for_timeout(700)
+        # Kilatan cahaya dulu muncul karena cincin dan kilau berebut satu
+        # pseudo-elemen `::after`: opacity melompat 0→1 dalam satu bingkai.
+        # Sekarang cincin di `::before`, kilau di `::after`, dan opacity kilau
+        # punya transisi. Uji ini menjaga akar masalahnya, bukan gejalanya.
+        r = pg.evaluate("""()=>{
+          const e=document.querySelector('.price--feature');
+          const a=getComputedStyle(e,'::after'), b=getComputedStyle(e,'::before');
+          return {aOp:parseFloat(a.opacity), aTr:a.transitionProperty,
+                  aBorder:parseFloat(a.borderTopWidth), bBorder:parseFloat(b.borderTopWidth),
+                  aBg:a.backgroundImage.includes('gradient')};
+        }""")
+        cek("kilau mulai dari opacity 0 (tidak melompat)", r["aOp"] == 0, r["aOp"])
+        cek("opacity kilau punya transisi", "opacity" in r["aTr"], r["aTr"])
+        cek("cincin memakai ::before", r["bBorder"] > 0, r["bBorder"])
+        cek("::after tidak lagi dipakai cincin", r["aBorder"] == 0, r["aBorder"])
+        cek("kilau tetap gradasi", r["aBg"], r["aBg"])
     ctx.close()
     # Warna tiap bagian dan warna label kecilnya. Label `.eyebrow` hanya 11 px,
     # jadi ia butuh kontras 4,5:1 — warna merek apa adanya tidak cukup di atas

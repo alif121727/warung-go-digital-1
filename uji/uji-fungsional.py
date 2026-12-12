@@ -56,7 +56,7 @@ with sync_playwright() as p:
     pg.select_option("#t-warung", index=1)
     pg.select_option("#t-jenis", "paket"); pg.wait_for_timeout(300)
     nilai = pg.input_value("#t-jumlah")
-    cek("Transaksi: jumlah otomatis dari paket", nilai in ("0", "35000", "100000"), f"Rp {nilai}")
+    cek("Transaksi: jumlah otomatis dari paket", nilai in ("10000", "45000", "90000"), f"Rp {nilai}")
     pg.click("#t-simpan"); pg.wait_for_timeout(700)
     cek("Transaksi: modal tertutup setelah simpan", pg.eval_on_selector_all(".modal.open", "e=>e.length") == 0)
 

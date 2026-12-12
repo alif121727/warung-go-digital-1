@@ -664,7 +664,7 @@
     // berpenunjuk presisi, sebab di layar sentuh tidak ada "hover".
     if (presisi) {
       document.querySelectorAll(
-        '.tile, .price, .kartu, .inno__card, .target__stats > div, .checks li'
+        '.tile, .price, .kartu, .inno__card, .target__stats > div'
       ).forEach((el) => {
         // Kartu maskot sudah punya cincin sendiri (`.maskot__card::before`);
         // menambah satu lagi akan menumpuk dua tepi bercahaya.

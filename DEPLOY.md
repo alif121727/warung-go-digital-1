@@ -254,8 +254,8 @@ Berkas-berkas ini **opsional**. Kalau Anda memakai Netlify Drop, cukup seret fol
 
 ## Setelah deploy — periksa ini
 
-1. Buka `/` → landing page tampil, harga benar (Hemat Rp 35.000, Plus Rp 100.000,
-   langganan Rp 15.000/bulan).
+1. Buka `/` → landing page tampil, harga benar (Hemat Rp 10.000, Premium
+   Rp 45.000, Platinum Rp 90.000 — semuanya per 30 hari).
 2. Klik **Panel Mitra** → halaman `/app/` terbuka.
 3. Di Panel Mitra, buka modul **Warung** → klik ikon QR pada salah satu baris →
    QR muncul.

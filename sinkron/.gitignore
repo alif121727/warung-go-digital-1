@@ -3,3 +3,7 @@ data/
 *.jks
 *.keystore
 keystore.properties
+
+# Rahasia produksi dan cadangan lokal
+.env
+cadangan/

@@ -44,8 +44,8 @@
 .ax-spot {
   position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0;
   transition: opacity .5s ease;
-  background: radial-gradient(240px 240px at var(--ax-x, 50%) var(--ax-y, 50%),
-              rgba(245,165,36,.13), rgba(245,165,36,.05) 42%, transparent 68%);
+  background: radial-gradient(300px 300px at var(--ax-x, 50%) var(--ax-y, 50%),
+              rgba(245,165,36,.07), rgba(245,165,36,.025) 45%, transparent 70%);
 }
 .ax-spot.is-on { opacity: 1; }
 
@@ -223,18 +223,25 @@
 .ax-glide { position: relative; }
 .ax-glide::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image: linear-gradient(115deg, transparent 44%,
-                    rgba(255,255,255,.28) 50%, transparent 56%);
+  background-image: linear-gradient(115deg, transparent 46%,
+                    rgba(255,255,255,.14) 50%, transparent 54%);
   background-repeat: no-repeat;
   background-size: 300% 100%;
   background-position: 100% 0;
+  /* Opacity tidak boleh melompat 0→1 saat kursor masuk: itu terbaca sebagai
+     kilatan cahaya, bukan kilau. Pudarkan dulu, baru sapuan berjalan. */
+  opacity: 0;
+  transition: opacity .38s var(--ax-ease);
   /* Ikut lengkung kartunya. Dulu ini tidak perlu karena `overflow: hidden`
      pada kartu yang memangkasnya; kini pemangkas itu sudah tidak ada, jadi
      lengkungnya harus disebut sendiri — kalau tidak, kilau akan tampak
      menyiku di keempat sudut kartu. */
   border-radius: inherit;
 }
-.ax-glide:hover::after { animation: ax-glide .85s var(--ax-ease-io); }
+.ax-glide:hover::after {
+  opacity: 1;
+  animation: ax-glide 1.15s var(--ax-ease-io);
+}
 @keyframes ax-glide {
   from { background-position: 100% 0; }
   to   { background-position: 0% 0; }
@@ -505,13 +512,21 @@ details.tanya[open] summary::before { transform: rotate(180deg); }
 
    Dipakai hanya di perangkat berpenunjuk presisi; lihat penjagaan di bawah. */
 .ax-ringkas { position: relative; }
-.ax-ringkas::after {
-  content: ""; position: absolute; inset: -3px; pointer-events: none;
-  border-radius: inherit; border: 2px solid rgba(245, 165, 36, .85);
-  opacity: 0; transform: scale(.97);
-  transition: opacity .32s var(--ax-ease), transform .32s var(--ax-ease);
+/* Cincin memakai ::before, bukan ::after. Kilau `.ax-glide` memakai ::after;
+   dua aturan yang berebut satu pseudo-elemen membuat cincin dan kilau saling
+   menimpa, dan opacity-nya melompat saat kursor masuk. */
+.ax-ringkas::before {
+  content: ""; position: absolute; inset: -2px; pointer-events: none;
+  border-radius: inherit; border: 1px solid rgba(245, 165, 36, .55);
+  opacity: 0; transform: scale(.99);
+  transition: opacity .3s var(--ax-ease), transform .3s var(--ax-ease);
 }
-.ax-ringkas:hover::after { opacity: 1; transform: scale(1); }
+.ax-ringkas:hover::before { opacity: 1; transform: scale(1); }
+/* Di layar sentuh tidak ada hover: jangan biarkan efek menempel setelah ketuk. */
+@media (hover: none) {
+  .ax-ringkas::before, .ax-glide::after { display: none; }
+  .ax-tilt { transform: none !important; }
+}
 
 /* ── Judul: garis bawah tumbuh dari tengah ────────────────
    Varian dari `ax-underline`, tetapi memanjang dari titik tengah ke dua

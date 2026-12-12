@@ -43,16 +43,16 @@ Panel Pengelola menampilkan rekap seluruh mitra.
 Pendapatan, transaksi, dan performa warung dalam satu dasbor.
 
 12
-00:00:56,110 --> 00:00:57,037
-Mulai gratis.
+00:00:56,110 --> 00:00:58,856
+Mulai dari paket Hemat sepuluh ribu.
 
 13
-00:00:57,037 --> 00:01:02,599
-Naik ke paket Hemat tiga puluh lima ribu, atau Plus seratus ribu sekali bayar.
+00:00:58,856 --> 00:01:03,433
+Premium empat puluh lima ribu, Platinum sembilan puluh ribu.
 
 14
-00:01:02,599 --> 00:01:05,950
-Langganan bulanan hanya lima belas ribu rupiah.
+00:01:03,433 --> 00:01:05,950
+Semuanya berlaku tiga puluh hari.
 
 15
 00:01:07,400 --> 00:01:10,800

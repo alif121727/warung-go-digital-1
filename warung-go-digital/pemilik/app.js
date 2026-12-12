@@ -10,11 +10,23 @@
   'use strict';
 
   const S = Data.buatPenyimpanan('wgd-pemilik-v1');
+  const KUNCI_OUTLET = 'wgd-pemilik-outlet-v1';
+
+  const outletTersimpan = () => {
+    try { return String(localStorage.getItem(KUNCI_OUTLET) || ''); } catch (e) { return ''; }
+  };
+
+  let autoKirim = null;
 
   const state = {
     tab: 'catat',
+    outletId: outletTersimpan(),
     tgl: Inti.hariIni(),
     draf: null,
+    keranjang: [],
+    kasirDiskon: 0,
+    kasirBayar: 0,
+    kasirMetode: 'Tunai',
     adaCatatan: false,
     periodeKirim: 'semua',
     caraKirim: 'berkas',
@@ -22,26 +34,390 @@
 
   /* ── Bantuan data ─────────────────────────────────────── */
   const db = () => S.load();
-  const warung = () => db().warung || null;
-  const catatan = () => db().catatan || [];
 
-  const simpanWarung = (w) => { const d = db(); d.warung = w; S.simpanSegera(); };
+  // Outlet utama tetap di `warung` agar data lama dan cadangan lama tetap
+  // terbaca. Outlet tambahan ada di `outlets`; keduanya diperlakukan sama
+  // oleh seluruh modul lewat `warung()`.
+  const semuaOutlet = () => {
+    const d = db();
+    const daftar = [];
+    if (d.warung) daftar.push(d.warung);
+    for (const o of d.outlets || []) {
+      if (o && o.id && !daftar.some((x) => x.id === o.id)) daftar.push(o);
+    }
+    return daftar;
+  };
+
+  const warung = () => {
+    const daftar = semuaOutlet();
+    if (!daftar.length) return null;
+    const id = state.outletId || daftar[0].id;
+    return daftar.find((o) => o.id === id) || daftar[0];
+  };
+
+  const idOutlet = () => {
+    const w = warung();
+    return w ? w.id : '';
+  };
+
+  const profilLaporan = (w = warung()) => {
+    if (!w) return null;
+    const induk = (db().warung && db().warung.id) || w.id;
+    return { ...w, indukId: induk, outletId: w.id };
+  };
+
+  const catatan = () => {
+    const d = db();
+    const w = warung();
+    if (!w) return [];
+    const utama = d.warung ? d.warung.id : null;
+    return (d.catatan || []).filter((c) => (c.outletId || utama) === w.id);
+  };
+
+  const simpanWarung = (w) => {
+    if (!w || !w.id) return;
+    const d = db();
+    const lama = semuaOutlet().find((o) => o.id === w.id) || {};
+    const gabung = { ...lama, ...w };
+    if (!d.warung || gabung.id === d.warung.id) {
+      d.warung = gabung;
+    } else {
+      if (!Array.isArray(d.outlets)) d.outlets = [];
+      const i = d.outlets.findIndex((o) => o.id === gabung.id);
+      if (i >= 0) d.outlets[i] = gabung; else d.outlets.push(gabung);
+    }
+    S.simpanSegera();
+  };
+
+  const pelaku = () => {
+    try {
+      const s = Masuk.sesiAktif('pemilik');
+      return s && s.username ? s.username : 'pemilik';
+    } catch { return 'pemilik'; }
+  };
+
+  const catatAudit = (aksi, detail = '') => {
+    const d = db();
+    d.audit = [{
+      id: Data.uid('au'), waktu: new Date().toISOString(),
+      aksi, detail, oleh: pelaku(),
+    }, ...(d.audit || [])].slice(0, 200);
+    S.simpanSegera();
+  };
 
   // Simpan catatan satu hari; tanggal yang sama ditimpa.
   const simpanCatatan = (rek) => {
     const d = db();
-    const lain = (d.catatan || []).filter((c) => c.tgl !== rek.tgl);
-    d.catatan = Data.urut([...lain, rek]);
+    const w = warung();
+    if (!w) return;
+    const utama = d.warung ? d.warung.id : null;
+    const sama = (c) => c.tgl === rek.tgl && (c.outletId || utama) === w.id;
+    const lama = (d.catatan || []).find(sama) || null;
+    const lain = (d.catatan || []).filter((c) => !sama(c));
+    d.catatan = Data.urut([...lain, { ...rek, outletId: w.id }]);
+    terapkanStok(lama ? lama.item : [], rek.item, rek.tgl);
     S.simpanSegera();
   };
 
   const hapusCatatan = (tgl) => {
     const d = db();
-    d.catatan = (d.catatan || []).filter((c) => c.tgl !== tgl);
+    const w = warung();
+    if (!w) return;
+    const utama = d.warung ? d.warung.id : null;
+    const sama = (c) => c.tgl === tgl && (c.outletId || utama) === w.id;
+    const lama = (d.catatan || []).find(sama) || null;
+    d.catatan = (d.catatan || []).filter((c) => !sama(c));
+    if (lama) terapkanStok(lama.item, [], tgl);
+    catatAudit('Hapus catatan', 'Tanggal ' + Inti.tglID(tgl));
     S.simpanSegera();
   };
 
   const cariCatatan = (tgl) => catatan().find((c) => c.tgl === tgl) || null;
+
+  /* ── Stok & inventaris ───────────────────────────────────
+     Stok hanya dilacak bila pemilik sudah mengisinya (null = belum diatur).
+     Penjualan harian mengurangi stok; koreksi/hapus catatan mengembalikannya,
+     sehingga stok tidak melenceng saat catatan yang sama diedit. */
+  const daftarMenu = () => {
+    const w = warung();
+    return w && Array.isArray(w.menu) ? w.menu : [];
+  };
+
+  const stokTerlacak = (m) =>
+    m && m.stok !== null && m.stok !== undefined && m.stok !== '' && Number.isFinite(Number(m.stok));
+
+  const kunciItem = (it) =>
+    it.menuId ? 'id:' + it.menuId : 'nm:' + String(it.nama || '').trim().toLowerCase();
+
+  const petaJumlah = (items) => {
+    const peta = new Map();
+    for (const it of items || []) {
+      const jumlah = Number(it.jumlah) || 0;
+      if (!jumlah) continue;
+      const k = kunciItem(it);
+      if (k === 'nm:') continue;
+      peta.set(k, (peta.get(k) || 0) + jumlah);
+    }
+    return peta;
+  };
+
+  const cariMenuDariKunci = (menu, kunci) => {
+    if (kunci.startsWith('id:')) return menu.find((m) => m.id === kunci.slice(3)) || null;
+    const nama = kunci.slice(3);
+    return menu.find((m) => String(m.nama || '').trim().toLowerCase() === nama) || null;
+  };
+
+  const catatLogStok = (d, rek) => {
+    if (!Array.isArray(d.stokLog)) d.stokLog = [];
+    d.stokLog.unshift({ id: Data.uid('st'), tgl: new Date().toISOString(), ...rek });
+    d.stokLog = d.stokLog.slice(0, 500);
+  };
+
+  // Selisih jumlah terjual antara catatan lama dan baru. Dipakai untuk
+  // penjualan, edit jumlah, dan penghapusan catatan.
+  const terapkanStok = (lama, baru, tgl) => {
+    const w = warung();
+    if (!w || !Array.isArray(w.menu)) return 0;
+    const sebelum = petaJumlah(lama);
+    const sesudah = petaJumlah(baru);
+    const semua = new Set([...sebelum.keys(), ...sesudah.keys()]);
+    const d = db();
+    let berubah = 0;
+    for (const kunci of semua) {
+      const delta = (sesudah.get(kunci) || 0) - (sebelum.get(kunci) || 0);
+      if (!delta) continue;
+      const m = cariMenuDariKunci(w.menu, kunci);
+      if (!stokTerlacak(m)) continue;
+      const stokBaru = Number(m.stok) - delta;
+      m.stok = stokBaru;
+      catatLogStok(d, {
+        menuId: m.id, nama: m.nama,
+        jenis: delta > 0 ? 'keluar' : 'masuk',
+        jumlah: Math.abs(delta), stok: stokBaru, ref: tgl,
+        ket: delta > 0 ? 'Terjual dari catatan harian' : 'Koreksi catatan harian',
+      });
+      berubah++;
+    }
+    if (berubah) {
+      simpanWarung(w);
+      S.simpanSegera();
+    }
+    return berubah;
+  };
+
+  const ubahStok = (m, jenis, jumlah, ket) => {
+    if (!m) return false;
+    const angka = Math.max(0, Number(jumlah) || 0);
+    if (!angka && jenis !== 'opname') {
+      Inti.toast('Jumlah stok harus lebih dari 0', 'err');
+      return false;
+    }
+    const lama = Number(m.stok) || 0;
+    const stokBaru = jenis === 'masuk' ? lama + angka
+      : jenis === 'keluar' ? lama - angka
+      : angka;
+    const d = db();
+    m.stok = stokBaru;
+    catatLogStok(d, {
+      menuId: m.id, nama: m.nama,
+      jenis: jenis === 'opname' ? 'opname' : jenis,
+      jumlah: Math.abs(stokBaru - lama), stok: stokBaru,
+      ket: String(ket || '').slice(0, 120),
+    });
+    simpanWarung(warung());
+    catatAudit('Ubah stok', m.nama + ': ' + lama + ' → ' + stokBaru);
+    S.simpanSegera();
+    return true;
+  };
+
+  const stokRendah = () =>
+    daftarMenu().filter((m) => stokTerlacak(m) && Number(m.stok) <= (Number(m.stokMin) || 0));
+
+  const nilaiInventaris = () =>
+    daftarMenu().reduce((s, m) =>
+      s + (stokTerlacak(m) ? Math.max(0, Number(m.stok)) * (Number(m.hargaBeli) || 0) : 0), 0);
+
+  /* ── Pemasok & pembelian ────────────────────────────────
+     Pembelian menambah stok dan mencatat harga beli terakhir. Nilainya
+     TIDAK otomatis masuk pengeluaran harian agar tidak dihitung dua kali. */
+  const daftarPemasok = () => {
+    const d = db();
+    return Array.isArray(d.pemasok) ? d.pemasok : [];
+  };
+
+  const tambahPemasok = (rek) => {
+    const d = db();
+    if (!Array.isArray(d.pemasok)) d.pemasok = [];
+    d.pemasok.unshift({ id: Data.uid('ps'), ...rek, dibuat: new Date().toISOString() });
+    catatAudit('Tambah pemasok', rek.nama || '');
+    S.simpanSegera();
+  };
+
+  const ubahPemasok = (id, rek) => {
+    const p = daftarPemasok().find((x) => x.id === id);
+    if (!p) return false;
+    Object.assign(p, rek);
+    catatAudit('Ubah pemasok', rek.nama || p.nama || '');
+    S.simpanSegera();
+    return true;
+  };
+
+  const hapusPemasok = (id) => {
+    const d = db();
+    d.pemasok = (d.pemasok || []).filter((x) => x.id !== id);
+    catatAudit('Hapus pemasok', id);
+    S.simpanSegera();
+  };
+
+  const saranRestock = () => stokRendah().map((m) => {
+    const stok = Number(m.stok) || 0;
+    const min = Math.max(1, Number(m.stokMin) || 1);
+    return { menu: m, saran: Math.max(1, min * 2 - stok) };
+  });
+
+  const catatPembelian = (rek) => {
+    const w = warung();
+    const m = (w && Array.isArray(w.menu) ? w.menu : []).find((x) => x.id === rek.menuId);
+    if (!w || !m) return false;
+    const jumlah = Math.max(1, Number(rek.jumlah) || 0);
+    const harga = Math.max(0, Number(rek.hargaBeli) || 0);
+    const stokLama = stokTerlacak(m) ? Number(m.stok) : 0;
+    m.stok = stokLama + jumlah;
+    if (harga > 0) m.hargaBeli = harga;
+    const d = db();
+    catatLogStok(d, {
+      menuId: m.id, nama: m.nama, jenis: 'masuk', jumlah,
+      stok: m.stok, ref: rek.tgl, ket: rek.pemasokNama ? 'Pembelian dari ' + rek.pemasokNama : 'Pembelian',
+    });
+    d.pembelian = [{ ...rek, jumlah, hargaBeli: harga, total: jumlah * harga }, ...(d.pembelian || [])].slice(0, 200);
+    catatAudit('Catat pembelian', m.nama + ' +' + jumlah + (rek.pemasokNama ? ' dari ' + rek.pemasokNama : ''));
+    simpanWarung(w);
+    return true;
+  };
+
+  /* ── Pelanggan & loyalitas ──────────────────────────────
+     Poin hanya dari penjualan kasir, bukan angka yang dikarang. */
+  const daftarPelanggan = () => {
+    const d = db();
+    return Array.isArray(d.pelanggan) ? d.pelanggan : [];
+  };
+
+  const tambahPelanggan = (rek) => {
+    const d = db();
+    if (!Array.isArray(d.pelanggan)) d.pelanggan = [];
+    d.pelanggan.unshift({
+      id: Data.uid('pl'), ...rek, kunjungan: 0, belanja: 0, poin: 0,
+      terakhir: null, dibuat: new Date().toISOString(),
+    });
+    catatAudit('Tambah pelanggan', rek.nama || '');
+    S.simpanSegera();
+  };
+
+  const ubahPelanggan = (id, rek) => {
+    const p = daftarPelanggan().find((x) => x.id === id);
+    if (!p) return false;
+    Object.assign(p, rek);
+    catatAudit('Ubah pelanggan', rek.nama || p.nama || '');
+    S.simpanSegera();
+    return true;
+  };
+
+  const hapusPelanggan = (id) => {
+    const d = db();
+    d.pelanggan = (d.pelanggan || []).filter((x) => x.id !== id);
+    catatAudit('Hapus pelanggan', id);
+    S.simpanSegera();
+  };
+
+  const catatKunjungan = (id, total) => {
+    const p = daftarPelanggan().find((x) => x.id === id);
+    if (!p) return false;
+    p.kunjungan = (Number(p.kunjungan) || 0) + 1;
+    p.belanja = (Number(p.belanja) || 0) + (Number(total) || 0);
+    p.poin = (Number(p.poin) || 0) + Math.floor((Number(total) || 0) / 10000);
+    p.terakhir = Inti.hariIni();
+    S.simpanSegera();
+    return true;
+  };
+
+  /* ── Utang & piutang ────────────────────────────────────
+     Catatan pengingat, bukan pembukuan otomatis. Nilainya tidak mengurangi
+     laba sampai pemilik mencatat pembayarannya sendiri. */
+  const daftarUtang = () => {
+    const d = db();
+    return Array.isArray(d.utang) ? d.utang : [];
+  };
+
+  const ringkasUtang = () => {
+    const belum = daftarUtang().filter((x) => !x.lunas);
+    const hariIni = Inti.hariIni();
+    return {
+      utang: belum.filter((x) => x.jenis === 'utang').reduce((s, x) => s + (Number(x.jumlah) || 0), 0),
+      piutang: belum.filter((x) => x.jenis === 'piutang').reduce((s, x) => s + (Number(x.jumlah) || 0), 0),
+      lewat: belum.filter((x) => x.jatuhTempo && x.jatuhTempo < hariIni).length,
+    };
+  };
+
+  const tambahUtang = (rek) => {
+    const d = db();
+    if (!Array.isArray(d.utang)) d.utang = [];
+    d.utang.unshift({
+      id: Data.uid('ut'), ...rek,
+      lunas: false, dibuat: new Date().toISOString(),
+    });
+    catatAudit('Catat ' + (rek.jenis === 'utang' ? 'utang' : 'piutang'), (rek.nama || '') + ' ' + Inti.rupiah(rek.jumlah || 0));
+    S.simpanSegera();
+  };
+
+  const lunaskanUtang = (id) => {
+    const x = daftarUtang().find((u) => u.id === id);
+    if (!x) return false;
+    x.lunas = true;
+    x.tglLunas = new Date().toISOString();
+    catatAudit('Lunaskan ' + (x.jenis === 'utang' ? 'utang' : 'piutang'), x.nama || '');
+    S.simpanSegera();
+    return true;
+  };
+
+  const hapusUtang = (id) => {
+    const d = db();
+    d.utang = (d.utang || []).filter((u) => u.id !== id);
+    catatAudit('Hapus utang/piutang', id);
+    S.simpanSegera();
+  };
+
+  // Ringkasan berbasis aturan: hanya dari catatan yang benar-benar ada.
+  // Tidak memakai model bahasa dan tidak mengarang angka atau ramalan.
+  const wawasan = () => {
+    const daftar = catatan();
+    const r = Data.ringkas(daftar);
+    const bulanIni = Inti.hariIni().slice(0, 7);
+    const bulan = daftar.filter((c) => String(c.tgl).slice(0, 7) === bulanIni);
+    const rb = Data.ringkas(bulan);
+    const terlaris = Data.itemTerlaris(daftar, 1)[0] || null;
+    const rendah = stokRendah();
+    const ut = ringkasUtang();
+    const saran = [];
+    if (ut.lewat) {
+      saran.push({ ikon: 'clock', teks: `${ut.lewat} tagihan sudah lewat jatuh tempo. Buka bagian Utang & Piutang di Riwayat.` });
+    }
+    if (rendah.length) {
+      saran.push({ ikon: 'box', teks: `${rendah.length} barang menipis (${rendah.slice(0, 3).map((m) => m.nama).join(', ')}). Periksa tab Menu sebelum kehabisan.` });
+    }
+    if (terlaris) {
+      saran.push({ ikon: 'chart', teks: `${terlaris.nama} paling banyak terjual (${Inti.angka(terlaris.jumlah)}). Pastikan stoknya cukup.` });
+    }
+    if (rb.totalOmzet > 0 && rb.totalPengeluaran / rb.totalOmzet > 0.5) {
+      saran.push({ ikon: 'alert', teks: `Pengeluaran bulan ini ${Math.round((rb.totalPengeluaran / rb.totalOmzet) * 100)}% dari pendapatan. Periksa belanja yang bisa ditekan.` });
+    }
+    if (rb.totalOmzet > 0 && rb.laba < 0) {
+      saran.push({ ikon: 'alert', teks: 'Pengeluaran bulan ini lebih besar dari pendapatan. Catat rincian belanja agar mudah dievaluasi.' });
+    }
+    if (!saran.length) {
+      saran.push({ ikon: 'check', teks: 'Belum ada hal mendesak. Terus catat penjualan dan stok agar ringkasan makin akurat.' });
+    }
+    return { r, rb, terlaris, rendah, saran: saran.slice(0, 3) };
+  };
 
   /* ── Input uang dengan pemisah ribuan ─────────────────── */
   const formatUang = (n) => (Number(n) ? Number(n).toLocaleString('id-ID') : '');
@@ -60,11 +436,12 @@
     state.draf = ada
       ? {
           omzet: ada.omzet, pengeluaran: ada.pengeluaran,
+          kategoriPengeluaran: ada.kategoriPengeluaran || 'Lainnya',
           jumlahTransaksi: ada.jumlahTransaksi,
           item: (ada.item || []).map((i) => ({ ...i })),
           catatan: ada.catatan || '',
         }
-      : { omzet: 0, pengeluaran: 0, jumlahTransaksi: 0, item: [], catatan: '' };
+      : { omzet: 0, pengeluaran: 0, kategoriPengeluaran: 'Lainnya', jumlahTransaksi: 0, item: [], catatan: '' };
   };
 
   /* ═══════════════ TAB: CATAT ═══════════════ */
@@ -87,6 +464,285 @@
       state.draf._tgl = state.tgl;
     }
     const d = state.draf;
+    const rendah = stokRendah();
+    const menuKasir = daftarMenu();
+
+    const stokMenu = (m) => (stokTerlacak(m) ? Number(m.stok) : null);
+    const htmlKasir = menuKasir.length ? `
+      <div class="card">
+        <div class="card__head"><h3>Kasir cepat</h3><div class="card__spacer"></div><span class="pill">${menuKasir.length} menu</span></div>
+        <div class="card__body">
+          <p class="dim kecil" style="margin-top:0">Ketuk menu untuk menambahkan ke keranjang. Stok berkurang otomatis saat penjualan disimpan.</p>
+          <div class="kasir-grid" id="kasirMenu">
+            ${menuKasir.map((m) => {
+              const stok = stokMenu(m);
+              return `<button class="kasir-item" data-kasir-menu="${m.id}" ${stok !== null && stok <= 0 ? 'disabled' : ''}>
+                <span class="kasir-item__nama">${Inti.esc(m.nama || 'Tanpa nama')}</span>
+                <span class="kasir-item__harga">${Inti.rupiah(m.harga)}</span>
+                <span class="kasir-item__stok">${stok === null ? 'stok belum diatur' : stok <= (Number(m.stokMin) || 0) ? `stok ${stok} · menipis` : `stok ${stok}`}</span>
+              </button>`;
+            }).join('')}
+          </div>
+          <div id="kasirCart"></div>
+        </div>
+      </div>` : `
+      <div class="card">
+        <div class="card__body">
+          <p class="dim kecil" style="margin:0 0 9px">Belum ada menu. Tambahkan makanan/minuman dulu agar bisa berjualan lewat kasir cepat.</p>
+          <button class="btn btn--sm" data-pindah="menu">${Inti.ikon('menu', '', 14)} Buka tab Menu</button>
+        </div>
+      </div>`;
+
+    const hitungKasir = () => {
+      const sub = state.keranjang.reduce((s, x) => s + (Number(x.harga) || 0) * (Number(x.jumlah) || 0), 0);
+      const diskon = Math.min(Math.max(0, Number(state.kasirDiskon) || 0), sub);
+      const total = sub - diskon;
+      const tunai = state.kasirMetode === 'Tunai';
+      const bayar = tunai ? Math.max(0, Number(state.kasirBayar) || 0) : total;
+      return { sub, diskon, total, bayar, kembali: Math.max(0, bayar - total), tunai };
+    };
+
+    const gambarKeranjang = () => {
+      const wadah = Inti.q('#kasirCart', root);
+      if (!wadah) return;
+      if (!state.keranjang.length) {
+        wadah.innerHTML = '<p class="dim kecil" style="margin:11px 0 0">Keranjang masih kosong.</p>';
+        return;
+      }
+      const h = hitungKasir();
+      wadah.innerHTML = `
+        <div class="kasir-cart">
+          ${state.keranjang.map((x, i) => {
+            const m = menuKasir.find((y) => y.id === x.menuId);
+            const stok = m ? stokMenu(m) : null;
+            const penuh = stok !== null && x.jumlah >= stok;
+            return `<div class="kasir-row">
+              <div class="kasir-row__nama"><b>${Inti.esc(x.nama)}</b><span>${Inti.rupiah(x.harga)}</span></div>
+              <div class="kasir-row__aksi">
+                <div class="kasir-qty">
+                  <button class="btn btn--sm btn--icon" data-kurang-kasir="${i}" aria-label="Kurangi">−</button>
+                  <b>${x.jumlah}</b>
+                  <button class="btn btn--sm btn--icon" data-tambah-kasir="${i}" aria-label="Tambah" ${penuh ? 'disabled' : ''}>+</button>
+                </div>
+                <button class="btn btn--sm btn--icon btn--dgr" data-hapus-kasir="${i}" aria-label="Hapus">${Inti.ikon('trash', '', 13)}</button>
+              </div>
+              <b class="kasir-row__sub">${Inti.rupiah((Number(x.harga) || 0) * x.jumlah)}</b>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="kasir-ringkas">
+          <div class="kv"><span class="kv__k">Subtotal</span><span class="kv__v" id="kasirSubtotal">${Inti.rupiah(h.sub)}</span></div>
+          <div class="field" style="margin:8px 0">
+            <label for="kasirDiskon">Diskon (Rp)</label>
+            <input class="inp" id="kasirDiskon" inputmode="numeric" placeholder="0" value="${state.kasirDiskon ? Number(state.kasirDiskon).toLocaleString('id-ID') : ''}">
+          </div>
+          <div class="kv"><span class="kv__k"><b>Total</b></span><span class="kv__v"><b id="kasirTotal">${Inti.rupiah(h.total)}</b></span></div>
+          <div class="field" style="margin:8px 0">
+            <label for="kasirPelanggan">Pelanggan (opsional)</label>
+            <select class="inp" id="kasirPelanggan">
+              <option value="">Tanpa pelanggan</option>
+              ${daftarPelanggan().map((x) => `<option value="${x.id}">${Inti.esc(x.nama)}${x.wa ? ' · ' + Inti.esc(x.wa) : ''}</option>`).join('')}
+            </select>
+            <span class="hint">Poin loyalitas: 1 poin per Rp10.000 belanja. Kelola pelanggan di tab Warung.</span>
+          </div>
+          <div class="field" style="margin:8px 0">
+            <label for="kasirMetode">Metode bayar</label>
+            <select class="inp" id="kasirMetode">
+              ${['Tunai', 'QRIS', 'Transfer', 'E-wallet'].map((x) => `<option ${state.kasirMetode === x ? 'selected' : ''}>${x}</option>`).join('')}
+            </select>
+          </div>
+          ${h.tunai ? `<div class="field" style="margin:8px 0">
+            <label for="kasirBayar">Uang diterima</label>
+            <input class="inp" id="kasirBayar" inputmode="numeric" placeholder="0" value="${state.kasirBayar ? Number(state.kasirBayar).toLocaleString('id-ID') : ''}">
+          </div>` : ''}
+          <div class="kv"><span class="kv__k">Kembalian</span><span class="kv__v" id="kasirKembali">${Inti.rupiah(h.kembali)}</span></div>
+          <button class="btn btn--pri btn--blok" id="kasirSimpan" style="margin-top:10px" ${h.tunai && h.bayar < h.total ? 'disabled' : ''}>${Inti.ikon('save')} Simpan penjualan</button>
+          <p class="dim kecil" id="kasirHint" style="margin:8px 0 0">${h.tunai && h.bayar < h.total ? 'Uang diterima masih kurang dari total.' : 'Penjualan masuk ke catatan hari ini.'}</p>
+        </div>`;
+
+      Inti.qa('[data-kurang-kasir]', wadah).forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.kurangKasir);
+          if (state.keranjang[i].jumlah <= 1) state.keranjang.splice(i, 1);
+          else state.keranjang[i].jumlah--;
+          gambarKeranjang(); perbaruiTombolKasir();
+        }));
+      Inti.qa('[data-tambah-kasir]', wadah).forEach((b) =>
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.tambahKasir);
+          const x = state.keranjang[i];
+          const m = menuKasir.find((y) => y.id === x.menuId);
+          if (m && stokTerlacak(m) && x.jumlah >= Number(m.stok)) {
+            Inti.toast('Stok ' + m.nama + ' tidak cukup', 'err'); return;
+          }
+          x.jumlah++;
+          gambarKeranjang(); perbaruiTombolKasir();
+        }));
+      Inti.qa('[data-hapus-kasir]', wadah).forEach((b) =>
+        b.addEventListener('click', () => {
+          state.keranjang.splice(Number(b.dataset.hapusKasir), 1);
+          gambarKeranjang(); perbaruiTombolKasir();
+        }));
+
+      const diskon = Inti.q('#kasirDiskon', wadah);
+      if (diskon) {
+        pasangUang(diskon);
+        diskon.addEventListener('input', () => {
+          state.kasirDiskon = bacaUang(diskon);
+          const h2 = hitungKasir();
+          Inti.q('#kasirTotal', wadah).textContent = Inti.rupiah(h2.total);
+          Inti.q('#kasirKembali', wadah).textContent = Inti.rupiah(h2.kembali);
+          const tombol = Inti.q('#kasirSimpan', wadah);
+          if (tombol) tombol.disabled = h2.tunai && h2.bayar < h2.total;
+          const hint = Inti.q('#kasirHint', wadah);
+          if (hint) hint.textContent = h2.tunai && h2.bayar < h2.total ? 'Uang diterima masih kurang dari total.' : 'Penjualan masuk ke catatan hari ini.';
+        });
+      }
+      const metode = Inti.q('#kasirMetode', wadah);
+      if (metode) metode.addEventListener('change', () => {
+        state.kasirMetode = metode.value;
+        if (state.kasirMetode !== 'Tunai') state.kasirBayar = 0;
+        gambarKeranjang();
+      });
+      const bayar = Inti.q('#kasirBayar', wadah);
+      if (bayar) {
+        pasangUang(bayar);
+        bayar.addEventListener('input', () => {
+          state.kasirBayar = bacaUang(bayar);
+          const h2 = hitungKasir();
+          Inti.q('#kasirKembali', wadah).textContent = Inti.rupiah(h2.kembali);
+          const tombol = Inti.q('#kasirSimpan', wadah);
+          if (tombol) tombol.disabled = h2.tunai && h2.bayar < h2.total;
+          const hint = Inti.q('#kasirHint', wadah);
+          if (hint) hint.textContent = h2.tunai && h2.bayar < h2.total ? 'Uang diterima masih kurang dari total.' : 'Penjualan masuk ke catatan hari ini.';
+        });
+      }
+      Inti.q('#kasirSimpan', wadah).addEventListener('click', simpanKasir);
+    };
+
+    const perbaruiTombolKasir = () => {
+      Inti.qa('[data-kasir-menu]', root).forEach((b) => {
+        const m = menuKasir.find((x) => x.id === b.dataset.kasirMenu);
+        if (!m) return;
+        const x = state.keranjang.find((y) => y.menuId === m.id);
+        const stok = stokMenu(m);
+        b.disabled = (stok !== null && stok <= 0) || (stok !== null && !!x && x.jumlah >= stok);
+      });
+    };
+
+    const tampilkanStruk = (sale) => {
+      const modal = Inti.modal({
+        judul: 'Struk penjualan',
+        isi: `<div class="struk">
+          <div class="struk__tengah"><b>${Inti.esc((warung() || {}).nama || 'Warung')}</b>
+            ${(warung() || {}).alamat ? `<div class="dim kecil">${Inti.esc(warung().alamat)}</div>` : ''}
+            <div class="dim kecil">${Inti.waktuID(sale.waktu)}</div></div>
+          <div class="struk__garis"></div>
+          ${sale.item.map((x) => `<div class="struk__baris"><span>${x.jumlah}× ${Inti.esc(x.nama)}</span><span>${Inti.rupiah(x.harga * x.jumlah)}</span></div>`).join('')}
+          <div class="struk__garis"></div>
+          <div class="struk__baris"><span>Subtotal</span><span>${Inti.rupiah(sale.subtotal)}</span></div>
+          ${sale.diskon ? `<div class="struk__baris"><span>Diskon</span><span>−${Inti.rupiah(sale.diskon)}</span></div>` : ''}
+          <div class="struk__baris struk__total"><span>Total</span><span>${Inti.rupiah(sale.total)}</span></div>
+          <div class="struk__baris"><span>${Inti.esc(sale.metode)}</span><span>${Inti.rupiah(sale.bayar)}</span></div>
+          ${sale.metode === 'Tunai' ? `<div class="struk__baris"><span>Kembalian</span><span>${Inti.rupiah(sale.kembali)}</span></div>` : ''}
+          <div class="struk__tengah dim kecil" style="margin-top:12px">Terima kasih sudah berbelanja.</div>
+        </div>`,
+        aksi: '<button class="btn" data-tutup>Tutup</button><button class="btn btn--pri" id="cetakStruk">Cetak</button>',
+      });
+      Inti.q('#cetakStruk', modal).addEventListener('click', () => {
+        const win = window.open('', '_blank', 'width=380,height=640');
+        if (!win) { Inti.toast('Peramban memblokir jendela cetak', 'err'); return; }
+        win.document.write(`<html><head><meta charset="utf-8"><title>Struk</title><style>
+          body{font:13px/1.45 monospace;padding:16px;max-width:320px;margin:auto}
+          .b{display:flex;justify-content:space-between;gap:8px}.t{text-align:center}.g{border-top:1px dashed #999;margin:8px 0}
+          .tot{font-weight:700;font-size:15px}
+        </style></head><body>
+          <div class="t"><b>${Inti.esc((warung() || {}).nama || 'Warung')}</b><br>${Inti.esc((warung() || {}).alamat || '')}<br>${Inti.esc(Inti.waktuID(sale.waktu))}</div>
+          <div class="g"></div>
+          ${sale.item.map((x) => `<div class="b"><span>${x.jumlah}× ${Inti.esc(x.nama)}</span><span>${Inti.rupiah(x.harga * x.jumlah)}</span></div>`).join('')}
+          <div class="g"></div>
+          <div class="b"><span>Subtotal</span><span>${Inti.rupiah(sale.subtotal)}</span></div>
+          ${sale.diskon ? `<div class="b"><span>Diskon</span><span>−${Inti.rupiah(sale.diskon)}</span></div>` : ''}
+          <div class="b tot"><span>Total</span><span>${Inti.rupiah(sale.total)}</span></div>
+          <div class="b"><span>${Inti.esc(sale.metode)}</span><span>${Inti.rupiah(sale.bayar)}</span></div>
+          ${sale.metode === 'Tunai' ? `<div class="b"><span>Kembalian</span><span>${Inti.rupiah(sale.kembali)}</span></div>` : ''}
+          <div class="g"></div><div class="t">Terima kasih</div>
+        </body></html>`);
+        win.document.close(); win.focus(); win.print();
+      });
+    };
+
+    const simpanKasir = () => {
+      const cart = state.keranjang.filter((x) => x.jumlah > 0);
+      if (!cart.length) { Inti.toast('Keranjang masih kosong', 'err'); return; }
+      for (const x of cart) {
+        const m = menuKasir.find((y) => y.id === x.menuId);
+        if (m && stokTerlacak(m) && x.jumlah > Number(m.stok)) {
+          Inti.toast('Stok ' + m.nama + ' tidak cukup', 'err'); return;
+        }
+      }
+      const h = hitungKasir();
+      if (h.tunai && h.bayar < h.total) { Inti.toast('Uang diterima masih kurang', 'err'); return; }
+      const pelangganId = (Inti.q('#kasirPelanggan', root) || {}).value || '';
+      const pelanggan = daftarPelanggan().find((x) => x.id === pelangganId) || null;
+      const sale = {
+        id: Data.uid('pj'), waktu: new Date().toISOString(),
+        pelangganId: pelanggan ? pelanggan.id : null,
+        pelangganNama: pelanggan ? pelanggan.nama : '',
+        item: cart.map((x) => ({ ...x })),
+        subtotal: h.sub, diskon: h.diskon, total: h.total,
+        metode: state.kasirMetode, bayar: h.bayar, kembali: h.kembali,
+      };
+      const lama = cariCatatan(state.tgl);
+      const itemBaru = (lama && Array.isArray(lama.item) ? lama.item : []).map((x) => ({ ...x }));
+      for (const x of cart) {
+        const sama = itemBaru.find((y) =>
+          (x.menuId && y.menuId === x.menuId) ||
+          String(y.nama || '').trim().toLowerCase() === String(x.nama || '').trim().toLowerCase());
+        if (sama) sama.jumlah = (Number(sama.jumlah) || 0) + x.jumlah;
+        else itemBaru.push({ menuId: x.menuId, nama: x.nama, jumlah: x.jumlah, harga: x.harga });
+      }
+      simpanCatatan({
+        id: (lama && lama.id) || Data.uid('ct'),
+        tgl: state.tgl,
+        omzet: (Number(lama && lama.omzet) || 0) + h.total,
+        pengeluaran: Number(lama && lama.pengeluaran) || 0,
+        kategoriPengeluaran: (lama && lama.kategoriPengeluaran) || 'Lainnya',
+        jumlahTransaksi: (Number(lama && lama.jumlahTransaksi) || 0) + 1,
+        item: itemBaru,
+        catatan: (lama && lama.catatan) || '',
+        penjualan: [...((lama && lama.penjualan) || []), sale],
+        dicatat: new Date().toISOString(),
+      });
+      if (pelanggan) catatKunjungan(pelanggan.id, h.total);
+      state.keranjang = [];
+      state.kasirDiskon = 0;
+      state.kasirBayar = 0;
+      state.kasirMetode = 'Tunai';
+      state.draf = null;
+      Inti.toast('Penjualan tersimpan', 'ok');
+      render();
+      tampilkanStruk(sale);
+    };
+
+    const pasangKasir = () => {
+      Inti.qa('[data-pindah="menu"]', root).forEach((b) =>
+        b.addEventListener('click', () => pindah('menu')));
+      Inti.qa('[data-kasir-menu]', root).forEach((b) =>
+        b.addEventListener('click', () => {
+          const m = menuKasir.find((x) => x.id === b.dataset.kasirMenu);
+          if (!m) return;
+          const x = state.keranjang.find((y) => y.menuId === m.id);
+          if (m && stokTerlacak(m) && x && x.jumlah >= Number(m.stok)) {
+            Inti.toast('Stok ' + m.nama + ' tidak cukup', 'err'); return;
+          }
+          if (x) x.jumlah++;
+          else state.keranjang.push({ menuId: m.id, nama: m.nama, harga: Number(m.harga) || 0, jumlah: 1 });
+          gambarKeranjang(); perbaruiTombolKasir();
+        }));
+      gambarKeranjang();
+      perbaruiTombolKasir();
+    };
 
     root.innerHTML = `
       <div class="card">
@@ -103,6 +759,13 @@
         </div>
       </div>
 
+      ${rendah.length ? `<div class="notis notis--kuning">
+        ${Inti.ikon('alert', '', 18)}
+        <span><b>${rendah.length} bahan/menu menipis.</b> ${Inti.esc(rendah.slice(0, 3).map((m) => m.nama).join(', '))}${rendah.length > 3 ? ', …' : ''}. Buka tab <b>Menu</b> untuk menambah stok.</span>
+      </div>` : ''}
+
+      ${htmlKasir}
+
       <div class="card">
         <div class="card__head"><h3>Pendapatan & Pengeluaran</h3></div>
         <div class="card__body">
@@ -114,6 +777,13 @@
             <label for="pengeluaran">Pengeluaran (belanja, dll.)</label>
             <div class="inp--gabung inp"><span>Rp</span><input class="inp" id="pengeluaran" inputmode="numeric" placeholder="0" value="${formatUang(d.pengeluaran)}"></div>
             <span class="hint">Kosongkan bila tidak ada. Laba dihitung dari pendapatan dikurangi pengeluaran.</span>
+          </div>
+          <div class="field">
+            <label for="kategoriPengeluaran">Kategori pengeluaran</label>
+            <select class="inp" id="kategoriPengeluaran">
+              ${Data.KATEGORI_PENGELUARAN.map((k) => `<option ${d.kategoriPengeluaran === k ? 'selected' : ''}>${k}</option>`).join('')}
+            </select>
+            <span class="hint">Dipakai untuk melihat ke mana uang belanja paling banyak pergi.</span>
           </div>
           <div class="field" style="margin-bottom:0">
             <label for="trx">Jumlah transaksi (pembeli)</label>
@@ -145,6 +815,7 @@
       </button>
     `;
 
+    pasangKasir();
     pasangUang(Inti.q('#omzet', root));
     pasangUang(Inti.q('#pengeluaran', root));
 
@@ -154,8 +825,13 @@
         wadah.innerHTML = `<p class="dim kecil" style="margin:0">Belum ada rincian. Tekan "Tambah" bila ingin mencatat barang yang terjual (berguna untuk melihat barang terlaris).</p>`;
         return;
       }
+      const menu = daftarMenu();
       wadah.innerHTML = state.draf.item.map((it, i) => `
         <div class="tumpuk" data-item="${i}" style="margin-bottom:11px;padding-bottom:11px;border-bottom:1px solid var(--line-2)">
+          ${menu.length ? `<select class="inp" data-f="menuId" aria-label="Pilih barang dari menu">
+            <option value="">— Barang dari menu (opsional) —</option>
+            ${menu.map((m) => `<option value="${Inti.esc(m.id)}" ${it.menuId === m.id ? 'selected' : ''}>${Inti.esc(m.nama || 'Tanpa nama')}${stokTerlacak(m) ? ` · stok ${Number(m.stok)}` : ''}</option>`).join('')}
+          </select>` : ''}
           <input class="inp" data-f="nama" placeholder="Nama barang" value="${Inti.esc(it.nama || '')}">
           <div style="display:flex;gap:8px">
             <div class="inp inp--gabung" style="flex:1"><span>Jml</span><input class="inp" data-f="jumlah" inputmode="numeric" placeholder="0" value="${it.jumlah || ''}"></div>
@@ -169,6 +845,16 @@
         Inti.qa('[data-f]', baris).forEach((inp) => {
           inp.addEventListener('input', () => {
             const f = inp.dataset.f;
+            if (f === 'menuId') {
+              state.draf.item[i].menuId = inp.value || null;
+              const m = menu.find((x) => x.id === inp.value);
+              if (m) {
+                state.draf.item[i].nama = m.nama;
+                state.draf.item[i].harga = Number(m.harga) || 0;
+                gambarItem();
+              }
+              return;
+            }
             state.draf.item[i][f] = f === 'nama' ? inp.value : (f === 'jumlah' ? Number(inp.value.replace(/[^0-9]/g, '')) || 0 : bacaUang(inp));
           });
         });
@@ -185,7 +871,7 @@
     gambarItem();
 
     Inti.q('#tambahItem', root).addEventListener('click', () => {
-      state.draf.item.push({ nama: '', jumlah: 0, harga: 0 });
+      state.draf.item.push({ menuId: null, nama: '', jumlah: 0, harga: 0 });
       gambarItem();
       const baris = Inti.qa('[data-item]', root).pop();
       const nama = baris && Inti.q('[data-f="nama"]', baris);
@@ -220,10 +906,14 @@
         id: (cariCatatan(state.tgl) || {}).id || Data.uid('ct'),
         tgl: state.tgl,
         omzet, pengeluaran, jumlahTransaksi,
-        item: state.draf.item.filter((i) => i.nama && i.jumlah),
+        kategoriPengeluaran: (Inti.q('#kategoriPengeluaran', root) || {}).value || d.kategoriPengeluaran || 'Lainnya',
+        item: state.draf.item
+          .filter((i) => i.nama && i.jumlah)
+          .map((i) => ({ ...i, menuId: i.menuId || null })),
         catatan: catatanHari,
         dicatat: new Date().toISOString(),
       });
+      catatAudit('Simpan catatan', Inti.tglID(state.tgl));
       state.draf = null;
       Inti.toast('Catatan ' + Inti.labelHari(state.tgl).toLowerCase() + ' tersimpan', 'ok');
       render();
@@ -248,6 +938,14 @@
     const r = Data.ringkas(daftar);
     const hari = Data.perHari(daftar, 14);
     const terlaris = Data.itemTerlaris(daftar, 6);
+    const ww = wawasan();
+    const bulanIni = Inti.hariIni().slice(0, 7);
+    const perKategori = Data.pengeluaranPerKategori(daftar, bulanIni);
+    const maksKategori = perKategori.length ? perKategori[0].jumlah : 1;
+    const ut = ringkasUtang();
+    const daftarU = [...daftarUtang()].sort((a, b) =>
+      (a.lunas ? 1 : 0) - (b.lunas ? 1 : 0) ||
+      String(a.jatuhTempo || '9999').localeCompare(String(b.jatuhTempo || '9999')));
 
     root.innerHTML = `
       <div class="hero">
@@ -258,6 +956,58 @@
           <div><div class="hero__k">Laba</div><div class="hero__v">${Inti.rupiah(r.laba)}</div></div>
           <div><div class="hero__k">Pengeluaran</div><div class="hero__v">${Inti.rupiah(r.totalPengeluaran)}</div></div>
           <div><div class="hero__k">Transaksi</div><div class="hero__v">${Inti.angka(r.totalTransaksi)}</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Ringkasan Usaha</h3><div class="card__spacer"></div><span class="pill">dari catatan</span></div>
+        <div class="card__body">
+          <div class="kv"><span class="kv__k">Laba bulan ini</span><span class="kv__v">${Inti.rupiah(ww.rb.laba)}</span></div>
+          <div class="kv"><span class="kv__k">Pendapatan bulan ini</span><span class="kv__v">${Inti.rupiah(ww.rb.totalOmzet)}</span></div>
+          <div class="kv"><span class="kv__k">Pengeluaran bulan ini</span><span class="kv__v">${Inti.rupiah(ww.rb.totalPengeluaran)}</span></div>
+          <div class="tumpuk" style="margin-top:11px">
+            ${ww.saran.map((x) => `<div class="notis notis--biru" style="margin-bottom:8px">${Inti.ikon(x.ikon, '', 18)}<span>${Inti.esc(x.teks)}</span></div>`).join('')}
+          </div>
+          <p class="dim kecil" style="margin:8px 0 0">Dihitung dari catatan yang Anda isi. Ini bukan ramalan atau jaminan hasil.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Pengeluaran bulan ini</h3><div class="card__spacer"></div><span class="pill">${Inti.rupiah(ww.rb.totalPengeluaran)}</span></div>
+        <div class="card__body">
+          ${perKategori.length ? perKategori.map((x) => `
+            <div class="kat-baris">
+              <div class="kv"><span class="kv__k">${Inti.esc(x.kategori)}</span><span class="kv__v">${Inti.rupiah(x.jumlah)}</span></div>
+              <div class="kat-bar"><i style="width:${Math.max(4, Math.round((x.jumlah / maksKategori) * 100))}%"></i></div>
+            </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada pengeluaran bulan ini. Isi kolom pengeluaran di tab Catat agar rinciannya muncul.</p>'}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Utang &amp; Piutang</h3><div class="card__spacer"></div><button class="btn btn--sm" id="tambahUtang">${Inti.ikon('plus', '', 14)} Catat</button></div>
+        <div class="card__body">
+          <div class="stok-grid">
+            <div><span>Utang saya</span><b>${Inti.rupiah(ut.utang)}</b></div>
+            <div><span>Piutang</span><b>${Inti.rupiah(ut.piutang)}</b></div>
+            <div><span>Lewat tempo</span><b>${ut.lewat}</b></div>
+          </div>
+          <div class="tumpuk" style="margin-top:11px">
+            ${daftarU.length ? daftarU.map((x) => {
+              const lewat = !x.lunas && x.jatuhTempo && x.jatuhTempo < Inti.hariIni();
+              return `<div class="utang-baris">
+                <div style="min-width:0">
+                  <b>${Inti.esc(x.nama)}</b>
+                  <div class="dim kecil">${x.jenis === 'utang' ? 'Utang saya' : 'Piutang pelanggan'}${x.jatuhTempo ? ` · jatuh ${Inti.tglID(x.jatuhTempo)}` : ''}${lewat ? ' · <span class="merah">lewat tempo</span>' : ''}</div>
+                </div>
+                <div class="utang-aksi">
+                  <b>${Inti.rupiah(x.jumlah)}</b>
+                  ${x.lunas ? '<span class="pill pill--hijau">Lunas</span>' : `<button class="btn btn--sm" data-lunas-utang="${x.id}">Lunas</button>`}
+                  <button class="btn btn--sm btn--icon btn--dgr" data-hapus-utang="${x.id}" aria-label="Hapus">${Inti.ikon('trash', '', 13)}</button>
+                </div>
+              </div>`;
+            }).join('') : '<p class="dim kecil" style="margin:0">Belum ada utang atau piutang. Catat agar tidak lupa jatuh temponya.</p>'}
+          </div>
+          <p class="dim kecil" style="margin:10px 0 0">Pengingat saja. Nilai ini tidak otomatis mengurangi laba sampai Anda mencatat pembayarannya.</p>
         </div>
       </div>
 
@@ -334,6 +1084,77 @@
       Inti.unduh(`penjualan-${warung() ? warung().nama.toLowerCase().replace(/[^a-z0-9]+/g, '-') : 'warung'}.csv`, baris.join('\n'), 'text/csv');
       Inti.toast('CSV diunduh', 'ok');
     });
+
+    Inti.q('#tambahUtang', root).addEventListener('click', () => {
+      const modal = Inti.modal({
+        judul: 'Catat utang / piutang',
+        isi: `
+          <div class="field">
+            <label for="utJenis">Jenis</label>
+            <select class="inp" id="utJenis">
+              <option value="utang">Utang saya (perlu dibayar)</option>
+              <option value="piutang">Piutang (pelanggan berutang)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="utNama">Nama pemasok / pelanggan</label>
+            <input class="inp" id="utNama" placeholder="Mis. Toko Sembako Jaya">
+          </div>
+          <div class="field">
+            <label for="utJumlah">Jumlah</label>
+            <div class="inp--gabung inp"><span>Rp</span><input class="inp" id="utJumlah" inputmode="numeric" placeholder="0"></div>
+          </div>
+          <div class="field">
+            <label for="utJatuh">Jatuh tempo (opsional)</label>
+            <input class="inp" type="date" id="utJatuh">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="utKet">Catatan (opsional)</label>
+            <input class="inp" id="utKet" placeholder="Mis. belanja mingguan">
+          </div>`,
+        aksi: `<button class="btn" data-tutup>Batal</button><button class="btn btn--pri" id="simpanUtang">Simpan</button>`,
+      });
+      pasangUang(Inti.q('#utJumlah', modal));
+      Inti.q('#simpanUtang', modal).addEventListener('click', () => {
+        const nama = Inti.q('#utNama', modal).value.trim();
+        const jumlah = bacaUang(Inti.q('#utJumlah', modal));
+        if (!nama) { Inti.toast('Nama pemasok/pelanggan wajib diisi', 'err'); return; }
+        if (!jumlah) { Inti.toast('Jumlah harus lebih dari 0', 'err'); return; }
+        tambahUtang({
+          jenis: Inti.q('#utJenis', modal).value === 'piutang' ? 'piutang' : 'utang',
+          nama,
+          jumlah,
+          jatuhTempo: Inti.q('#utJatuh', modal).value || '',
+          ket: Inti.q('#utKet', modal).value.trim(),
+        });
+        Inti.tutupModal();
+        Inti.toast('Catatan utang/piutang disimpan', 'ok');
+        render();
+      });
+    });
+
+    Inti.qa('[data-lunas-utang]', root).forEach((b) =>
+      b.addEventListener('click', async () => {
+        const x = daftarUtang().find((u) => u.id === b.dataset.lunasUtang);
+        if (!x) return;
+        const ya = await Inti.konfirmasi({
+          judul: 'Tandai lunas?',
+          pesan: `${x.nama} · ${Inti.rupiah(x.jumlah)} akan ditandai lunas.`,
+          labelYa: 'Tandai lunas',
+        });
+        if (ya) { lunaskanUtang(x.id); Inti.toast('Ditandai lunas', 'ok'); render(); }
+      })
+    );
+    Inti.qa('[data-hapus-utang]', root).forEach((b) =>
+      b.addEventListener('click', async () => {
+        const ya = await Inti.konfirmasi({
+          judul: 'Hapus catatan ini?',
+          pesan: 'Catatan utang/piutang akan dihapus permanen.',
+          labelYa: 'Hapus', bahaya: true,
+        });
+        if (ya) { hapusUtang(b.dataset.hapusUtang); Inti.toast('Catatan dihapus', 'ok'); render(); }
+      })
+    );
   };
 
   /* ═══════════════ TAB: KIRIM ═══════════════ */
@@ -432,7 +1253,7 @@
           <button class="btn btn--wa" id="wa" style="flex:1" ${ada ? '' : 'disabled'}>${Inti.ikon('whatsapp')} Kirim lewat WhatsApp</button>`;
         const unduh = Inti.q('#unduh', root);
         if (unduh) unduh.addEventListener('click', () => {
-          Inti.unduh(Data.namaBerkasLaporan(w), Data.teksLaporan(w, pakai), 'application/json');
+          Inti.unduh(Data.namaBerkasLaporan(w), Data.teksLaporan(profilLaporan(w), pakai), 'application/json');
           const d = db();
           d.meta = { ...(d.meta || {}), terkirim: new Date().toISOString() };
           S.simpanSegera();
@@ -523,10 +1344,124 @@
     return baris.filter((b) => b !== '').join('\n');
   };
 
+  /* ── Outlet ───────────────────────────────────────────── */
+  const gambarPemilihOutlet = () => {
+    const sel = Inti.q('#outletAktif');
+    if (!sel) return;
+    const daftar = semuaOutlet();
+    sel.hidden = daftar.length < 2;
+    sel.innerHTML = daftar.map((o) =>
+      `<option value="${Inti.esc(o.id)}">${Inti.esc(o.nama || 'Outlet')}</option>`).join('');
+    if (daftar.length) sel.value = idOutlet();
+  };
+
+  const pindahOutlet = (id) => {
+    if (!semuaOutlet().some((o) => o.id === id)) return;
+    state.outletId = id;
+    try { localStorage.setItem(KUNCI_OUTLET, id); } catch (e) { /* abaikan */ }
+    state.draf = null;
+    state.keranjang = [];
+    state.kasirDiskon = 0;
+    state.kasirBayar = 0;
+    if (state.tab === 'catat') {
+      muatDraf(state.tgl);
+      state.draf._tgl = state.tgl;
+    }
+    render();
+    if (autoKirim) autoKirim.jadwalkan();
+    if (typeof PesananPemilik !== 'undefined') PesananPemilik.tarik();
+  };
+
+  const bukaOutlet = (id) => {
+    const daftar = semuaOutlet();
+    const x = id ? daftar.find((o) => o.id === id) : null;
+    const utama = db().warung;
+    if (!x && !utama) { Inti.toast('Isi data warung utama dulu', 'err'); return; }
+    const m = Inti.modal({
+      judul: x ? 'Ubah outlet' : 'Tambah outlet',
+      isi: `
+        <div class="field"><label for="olNama">Nama outlet</label><input class="inp" id="olNama" value="${Inti.esc(x ? x.nama : '')}" placeholder="Mis. Warung Bu Sari — Cabang 2"></div>
+        <div class="field"><label for="olAlamat">Alamat / lokasi</label><textarea class="inp" id="olAlamat" rows="2" placeholder="Mis. Jl. Melati No. 12">${Inti.esc(x ? x.alamat || '' : '')}</textarea></div>
+        <div class="notis notis--biru">${Inti.ikon('info', '', 18)}<span>Setiap outlet punya catatan, menu, dan stok sendiri. Profil usaha dan nomor WhatsApp diwarisi dari outlet utama saat dibuat.</span></div>`,
+      aksi: `<button class="btn" data-tutup>Batal</button><button class="btn btn--pri" id="simpanOutlet">Simpan</button>`,
+    });
+    Inti.q('#simpanOutlet', m).addEventListener('click', () => {
+      const nama = Inti.q('#olNama', m).value.trim();
+      if (!nama) { Inti.toast('Nama outlet wajib diisi', 'err'); return; }
+      const alamat = Inti.q('#olAlamat', m).value.trim();
+      let tujuan;
+      if (x) {
+        simpanWarung({ ...x, nama, alamat });
+        tujuan = x.id;
+        catatAudit('Ubah outlet', nama);
+      } else {
+        const induk = utama.id;
+        tujuan = Data.uid('wr');
+        const menu = (utama.menu || []).map((item) => ({
+          ...item, id: Data.uid('mn'), stok: null,
+        }));
+        const baru = {
+          ...utama,
+          id: tujuan,
+          indukId: utama.indukId || induk,
+          outletId: tujuan,
+          nama,
+          alamat,
+          menu,
+          lat: null,
+          lng: null,
+          placeId: null,
+          ratingMaps: null,
+          jumlahUlasan: 0,
+        };
+        const d = db();
+        if (!Array.isArray(d.outlets)) d.outlets = [];
+        d.outlets.push(baru);
+        S.simpanSegera();
+        catatAudit('Tambah outlet', nama);
+      }
+      Inti.tutupModal();
+      pindahOutlet(tujuan);
+      Inti.toast(x ? 'Outlet diperbarui' : 'Outlet ditambahkan', 'ok');
+    });
+  };
+
+  const hapusOutlet = async (id) => {
+    const d = db();
+    if (!d.warung || id === d.warung.id) {
+      Inti.toast('Outlet utama tidak bisa dihapus', 'err');
+      return;
+    }
+    const x = (d.outlets || []).find((o) => o.id === id);
+    if (!x) return;
+    const jumlah = (d.catatan || []).filter((c) => c.outletId === id).length;
+    if (jumlah) {
+      Inti.toast(`Outlet masih punya ${jumlah} catatan. Hapus catatannya dulu.`, 'err');
+      return;
+    }
+    const ya = await Inti.konfirmasi({
+      judul: 'Hapus outlet?',
+      pesan: `${x.nama} akan dihapus dari perangkat ini. Menu dan stoknya ikut hilang.`,
+      labelYa: 'Hapus outlet', bahaya: true,
+    });
+    if (!ya) return;
+    d.outlets = (d.outlets || []).filter((o) => o.id !== id);
+    S.simpanSegera();
+    catatAudit('Hapus outlet', x.nama);
+    if (state.outletId === id) {
+      state.outletId = d.warung.id;
+      try { localStorage.setItem(KUNCI_OUTLET, state.outletId); } catch (e) { /* abaikan */ }
+    }
+    Inti.toast('Outlet dihapus', 'ok');
+    render();
+  };
+
   /* ═══════════════ TAB: WARUNG ═══════════════ */
   const renderWarung = (root) => {
     const w = warung() || { id: '', nama: '', pemilik: '', wa: '', waPengelola: '', alamat: '', jenis: '', lat: null, lng: null };
     const jumlahCatatan = catatan().length;
+    const audit = (db().audit || []).slice(0, 12);
+    const pelanggan = daftarPelanggan().slice().sort((a, b) => (Number(b.belanja) || 0) - (Number(a.belanja) || 0)).slice(0, 6);
 
     root.innerHTML = `
       <div class="card">
@@ -570,6 +1505,24 @@
       </div>
 
       <div class="card">
+        <div class="card__head"><h3>Outlet</h3><div class="card__spacer"></div><button class="btn btn--sm" id="tambahOutlet">${Inti.ikon('plus', '', 14)} Tambah</button></div>
+        <div class="card__body">
+          <p class="dim kecil" style="margin-top:0">Satu usaha, beberapa lokasi. Catatan, menu, dan stok dipisah per outlet. Pilih outlet aktif di bilah atas sebelum mencatat.</p>
+          ${semuaOutlet().map((o) => {
+            const utama = db().warung ? db().warung.id : null;
+            const jumlah = (db().catatan || []).filter((c) => (c.outletId || utama) === o.id).length;
+            return `<div class="utang-baris">
+              <div style="min-width:0"><b>${Inti.esc(o.nama || 'Outlet')}</b><div class="dim kecil">${Inti.esc(o.alamat || 'Lokasi belum diisi')} · ${jumlah} hari catatan</div></div>
+              <div class="utang-aksi">
+                ${o.id === idOutlet() ? '<span class="pill pill--hijau">Aktif</span>' : `<button class="btn btn--sm" data-pilih-outlet="${Inti.esc(o.id)}">Pilih</button>`}
+                ${o.id === utama ? '<span class="pill">Utama</span>' : `<button class="btn btn--sm btn--icon btn--dgr" data-hapus-outlet="${Inti.esc(o.id)}" aria-label="Hapus outlet">${Inti.ikon('trash', '', 13)}</button>`}
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="card">
         <div class="card__head"><h3>Data di perangkat ini</h3></div>
         <div class="card__body">
           <p class="dim kecil" style="margin-top:0">Semua catatan tersimpan di HP ini saja. Pengelola tidak dapat membuka HP Anda; Anda yang mengirim laporan lewat tab <b>Kirim</b>.</p>
@@ -580,9 +1533,36 @@
           <div class="baris-tombol">
             <button class="btn btn--sm" id="ekspor">${Inti.ikon('download', '', 14)} Cadangkan semua</button>
             <button class="btn btn--sm" id="impor">${Inti.ikon('upload', '', 14)} Pulihkan cadangan</button>
+            ${S.adaCadangan() ? `<button class="btn btn--sm" id="pulihkanCadangan">${Inti.ikon('refresh', '', 14)} Cadangan terakhir</button>` : ''}
             <button class="btn btn--sm btn--dgr" id="hapusSemua">${Inti.ikon('trash', '', 14)} Hapus semua</button>
           </div>
           <input type="file" id="fileImpor" accept="application/json" hidden>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Pelanggan &amp; loyalitas</h3><div class="card__spacer"></div><button class="btn btn--sm" id="tambahPelanggan">${Inti.ikon('plus', '', 14)} Pelanggan</button></div>
+        <div class="card__body">
+          ${pelanggan.length ? pelanggan.map((x) => `<div class="utang-baris">
+            <div style="min-width:0"><b>${Inti.esc(x.nama)}</b><div class="dim kecil">${Inti.esc(x.wa || 'tanpa WA')} · ${Inti.angka(x.kunjungan || 0)} kunjungan · ${Inti.angka(x.poin || 0)} poin</div></div>
+            <div class="utang-aksi">
+              <b>${Inti.rupiah(x.belanja || 0)}</b>
+              <button class="btn btn--sm btn--icon" data-ubah-pelanggan="${x.id}" aria-label="Ubah">${Inti.ikon('edit', '', 13)}</button>
+              <button class="btn btn--sm btn--icon btn--dgr" data-hapus-pelanggan="${x.id}" aria-label="Hapus">${Inti.ikon('trash', '', 13)}</button>
+            </div>
+          </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada pelanggan. Catat pelanggan tetap agar poin dan riwayat belanjanya terlihat.</p>'}
+          <p class="dim kecil" style="margin:9px 0 0">Poin bertambah 1 per Rp10.000 dari penjualan kasir. Bukan poin yang dikarang atau dihitung dari transaksi lama.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Log aktivitas</h3><div class="card__spacer"></div><span class="pill">${(db().audit || []).length}</span></div>
+        <div class="card__body">
+          ${audit.length ? audit.map((x) => `<div class="utang-baris">
+            <div style="min-width:0"><b>${Inti.esc(x.aksi)}</b><div class="dim kecil">${Inti.esc(x.detail || '')}${x.oleh ? ' · ' + Inti.esc(x.oleh) : ''}</div></div>
+            <span class="dim kecil" style="white-space:nowrap">${new Date(x.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+          </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada aktivitas tercatat. Perubahan penting akan muncul di sini.</p>'}
+          <p class="dim kecil" style="margin:9px 0 0">Catatan lokal untuk membantu menelusuri perubahan. Ini bukan log server dan tidak mengunci perangkat.</p>
         </div>
       </div>
 
@@ -599,6 +1579,11 @@
     `;
 
     Inti.q('#bukaSinkron', root).addEventListener('click', () => pindah('sinkron'));
+    Inti.q('#tambahOutlet', root).addEventListener('click', () => bukaOutlet());
+    Inti.qa('[data-pilih-outlet]', root).forEach((b) =>
+      b.addEventListener('click', () => pindahOutlet(b.dataset.pilihOutlet)));
+    Inti.qa('[data-hapus-outlet]', root).forEach((b) =>
+      b.addEventListener('click', () => hapusOutlet(b.dataset.hapusOutlet)));
 
     Inti.q('#ambilLokasi', root).addEventListener('click', () => {
       if (!navigator.geolocation) { Inti.toast('Perangkat tidak mendukung lokasi', 'err'); return; }
@@ -641,6 +1626,21 @@
       Inti.toast('Cadangan diunduh', 'ok');
     });
 
+    const tombolCadangan = Inti.q('#pulihkanCadangan', root);
+    if (tombolCadangan) {
+      tombolCadangan.addEventListener('click', () => {
+        try {
+          const mentah = localStorage.getItem(S.kunci + '-cadangan');
+          if (!mentah) { Inti.toast('Cadangan tidak ditemukan', 'err'); return; }
+          S.ganti(JSON.parse(mentah));
+          Inti.toast('Cadangan terakhir dipulihkan', 'ok');
+          render();
+        } catch (e) {
+          Inti.toast('Cadangan tidak dapat dibaca', 'err');
+        }
+      });
+    }
+
     const inpImpor = Inti.q('#fileImpor', root);
     Inti.q('#impor', root).addEventListener('click', () => inpImpor.click());
     inpImpor.addEventListener('change', () => {
@@ -652,6 +1652,7 @@
           const isi = JSON.parse(rd.result);
           if (!isi || !isi.meta) throw new Error('bukan berkas cadangan');
           S.ganti(isi);
+          catatAudit('Pulihkan cadangan', f.name || '');
           Inti.toast('Cadangan dipulihkan', 'ok');
           render();
         } catch (e) {
@@ -668,8 +1669,44 @@
         pesan: 'Seluruh catatan penjualan dan data warung di HP ini akan dihapus permanen.',
         labelYa: 'Ya, hapus semua', bahaya: true,
       });
-      if (ya) { S.hapusSemua(); state.draf = null; Inti.toast('Semua data dihapus', 'ok'); render(); }
+      if (ya) { S.hapusSemua(); catatAudit('Hapus semua data', 'Dari pengaturan'); state.draf = null; Inti.toast('Semua data dihapus', 'ok'); render(); }
     });
+
+    const bukaPelanggan = (id) => {
+      const x = id ? daftarPelanggan().find((p) => p.id === id) : null;
+      const modal = Inti.modal({
+        judul: x ? 'Ubah pelanggan' : 'Pelanggan baru',
+        isi: `
+          <div class="field"><label for="plNama">Nama pelanggan</label><input class="inp" id="plNama" value="${Inti.esc(x ? x.nama : '')}" placeholder="Mis. Bu Rina"></div>
+          <div class="field"><label for="plWa">Nomor WhatsApp (opsional)</label><input class="inp" id="plWa" inputmode="tel" value="${Inti.esc(x ? x.wa || '' : '')}" placeholder="0812..."></div>
+          <div class="field" style="margin-bottom:0"><label for="plKet">Catatan (opsional)</label><input class="inp" id="plKet" value="${Inti.esc(x ? x.ket || '' : '')}" placeholder="Mis. langganan nasi goreng"></div>`,
+        aksi: `<button class="btn" data-tutup>Batal</button><button class="btn btn--pri" id="simpanPelanggan">Simpan</button>`,
+      });
+      Inti.q('#simpanPelanggan', modal).addEventListener('click', () => {
+        const nama = Inti.q('#plNama', modal).value.trim();
+        if (!nama) { Inti.toast('Nama pelanggan wajib diisi', 'err'); return; }
+        const rek = { nama, wa: Inti.q('#plWa', modal).value.trim(), ket: Inti.q('#plKet', modal).value.trim() };
+        if (x) ubahPelanggan(x.id, rek); else tambahPelanggan(rek);
+        Inti.tutupModal();
+        Inti.toast(x ? 'Pelanggan diperbarui' : 'Pelanggan disimpan', 'ok');
+        render();
+      });
+    };
+
+    Inti.q('#tambahPelanggan', root).addEventListener('click', () => bukaPelanggan());
+    Inti.qa('[data-ubah-pelanggan]', root).forEach((b) =>
+      b.addEventListener('click', () => bukaPelanggan(b.dataset.ubahPelanggan)));
+    Inti.qa('[data-hapus-pelanggan]', root).forEach((b) =>
+      b.addEventListener('click', async () => {
+        const x = daftarPelanggan().find((p) => p.id === b.dataset.hapusPelanggan);
+        if (!x) return;
+        const ya = await Inti.konfirmasi({
+          judul: 'Hapus pelanggan?',
+          pesan: x.nama + ' akan dihapus. Riwayat penjualan tetap tersimpan.',
+          labelYa: 'Hapus', bahaya: true,
+        });
+        if (ya) { hapusPelanggan(x.id); Inti.toast('Pelanggan dihapus', 'ok'); render(); }
+      }));
   };
 
   /* ═══════════════ TAB: PESANAN ═══════════════ */
@@ -778,8 +1815,74 @@
     const w = warung() || {};
     const menu = Array.isArray(w.menu) ? w.menu : [];
     const b = w.bayar || { bank: '', nomor: '', atasNama: '', tautan: '', qris: '' };
+    const rendah = stokRendah();
+    const terlacak = menu.filter(stokTerlacak).length;
+    const logStok = (db().stokLog || []).slice(0, 8);
+    const pemasok = daftarPemasok();
+    const pembelian = (db().pembelian || []).slice(0, 5);
+    const restock = saranRestock();
 
     root.innerHTML = `
+      <div class="card">
+        <div class="card__head"><h3>Stok &amp; inventaris</h3></div>
+        <div class="card__body">
+          <div class="stok-grid">
+            <div><span>Menu dilacak</span><b>${terlacak}/${menu.length}</b></div>
+            <div><span>Nilai stok</span><b>${Inti.rupiah(nilaiInventaris())}</b></div>
+            <div><span>Menipis</span><b>${rendah.length}</b></div>
+          </div>
+          ${rendah.length ? `<div class="notis notis--kuning" style="margin:12px 0 0">
+            ${Inti.ikon('alert', '', 18)}
+            <span><b>Stok menipis:</b> ${Inti.esc(rendah.slice(0, 4).map((m) => m.nama).join(', '))}${rendah.length > 4 ? ', …' : ''}.</span>
+          </div>` : ''}
+          ${logStok.length ? `<details class="stok-log" style="margin-top:12px">
+            <summary>Riwayat stok terakhir (${logStok.length})</summary>
+            <div style="margin-top:8px">
+              ${logStok.map((x) => `<div class="kv"><span class="kv__k">${Inti.esc(x.nama || '—')} · ${new Date(x.tgl).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}</span><span class="kv__v">${x.jenis === 'masuk' ? '+' : x.jenis === 'keluar' ? '−' : '='}${Number(x.jumlah) || 0} → ${Number(x.stok) || 0}</span></div>`).join('')}
+            </div>
+          </details>` : terlacak
+            ? `<p class="dim kecil" style="margin:12px 0 0">Belum ada perubahan stok tercatat. Penjualan akan muncul di sini.</p>`
+            : `<p class="dim kecil" style="margin:12px 0 0">Stok belum diatur. Tekan <b>Atur stok</b> pada item untuk mulai melacak.</p>`}
+        </div>
+      </div>
+
+      ${restock.length ? `
+      <div class="card">
+        <div class="card__head"><h3>Perlu restock</h3><div class="card__spacer"></div><span class="pill">${restock.length} item</span></div>
+        <div class="card__body">
+          ${restock.slice(0, 6).map((x) => `<div class="utang-baris">
+            <div style="min-width:0"><b>${Inti.esc(x.menu.nama)}</b><div class="dim kecil">stok ${Number(x.menu.stok) || 0} · min ${Number(x.menu.stokMin) || 0}</div></div>
+            <div class="utang-aksi"><b>+${x.saran}</b><button class="btn btn--sm" data-restock="${x.menu.id}">${Inti.ikon('plus', '', 13)} Beli</button></div>
+          </div>`).join('')}
+          <p class="dim kecil" style="margin:9px 0 0">Saran jumlah hanya dari stok minimum. Sesuaikan dengan ruang penyimpanan dan penjualan.</p>
+        </div>
+      </div>` : ''}
+
+      <div class="card">
+        <div class="card__head"><h3>Pemasok</h3><div class="card__spacer"></div><button class="btn btn--sm" id="tambahPemasok">${Inti.ikon('plus', '', 14)} Pemasok</button></div>
+        <div class="card__body">
+          ${pemasok.length ? pemasok.map((x) => `<div class="utang-baris">
+            <div style="min-width:0"><b>${Inti.esc(x.nama)}</b><div class="dim kecil">${Inti.esc(x.wa || 'tanpa WA')}${x.alamat ? ' · ' + Inti.esc(x.alamat) : ''}</div></div>
+            <div class="utang-aksi">
+              ${x.wa ? `<button class="btn btn--sm" data-wa-pemasok="${x.id}">WA</button>` : ''}
+              <button class="btn btn--sm btn--icon" data-ubah-pemasok="${x.id}" aria-label="Ubah">${Inti.ikon('edit', '', 13)}</button>
+              <button class="btn btn--sm btn--icon btn--dgr" data-hapus-pemasok="${x.id}" aria-label="Hapus">${Inti.ikon('trash', '', 13)}</button>
+            </div>
+          </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada pemasok. Catat nama dan nomor WA agar mudah memesan ulang.</p>'}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Pembelian terakhir</h3><div class="card__spacer"></div><button class="btn btn--sm" id="catatPembelian" ${menu.length ? '' : 'disabled'}>${Inti.ikon('plus', '', 14)} Pembelian</button></div>
+        <div class="card__body">
+          ${pembelian.length ? pembelian.map((x) => `<div class="utang-baris">
+            <div style="min-width:0"><b>${Inti.esc(x.nama)}</b><div class="dim kecil">${Inti.tglID(x.tgl)} · ${Inti.esc(x.pemasokNama || 'tanpa pemasok')} · ${x.jumlah} × ${Inti.rupiah(x.hargaBeli)}</div></div>
+            <b>${Inti.rupiah(x.total)}</b>
+          </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada pembelian. Pembelian menambah stok dan mencatat harga beli terakhir.</p>'}
+          <p class="dim kecil" style="margin:9px 0 0">Nilai pembelian tidak otomatis masuk pengeluaran harian agar tidak dihitung dua kali.</p>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card__head"><h3>Daftar makanan &amp; minuman</h3></div>
         <div class="card__body">
@@ -823,13 +1926,59 @@
         </div>
       </div>`;
 
+    const bukaStok = (i) => {
+      const m = menu[i];
+      if (!m) return;
+      const sekarang = stokTerlacak(m) ? Number(m.stok) : 0;
+      const modal = Inti.modal({
+        judul: 'Atur stok — ' + (m.nama || 'item'),
+        isi: `
+          <p class="teks-biasa">Stok sekarang: <b>${sekarang}</b> ${Inti.esc(m.satuan || '')}</p>
+          <div class="field">
+            <label for="stokJenis">Jenis perubahan</label>
+            <select class="inp" id="stokJenis">
+              <option value="opname">Sesuaikan (isi stok akhir)</option>
+              <option value="masuk">Stok masuk (belanja/tambahan)</option>
+              <option value="keluar">Stok keluar (rusak/hilang)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="stokJumlah">Jumlah</label>
+            <input class="inp" id="stokJumlah" inputmode="numeric" placeholder="${sekarang}" value="${sekarang}">
+            <span class="hint">Untuk "Sesuaikan", isi jumlah stok yang benar-benar ada.</span>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="stokKet">Catatan (opsional)</label>
+            <input class="inp" id="stokKet" placeholder="Mis. belanja pasar, rusak, opname">
+          </div>`,
+        aksi: `<button class="btn" data-tutup>Batal</button><button class="btn btn--pri" id="simpanStok">Simpan stok</button>`,
+      });
+      Inti.q('#simpanStok', modal).addEventListener('click', () => {
+        const jenis = Inti.q('#stokJenis', modal).value;
+        const jumlah = Number(Inti.q('#stokJumlah', modal).value.replace(/[^0-9]/g, '')) || 0;
+        const ket = Inti.q('#stokKet', modal).value.trim();
+        if (!ubahStok(m, jenis, jumlah, ket)) return;
+        Inti.tutupModal();
+        Inti.toast('Stok diperbarui', 'ok');
+        render();
+      });
+    };
+
     const gambarItem = () => {
       const wadah = Inti.q('#daftarMenu', root);
       if (!menu.length) {
         wadah.innerHTML = `<p class="dim kecil">Belum ada item. Tekan "Tambah item".</p>`;
         return;
       }
-      wadah.innerHTML = menu.map((m, i) => `
+      wadah.innerHTML = menu.map((m, i) => {
+        const stok = stokTerlacak(m) ? Number(m.stok) : null;
+        const min = Number(m.stokMin) || 0;
+        const status = stok === null
+          ? `<span class="pill">Belum diatur</span>`
+          : stok <= min
+            ? `<span class="badge badge--merah">Menipis</span>`
+            : `<span class="pill pill--hijau">Aman</span>`;
+        return `
         <div class="field" data-baris="${i}" style="border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:9px">
           <div class="baris-tombol" style="margin-bottom:8px">
             <input class="inp" data-f="nama" value="${Inti.esc(m.nama)}" placeholder="Nama makanan">
@@ -842,16 +1991,35 @@
             </select>
             <input class="inp" data-f="ket" value="${Inti.esc(m.ket || '')}" placeholder="Keterangan (opsional)">
           </div>
-        </div>`).join('');
+          <div class="stok-baris">
+            ${status}
+            <span class="dim kecil">Stok: <b>${stok === null ? '—' : stok}</b> ${Inti.esc(m.satuan || '')}${stok === null ? '' : ` · min ${min}`}</span>
+            <button class="btn btn--sm" data-stok-menu="${i}">${Inti.ikon('box', '', 14)} Atur stok</button>
+          </div>
+          <details class="stok-edit">
+            <summary>Harga beli, batas minimum &amp; satuan</summary>
+            <div class="baris-tombol" style="margin-top:8px">
+              <label class="mini">Harga beli<input class="inp" data-f="hargaBeli" inputmode="numeric" value="${Number(m.hargaBeli) || 0}"></label>
+              <label class="mini">Stok minimum<input class="inp" data-f="stokMin" inputmode="numeric" value="${min}"></label>
+              <label class="mini">Satuan<input class="inp" data-f="satuan" value="${Inti.esc(m.satuan || '')}" placeholder="porsi"></label>
+            </div>
+          </details>
+        </div>`;
+      }).join('');
 
       Inti.qa('[data-baris]', wadah).forEach((baris) => {
         const i = Number(baris.dataset.baris);
         Inti.qa('[data-f]', baris).forEach((inp) =>
           inp.addEventListener('input', () => {
             const f = inp.dataset.f;
-            menu[i][f] = f === 'harga' ? Number(String(inp.value).replace(/[^0-9]/g, '')) || 0 : inp.value;
+            menu[i][f] = ['harga', 'hargaBeli', 'stokMin'].includes(f)
+              ? Number(String(inp.value).replace(/[^0-9]/g, '')) || 0
+              : inp.value;
+            jadwalSimpanMenu();
           }));
       });
+      Inti.qa('[data-stok-menu]', wadah).forEach((b) =>
+        b.addEventListener('click', () => bukaStok(Number(b.dataset.stokMenu))));
       Inti.qa('[data-hapus-menu]', wadah).forEach((b) =>
         b.addEventListener('click', () => {
           menu.splice(Number(b.dataset.hapusMenu), 1);
@@ -869,8 +2037,15 @@
       }
     };
 
+    let timerMenu = null;
+    const jadwalSimpanMenu = () => {
+      clearTimeout(timerMenu);
+      timerMenu = setTimeout(simpanMenu, 450);
+    };
+
     Inti.q('#tambahMenu', root).addEventListener('click', () => {
-      menu.push({ id: Data.uid('mn'), nama: '', harga: 0, kategori: 'Makanan', ket: '', foto: null });
+      menu.push({ id: Data.uid('mn'), nama: '', harga: 0, kategori: 'Makanan', ket: '', foto: null,
+        stok: null, stokMin: 0, hargaBeli: 0, satuan: '' });
       simpanMenu();
       gambarItem();
       const inp = Inti.qa('[data-baris] [data-f="nama"]', root).pop();
@@ -909,6 +2084,101 @@
       rd.readAsDataURL(f);
     });
 
+    const bukaPemasok = (id) => {
+      const p = id ? pemasok.find((x) => x.id === id) : null;
+      const modal = Inti.modal({
+        judul: p ? 'Ubah pemasok' : 'Pemasok baru',
+        isi: `
+          <div class="field"><label for="psNama">Nama pemasok</label><input class="inp" id="psNama" value="${Inti.esc(p ? p.nama : '')}" placeholder="Mis. Toko Sembako Jaya"></div>
+          <div class="field"><label for="psWa">Nomor WhatsApp</label><input class="inp" id="psWa" inputmode="tel" value="${Inti.esc(p ? p.wa || '' : '')}" placeholder="0812..."></div>
+          <div class="field"><label for="psAlamat">Alamat (opsional)</label><input class="inp" id="psAlamat" value="${Inti.esc(p ? p.alamat || '' : '')}" placeholder="Pasar / jalan"></div>
+          <div class="field" style="margin-bottom:0"><label for="psKet">Catatan (opsional)</label><input class="inp" id="psKet" value="${Inti.esc(p ? p.ket || '' : '')}" placeholder="Mis. langganan telur"></div>`,
+        aksi: `<button class="btn" data-tutup>Batal</button><button class="btn btn--pri" id="simpanPemasok">Simpan</button>`,
+      });
+      Inti.q('#simpanPemasok', modal).addEventListener('click', () => {
+        const nama = Inti.q('#psNama', modal).value.trim();
+        if (!nama) { Inti.toast('Nama pemasok wajib diisi', 'err'); return; }
+        const rek = {
+          nama,
+          wa: Inti.q('#psWa', modal).value.trim(),
+          alamat: Inti.q('#psAlamat', modal).value.trim(),
+          ket: Inti.q('#psKet', modal).value.trim(),
+        };
+        if (p) ubahPemasok(p.id, rek); else tambahPemasok(rek);
+        Inti.tutupModal();
+        Inti.toast(p ? 'Pemasok diperbarui' : 'Pemasok disimpan', 'ok');
+        render();
+      });
+    };
+
+    const bukaPembelian = (menuId) => {
+      const awal = menu.find((x) => x.id === menuId) || menu[0];
+      if (!awal) { Inti.toast('Tambahkan menu dulu', 'err'); return; }
+      const modal = Inti.modal({
+        judul: 'Catat pembelian',
+        isi: `
+          <div class="field"><label for="beliMenu">Barang</label><select class="inp" id="beliMenu">
+            ${menu.map((m) => `<option value="${m.id}" ${m.id === awal.id ? 'selected' : ''}>${Inti.esc(m.nama || 'Tanpa nama')}</option>`).join('')}
+          </select></div>
+          <div class="field"><label for="beliJumlah">Jumlah masuk</label><input class="inp" id="beliJumlah" inputmode="numeric" value="1"></div>
+          <div class="field"><label for="beliHarga">Harga beli per satuan</label><div class="inp--gabung inp"><span>Rp</span><input class="inp" id="beliHarga" inputmode="numeric" value="${formatUang(Number(awal.hargaBeli) || 0)}"></div></div>
+          <div class="field"><label for="beliPemasok">Pemasok (opsional)</label><select class="inp" id="beliPemasok">
+            <option value="">Tanpa pemasok</option>
+            ${pemasok.map((x) => `<option value="${x.id}">${Inti.esc(x.nama)}</option>`).join('')}
+          </select></div>
+          <div class="field"><label for="beliTgl">Tanggal</label><input class="inp" type="date" id="beliTgl" value="${Inti.hariIni()}"></div>
+          <div class="field" style="margin-bottom:0"><label for="beliKet">Catatan (opsional)</label><input class="inp" id="beliKet" placeholder="Mis. belanja pasar pagi"></div>`,
+        aksi: `<button class="btn" data-tutup>Batal</button><button class="btn btn--pri" id="simpanPembelian">Simpan pembelian</button>`,
+      });
+      pasangUang(Inti.q('#beliHarga', modal));
+      Inti.q('#beliMenu', modal).addEventListener('change', () => {
+        const m = menu.find((x) => x.id === Inti.q('#beliMenu', modal).value);
+        if (m) Inti.q('#beliHarga', modal).value = formatUang(Number(m.hargaBeli) || 0);
+      });
+      Inti.q('#simpanPembelian', modal).addEventListener('click', () => {
+        const mid = Inti.q('#beliMenu', modal).value;
+        const m = menu.find((x) => x.id === mid);
+        const jumlah = Math.max(1, Number(String(Inti.q('#beliJumlah', modal).value).replace(/[^0-9]/g, '')) || 0);
+        const hargaBeli = bacaUang(Inti.q('#beliHarga', modal));
+        const pid = Inti.q('#beliPemasok', modal).value;
+        const ps = pemasok.find((x) => x.id === pid);
+        if (!m) { Inti.toast('Barang tidak ditemukan', 'err'); return; }
+        const ok = catatPembelian({
+          id: Data.uid('pb'), tgl: Inti.q('#beliTgl', modal).value || Inti.hariIni(),
+          menuId: mid, nama: m.nama, jumlah, hargaBeli,
+          pemasokId: pid, pemasokNama: ps ? ps.nama : '',
+          ket: Inti.q('#beliKet', modal).value.trim(),
+        });
+        if (!ok) { Inti.toast('Pembelian gagal disimpan', 'err'); return; }
+        Inti.tutupModal();
+        Inti.toast('Pembelian disimpan, stok bertambah', 'ok');
+        render();
+      });
+    };
+
+    Inti.q('#tambahPemasok', root).addEventListener('click', () => bukaPemasok());
+    Inti.q('#catatPembelian', root).addEventListener('click', () => bukaPembelian());
+    Inti.qa('[data-restock]', root).forEach((b) =>
+      b.addEventListener('click', () => bukaPembelian(b.dataset.restock)));
+    Inti.qa('[data-ubah-pemasok]', root).forEach((b) =>
+      b.addEventListener('click', () => bukaPemasok(b.dataset.ubahPemasok)));
+    Inti.qa('[data-wa-pemasok]', root).forEach((b) =>
+      b.addEventListener('click', () => {
+        const p = pemasok.find((x) => x.id === b.dataset.waPemasok);
+        if (p) Inti.bukaWA(p.wa, 'Halo ' + p.nama + ', saya dari ' + ((warung() || {}).nama || 'warung') + '.');
+      }));
+    Inti.qa('[data-hapus-pemasok]', root).forEach((b) =>
+      b.addEventListener('click', async () => {
+        const p = pemasok.find((x) => x.id === b.dataset.hapusPemasok);
+        if (!p) return;
+        const ya = await Inti.konfirmasi({
+          judul: 'Hapus pemasok?',
+          pesan: p.nama + ' akan dihapus. Riwayat pembelian tetap tersimpan.',
+          labelYa: 'Hapus', bahaya: true,
+        });
+        if (ya) { hapusPemasok(p.id); Inti.toast('Pemasok dihapus', 'ok'); render(); }
+      }));
+
     gambarItem();
   };
 
@@ -928,9 +2198,8 @@
   // cara pembayaran, dan itu tetap perlu sampai ke situs agar QR pelanggan
   // menampilkan menu terbaru.
   const laporanSinkron = () => {
-    const w = warung();
-    if (!w) return null;
-    return Data.buatLaporan(w, catatan());
+    const w = profilLaporan();
+    return w ? Data.buatLaporan(w, catatan()) : null;
   };
 
   const renderSinkron = (root) => {
@@ -949,6 +2218,11 @@
             <label for="kunciSinkron">Kunci kirim (KUNCI_TULIS dari pengelola)</label>
             <input id="kunciSinkron" type="password" placeholder="Dari pengelola" value="${Inti.esc(s.kunci)}">
             <div class="dim" style="font-size:12px;margin-top:4px">Kunci ini hanya untuk mengirim. Pengelola memegang kunci lain untuk membaca.</div>
+          </div>
+          <div class="bidang">
+            <label for="tenantSinkron">ID tenant (opsional)</label>
+            <input id="tenantSinkron" placeholder="mis. warung-bu-sari" value="${Inti.esc(s.tenant || '')}">
+            <div class="dim" style="font-size:12px;margin-top:4px">Isi bila pengelola memberi ID tenant. Kosongkan untuk server lama.</div>
           </div>
           <div class="baris-tombol">
             <button class="btn btn--pri" id="simpanSinkron">${Inti.ikon('save')} Simpan</button>
@@ -977,6 +2251,7 @@
       Sinkron.simpanSetelan({
         alamat: Inti.q('#alamatSinkron', root).value,
         kunci: Inti.q('#kunciSinkron', root).value,
+        tenant: Inti.q('#tenantSinkron', root).value,
       });
       Inti.toast('Setelan sinkron disimpan', 'ok');
       render();
@@ -986,6 +2261,7 @@
       Sinkron.simpanSetelan({
         alamat: Inti.q('#alamatSinkron', root).value,
         kunci: Inti.q('#kunciSinkron', root).value,
+        tenant: Inti.q('#tenantSinkron', root).value,
       });
       tulisStatus('Menghubungi server…');
       try {
@@ -1050,6 +2326,7 @@
         aksi: '<button class="btn btn--pri" onclick="location.reload()">Muat ulang</button>',
       })}</div></div>`;
     }
+    gambarPemilihOutlet();
     bangunTabbar();
     window.scrollTo(0, 0);
   };
@@ -1073,12 +2350,17 @@
 
   // Dipanggil hanya setelah pengguna berhasil masuk.
   const jalan = () => {
+    window.addEventListener('wgd-penyimpanan-gagal', () => {
+      Inti.toast('Penyimpanan perangkat penuh. Cadangkan data lalu hapus foto lama.', 'err');
+    });
     S.load();
     Inti.q('#btnBantuan').innerHTML = Inti.ikon('info', '', 16);
     Inti.q('#btnBantuan').addEventListener('click', bantuan);
     const tombolAkun = Inti.q('#btnAkun');
     tombolAkun.innerHTML = Inti.ikon('users', '', 16);
     tombolAkun.addEventListener('click', () => Masuk.panelAkun('pemilik'));
+    const pemilihOutlet = Inti.q('#outletAktif');
+    if (pemilihOutlet) pemilihOutlet.addEventListener('change', () => pindahOutlet(pemilihOutlet.value));
     muatDraf(state.tgl);
     state.draf._tgl = state.tgl;
     // Kunjungan pertama: arahkan ke pengisian data warung.
@@ -1086,7 +2368,8 @@
     render();
 
     // Kirim otomatis ke server sinkron (bila pengelola memberi alamat).
-    Sinkron.pasangAutoKirim(laporanSinkron);
+    Sinkron.aturPeran('pemilik');
+    autoKirim = Sinkron.pasangAutoKirim(laporanSinkron);
 
     // Pesanan masuk + notifikasi pembayaran. Saat pesanan baru tiba,
     // tabbar digambar ulang supaya lencananya ikut muncul.

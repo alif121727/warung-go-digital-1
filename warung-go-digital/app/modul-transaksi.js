@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════
    modul-transaksi.js — Transaksi & Pembayaran
-   Tagihan paket sekali bayar dan langganan bulanan, pencatatan
+   Tagihan paket 30 hari dan perpanjangan, pencatatan
    pembayaran (QRIS, transfer, tunai), serta kuitansi.
    ══════════════════════════════════════════════════════════ */
 
@@ -106,8 +106,8 @@
           <div class="toolbar__spacer"></div>
           <select class="sel" id="fJenis" style="width:auto">
             <option value="">Semua jenis</option>
-            <option value="paket" ${saring.jenis === 'paket' ? 'selected' : ''}>Paket (sekali bayar)</option>
-            <option value="langganan" ${saring.jenis === 'langganan' ? 'selected' : ''}>Langganan bulanan</option>
+            <option value="paket" ${saring.jenis === 'paket' ? 'selected' : ''}>Paket 30 hari</option>
+            <option value="langganan" ${saring.jenis === 'langganan' ? 'selected' : ''}>Perpanjangan 30 hari</option>
           </select>
           <select class="sel" id="fPeriode" style="width:auto">
             <option value="">Semua periode</option>
@@ -189,12 +189,12 @@
           </div>
           <div class="field"><label>Jenis</label>
             <select class="sel" id="t-jenis">
-              <option value="paket" ${n.jenis === 'paket' ? 'selected' : ''}>Paket (sekali bayar)</option>
-              <option value="langganan" ${n.jenis === 'langganan' ? 'selected' : ''}>Langganan bulanan</option>
+              <option value="paket" ${n.jenis === 'paket' ? 'selected' : ''}>Paket 30 hari</option>
+              <option value="langganan" ${n.jenis === 'langganan' ? 'selected' : ''}>Perpanjangan 30 hari</option>
             </select>
           </div>
           <div class="field"><label>Jumlah (Rp)</label><input class="inp" id="t-jumlah" type="number" value="${n.jumlah}"></div>
-          <div class="field full"><label>Keterangan</label><input class="inp" id="t-item" value="${UI.esc(n.item)}" placeholder="Langganan bulanan November 2026"></div>
+          <div class="field full"><label>Keterangan</label><input class="inp" id="t-item" value="${UI.esc(n.item)}" placeholder="Perpanjangan Premium November 2026"></div>
           <div class="field"><label>Metode</label>
             <select class="sel" id="t-metode">${['QRIS', 'Transfer', 'Tunai', 'E-Wallet'].map((m) => `<option ${n.metode === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
           </div>
@@ -204,7 +204,7 @@
           <div class="field full"><label>Tanggal</label><input class="inp" id="t-tgl" type="date" value="${new Date(n.tgl).toISOString().slice(0, 10)}"></div>
         </div>
         <div class="note note--info" style="margin-top:14px">${UI.icon('info')}
-          <span>Jumlah otomatis mengikuti paket warung: Hemat Rp 35.000 / Plus Rp 100.000 (sekali bayar), langganan Rp 15.000 per bulan.</span>
+          <span>Jumlah otomatis mengikuti paket warung: Hemat Rp 10.000, Premium Rp 45.000, Platinum Rp 90.000 — masing-masing untuk 30 hari. Perpanjangan memakai harga yang sama.</span>
         </div>`,
       kaki: `<button class="btn" data-tutup>Batal</button><div class="spacer"></div><button class="btn btn--pri" id="t-simpan">${UI.icon('save')} Simpan</button>`,
       onBuka: (box) => {
@@ -215,8 +215,8 @@
           const h = Store.HARGA[w.paket] || { sekali: 0, bulanan: 0 };
           UI.q('#t-jumlah', box).value = jenis === 'paket' ? h.sekali : h.bulanan;
           UI.q('#t-item', box).value = jenis === 'paket'
-            ? `Paket ${w.paket} (sekali bayar)`
-            : `Langganan bulanan ${Store.labelPeriode(Store.periodeDari(new Date()))}`;
+            ? `Paket ${w.paket} (30 hari)`
+            : `Perpanjangan ${w.paket} ${Store.labelPeriode(Store.periodeDari(new Date()))}`;
         };
         UI.q('#t-warung', box).addEventListener('change', pilihWarung);
         UI.q('#t-jenis', box).addEventListener('change', pilihWarung);

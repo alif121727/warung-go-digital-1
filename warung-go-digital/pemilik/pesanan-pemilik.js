@@ -33,7 +33,19 @@ const PesananPemilik = (() => {
 
   const warungId = () => {
     const d = Data.buatPenyimpanan('wgd-pemilik-v1').load();
+    let aktif = '';
+    try { aktif = String(localStorage.getItem('wgd-pemilik-outlet-v1') || ''); } catch (e) { /* abaikan */ }
+    if (aktif) {
+      if (d.warung && d.warung.id === aktif) return aktif;
+      const o = (d.outlets || []).find((x) => x.id === aktif);
+      if (o) return o.id;
+    }
     return (d.warung && d.warung.id) || '';
+  };
+
+  const untukOutletAktif = () => {
+    const id = warungId();
+    return daftar.filter((p) => !id || !p.warungId || p.warungId === id);
   };
 
   /* ── Tarik pesanan dari server ────────────────────────── */
@@ -66,6 +78,7 @@ const PesananPemilik = (() => {
     if (typeof Bunyi === 'undefined') return;
     for (const p of daftar) {
       if (yangDibunyikan.has(p.id)) continue;
+      if (p.warungId && p.warungId !== warungId()) continue;
       yangDibunyikan.add(p.id);
       // Hanya bunyikan pesanan yang benar-benar baru (bukan dari muat awal).
       if (Date.now() - new Date(p.diterima || p.dibuat).getTime() > 5 * 60000) continue;
@@ -123,12 +136,12 @@ const PesananPemilik = (() => {
 
   /* ── Ringkasan untuk lencana tab ──────────────────────── */
   const perluPerhatian = () =>
-    daftar.filter((p) => p.status === 'menunggu' || p.status === 'dibayar-klaim').length;
+    untukOutletAktif().filter((p) => p.status === 'menunggu' || p.status === 'dibayar-klaim').length;
 
   const belumBayarLewatBatas = () =>
-    daftar.filter((p) => Pesanan.lewatBatas(p)).length;
+    untukOutletAktif().filter((p) => Pesanan.lewatBatas(p)).length;
 
-  const semua = () => daftar;
+  const semua = () => untukOutletAktif();
   const setDaftar = (a) => { daftar = a; tulis(daftar); };
 
   return {
