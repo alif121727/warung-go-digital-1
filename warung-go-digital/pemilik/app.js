@@ -10,9 +10,17 @@
   'use strict';
 
   const S = Data.buatPenyimpanan('wgd-pemilik-v1');
+  const KUNCI_OUTLET = 'wgd-pemilik-outlet-v1';
+
+  const outletTersimpan = () => {
+    try { return String(localStorage.getItem(KUNCI_OUTLET) || ''); } catch (e) { return ''; }
+  };
+
+  let autoKirim = null;
 
   const state = {
     tab: 'catat',
+    outletId: outletTersimpan(),
     tgl: Inti.hariIni(),
     draf: null,
     keranjang: [],
@@ -26,10 +34,60 @@
 
   /* ── Bantuan data ─────────────────────────────────────── */
   const db = () => S.load();
-  const warung = () => db().warung || null;
-  const catatan = () => db().catatan || [];
 
-  const simpanWarung = (w) => { const d = db(); d.warung = w; S.simpanSegera(); };
+  // Outlet utama tetap di `warung` agar data lama dan cadangan lama tetap
+  // terbaca. Outlet tambahan ada di `outlets`; keduanya diperlakukan sama
+  // oleh seluruh modul lewat `warung()`.
+  const semuaOutlet = () => {
+    const d = db();
+    const daftar = [];
+    if (d.warung) daftar.push(d.warung);
+    for (const o of d.outlets || []) {
+      if (o && o.id && !daftar.some((x) => x.id === o.id)) daftar.push(o);
+    }
+    return daftar;
+  };
+
+  const warung = () => {
+    const daftar = semuaOutlet();
+    if (!daftar.length) return null;
+    const id = state.outletId || daftar[0].id;
+    return daftar.find((o) => o.id === id) || daftar[0];
+  };
+
+  const idOutlet = () => {
+    const w = warung();
+    return w ? w.id : '';
+  };
+
+  const profilLaporan = (w = warung()) => {
+    if (!w) return null;
+    const induk = (db().warung && db().warung.id) || w.id;
+    return { ...w, indukId: induk, outletId: w.id };
+  };
+
+  const catatan = () => {
+    const d = db();
+    const w = warung();
+    if (!w) return [];
+    const utama = d.warung ? d.warung.id : null;
+    return (d.catatan || []).filter((c) => (c.outletId || utama) === w.id);
+  };
+
+  const simpanWarung = (w) => {
+    if (!w || !w.id) return;
+    const d = db();
+    const lama = semuaOutlet().find((o) => o.id === w.id) || {};
+    const gabung = { ...lama, ...w };
+    if (!d.warung || gabung.id === d.warung.id) {
+      d.warung = gabung;
+    } else {
+      if (!Array.isArray(d.outlets)) d.outlets = [];
+      const i = d.outlets.findIndex((o) => o.id === gabung.id);
+      if (i >= 0) d.outlets[i] = gabung; else d.outlets.push(gabung);
+    }
+    S.simpanSegera();
+  };
 
   const pelaku = () => {
     try {
@@ -50,17 +108,25 @@
   // Simpan catatan satu hari; tanggal yang sama ditimpa.
   const simpanCatatan = (rek) => {
     const d = db();
-    const lama = (d.catatan || []).find((c) => c.tgl === rek.tgl) || null;
-    const lain = (d.catatan || []).filter((c) => c.tgl !== rek.tgl);
-    d.catatan = Data.urut([...lain, rek]);
+    const w = warung();
+    if (!w) return;
+    const utama = d.warung ? d.warung.id : null;
+    const sama = (c) => c.tgl === rek.tgl && (c.outletId || utama) === w.id;
+    const lama = (d.catatan || []).find(sama) || null;
+    const lain = (d.catatan || []).filter((c) => !sama(c));
+    d.catatan = Data.urut([...lain, { ...rek, outletId: w.id }]);
     terapkanStok(lama ? lama.item : [], rek.item, rek.tgl);
     S.simpanSegera();
   };
 
   const hapusCatatan = (tgl) => {
     const d = db();
-    const lama = (d.catatan || []).find((c) => c.tgl === tgl) || null;
-    d.catatan = (d.catatan || []).filter((c) => c.tgl !== tgl);
+    const w = warung();
+    if (!w) return;
+    const utama = d.warung ? d.warung.id : null;
+    const sama = (c) => c.tgl === tgl && (c.outletId || utama) === w.id;
+    const lama = (d.catatan || []).find(sama) || null;
+    d.catatan = (d.catatan || []).filter((c) => !sama(c));
     if (lama) terapkanStok(lama.item, [], tgl);
     catatAudit('Hapus catatan', 'Tanggal ' + Inti.tglID(tgl));
     S.simpanSegera();
@@ -1187,7 +1253,7 @@
           <button class="btn btn--wa" id="wa" style="flex:1" ${ada ? '' : 'disabled'}>${Inti.ikon('whatsapp')} Kirim lewat WhatsApp</button>`;
         const unduh = Inti.q('#unduh', root);
         if (unduh) unduh.addEventListener('click', () => {
-          Inti.unduh(Data.namaBerkasLaporan(w), Data.teksLaporan(w, pakai), 'application/json');
+          Inti.unduh(Data.namaBerkasLaporan(w), Data.teksLaporan(profilLaporan(w), pakai), 'application/json');
           const d = db();
           d.meta = { ...(d.meta || {}), terkirim: new Date().toISOString() };
           S.simpanSegera();
@@ -1278,6 +1344,118 @@
     return baris.filter((b) => b !== '').join('\n');
   };
 
+  /* ── Outlet ───────────────────────────────────────────── */
+  const gambarPemilihOutlet = () => {
+    const sel = Inti.q('#outletAktif');
+    if (!sel) return;
+    const daftar = semuaOutlet();
+    sel.hidden = daftar.length < 2;
+    sel.innerHTML = daftar.map((o) =>
+      `<option value="${Inti.esc(o.id)}">${Inti.esc(o.nama || 'Outlet')}</option>`).join('');
+    if (daftar.length) sel.value = idOutlet();
+  };
+
+  const pindahOutlet = (id) => {
+    if (!semuaOutlet().some((o) => o.id === id)) return;
+    state.outletId = id;
+    try { localStorage.setItem(KUNCI_OUTLET, id); } catch (e) { /* abaikan */ }
+    state.draf = null;
+    state.keranjang = [];
+    state.kasirDiskon = 0;
+    state.kasirBayar = 0;
+    if (state.tab === 'catat') {
+      muatDraf(state.tgl);
+      state.draf._tgl = state.tgl;
+    }
+    render();
+    if (autoKirim) autoKirim.jadwalkan();
+    if (typeof PesananPemilik !== 'undefined') PesananPemilik.tarik();
+  };
+
+  const bukaOutlet = (id) => {
+    const daftar = semuaOutlet();
+    const x = id ? daftar.find((o) => o.id === id) : null;
+    const utama = db().warung;
+    if (!x && !utama) { Inti.toast('Isi data warung utama dulu', 'err'); return; }
+    const m = Inti.modal({
+      judul: x ? 'Ubah outlet' : 'Tambah outlet',
+      isi: `
+        <div class="field"><label for="olNama">Nama outlet</label><input class="inp" id="olNama" value="${Inti.esc(x ? x.nama : '')}" placeholder="Mis. Warung Bu Sari — Cabang 2"></div>
+        <div class="field"><label for="olAlamat">Alamat / lokasi</label><textarea class="inp" id="olAlamat" rows="2" placeholder="Mis. Jl. Melati No. 12">${Inti.esc(x ? x.alamat || '' : '')}</textarea></div>
+        <div class="notis notis--biru">${Inti.ikon('info', '', 18)}<span>Setiap outlet punya catatan, menu, dan stok sendiri. Profil usaha dan nomor WhatsApp diwarisi dari outlet utama saat dibuat.</span></div>`,
+      aksi: `<button class="btn" data-tutup>Batal</button><button class="btn btn--pri" id="simpanOutlet">Simpan</button>`,
+    });
+    Inti.q('#simpanOutlet', m).addEventListener('click', () => {
+      const nama = Inti.q('#olNama', m).value.trim();
+      if (!nama) { Inti.toast('Nama outlet wajib diisi', 'err'); return; }
+      const alamat = Inti.q('#olAlamat', m).value.trim();
+      let tujuan;
+      if (x) {
+        simpanWarung({ ...x, nama, alamat });
+        tujuan = x.id;
+        catatAudit('Ubah outlet', nama);
+      } else {
+        const induk = utama.id;
+        tujuan = Data.uid('wr');
+        const menu = (utama.menu || []).map((item) => ({
+          ...item, id: Data.uid('mn'), stok: null,
+        }));
+        const baru = {
+          ...utama,
+          id: tujuan,
+          indukId: utama.indukId || induk,
+          outletId: tujuan,
+          nama,
+          alamat,
+          menu,
+          lat: null,
+          lng: null,
+          placeId: null,
+          ratingMaps: null,
+          jumlahUlasan: 0,
+        };
+        const d = db();
+        if (!Array.isArray(d.outlets)) d.outlets = [];
+        d.outlets.push(baru);
+        S.simpanSegera();
+        catatAudit('Tambah outlet', nama);
+      }
+      Inti.tutupModal();
+      pindahOutlet(tujuan);
+      Inti.toast(x ? 'Outlet diperbarui' : 'Outlet ditambahkan', 'ok');
+    });
+  };
+
+  const hapusOutlet = async (id) => {
+    const d = db();
+    if (!d.warung || id === d.warung.id) {
+      Inti.toast('Outlet utama tidak bisa dihapus', 'err');
+      return;
+    }
+    const x = (d.outlets || []).find((o) => o.id === id);
+    if (!x) return;
+    const jumlah = (d.catatan || []).filter((c) => c.outletId === id).length;
+    if (jumlah) {
+      Inti.toast(`Outlet masih punya ${jumlah} catatan. Hapus catatannya dulu.`, 'err');
+      return;
+    }
+    const ya = await Inti.konfirmasi({
+      judul: 'Hapus outlet?',
+      pesan: `${x.nama} akan dihapus dari perangkat ini. Menu dan stoknya ikut hilang.`,
+      labelYa: 'Hapus outlet', bahaya: true,
+    });
+    if (!ya) return;
+    d.outlets = (d.outlets || []).filter((o) => o.id !== id);
+    S.simpanSegera();
+    catatAudit('Hapus outlet', x.nama);
+    if (state.outletId === id) {
+      state.outletId = d.warung.id;
+      try { localStorage.setItem(KUNCI_OUTLET, state.outletId); } catch (e) { /* abaikan */ }
+    }
+    Inti.toast('Outlet dihapus', 'ok');
+    render();
+  };
+
   /* ═══════════════ TAB: WARUNG ═══════════════ */
   const renderWarung = (root) => {
     const w = warung() || { id: '', nama: '', pemilik: '', wa: '', waPengelola: '', alamat: '', jenis: '', lat: null, lng: null };
@@ -1323,6 +1501,24 @@
         </div>
         <div class="card__foot">
           <button class="btn btn--pri btn--blok" id="simpanWarung">${Inti.ikon('save')} Simpan Data Warung</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card__head"><h3>Outlet</h3><div class="card__spacer"></div><button class="btn btn--sm" id="tambahOutlet">${Inti.ikon('plus', '', 14)} Tambah</button></div>
+        <div class="card__body">
+          <p class="dim kecil" style="margin-top:0">Satu usaha, beberapa lokasi. Catatan, menu, dan stok dipisah per outlet. Pilih outlet aktif di bilah atas sebelum mencatat.</p>
+          ${semuaOutlet().map((o) => {
+            const utama = db().warung ? db().warung.id : null;
+            const jumlah = (db().catatan || []).filter((c) => (c.outletId || utama) === o.id).length;
+            return `<div class="utang-baris">
+              <div style="min-width:0"><b>${Inti.esc(o.nama || 'Outlet')}</b><div class="dim kecil">${Inti.esc(o.alamat || 'Lokasi belum diisi')} · ${jumlah} hari catatan</div></div>
+              <div class="utang-aksi">
+                ${o.id === idOutlet() ? '<span class="pill pill--hijau">Aktif</span>' : `<button class="btn btn--sm" data-pilih-outlet="${Inti.esc(o.id)}">Pilih</button>`}
+                ${o.id === utama ? '<span class="pill">Utama</span>' : `<button class="btn btn--sm btn--icon btn--dgr" data-hapus-outlet="${Inti.esc(o.id)}" aria-label="Hapus outlet">${Inti.ikon('trash', '', 13)}</button>`}
+              </div>
+            </div>`;
+          }).join('')}
         </div>
       </div>
 
@@ -1383,6 +1579,11 @@
     `;
 
     Inti.q('#bukaSinkron', root).addEventListener('click', () => pindah('sinkron'));
+    Inti.q('#tambahOutlet', root).addEventListener('click', () => bukaOutlet());
+    Inti.qa('[data-pilih-outlet]', root).forEach((b) =>
+      b.addEventListener('click', () => pindahOutlet(b.dataset.pilihOutlet)));
+    Inti.qa('[data-hapus-outlet]', root).forEach((b) =>
+      b.addEventListener('click', () => hapusOutlet(b.dataset.hapusOutlet)));
 
     Inti.q('#ambilLokasi', root).addEventListener('click', () => {
       if (!navigator.geolocation) { Inti.toast('Perangkat tidak mendukung lokasi', 'err'); return; }
@@ -1997,9 +2198,8 @@
   // cara pembayaran, dan itu tetap perlu sampai ke situs agar QR pelanggan
   // menampilkan menu terbaru.
   const laporanSinkron = () => {
-    const w = warung();
-    if (!w) return null;
-    return Data.buatLaporan(w, catatan());
+    const w = profilLaporan();
+    return w ? Data.buatLaporan(w, catatan()) : null;
   };
 
   const renderSinkron = (root) => {
@@ -2126,6 +2326,7 @@
         aksi: '<button class="btn btn--pri" onclick="location.reload()">Muat ulang</button>',
       })}</div></div>`;
     }
+    gambarPemilihOutlet();
     bangunTabbar();
     window.scrollTo(0, 0);
   };
@@ -2158,6 +2359,8 @@
     const tombolAkun = Inti.q('#btnAkun');
     tombolAkun.innerHTML = Inti.ikon('users', '', 16);
     tombolAkun.addEventListener('click', () => Masuk.panelAkun('pemilik'));
+    const pemilihOutlet = Inti.q('#outletAktif');
+    if (pemilihOutlet) pemilihOutlet.addEventListener('change', () => pindahOutlet(pemilihOutlet.value));
     muatDraf(state.tgl);
     state.draf._tgl = state.tgl;
     // Kunjungan pertama: arahkan ke pengisian data warung.
@@ -2166,7 +2369,7 @@
 
     // Kirim otomatis ke server sinkron (bila pengelola memberi alamat).
     Sinkron.aturPeran('pemilik');
-    Sinkron.pasangAutoKirim(laporanSinkron);
+    autoKirim = Sinkron.pasangAutoKirim(laporanSinkron);
 
     // Pesanan masuk + notifikasi pembayaran. Saat pesanan baru tiba,
     // tabbar digambar ulang supaya lencananya ikut muncul.

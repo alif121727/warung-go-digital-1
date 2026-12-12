@@ -37,6 +37,7 @@ const Data = (() => {
     const bentukKosong = () => ({
       meta: { versi: VERSI_DB, dibuat: new Date().toISOString() },
       catatan: [], stokLog: [], utang: [], pemasok: [], pembelian: [], pelanggan: [], audit: [],
+      outlets: [],
     });
 
     // Data lama (versi 1) tetap dibaca. Migrasi hanya menambah koleksi baru
@@ -54,6 +55,9 @@ const Data = (() => {
         if (!Array.isArray(isi.audit)) isi.audit = [];
         if (!Array.isArray(isi.pelanggan)) isi.pelanggan = [];
       }
+      // Outlet tambahan (multi-outlet) tidak menaikkan versi skema: data lama
+      // tetap sah dan otomatis mendapat daftar kosong.
+      if (!Array.isArray(isi.outlets)) isi.outlets = [];
       isi.meta.versi = Math.max(v, VERSI_DB);
       return isi;
     };
@@ -286,6 +290,8 @@ const Data = (() => {
         lat: isi.warung.lat ?? null,
         lng: isi.warung.lng ?? null,
         jenis: String(isi.warung.jenis || '').slice(0, 40),
+        indukId: isi.warung.indukId ? String(isi.warung.indukId).slice(0, 40) : null,
+        outletId: isi.warung.outletId ? String(isi.warung.outletId).slice(0, 40) : null,
       },
       catatan,
       dibuat: isi.dibuat || null,

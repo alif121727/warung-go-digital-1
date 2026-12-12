@@ -89,7 +89,8 @@ Uji otomatis: `python3 uji/uji-multitenant.py` dan
 
 ## 6. Batas yang masih terbuka
 
-- Satu warung = satu tenant; **multi-outlet belum ada**.
+- Satu usaha = satu tenant; tenant bisa punya beberapa outlet (`db.outlets[]`).
+  Laporan disimpan per `warung.id`, dan menu publik dibaca per outlet.
 - Jalur tenant v1 sudah mencakup laporan, menu publik, dan pesanan.
 - Data jalur lama yang sudah ada belum dimigrasikan otomatis ke tenant;
   impor ulang atau pindahkan berkasnya dengan sengaja.

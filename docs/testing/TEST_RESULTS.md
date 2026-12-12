@@ -104,3 +104,20 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 - Uji baru menulis datanya sendiri; tidak bergantung data contoh.
 - Semua suite memakai Chromium `/usr/bin/chromium` melalui Playwright dan
   server statis `http://localhost:12000/warung-go-digital/`.
+
+## Sesi 5 — multi-outlet (2026-12-12)
+
+| Suite | Hasil | Cakupan |
+|---|---|---|
+| `uji-multi-outlet.py` | 26/26 | Pemilih outlet, isolasi catatan/menu, laporan `indukId`/`outletId`, dua outlet di server tenant |
+| `uji-fungsional.py` | 33/33 | Semua modul Panel Mitra + menu publik |
+| `uji-stok.py` | 37/37 | Stok, migrasi v4, cadangan |
+| `uji-pemasok.py` | 25/25 | Pemasok & pembelian |
+| `uji-pelanggan.py` | 17/17 | Pelanggan & poin |
+| `uji-hp.py` | 190/190 | HP 320–768 px |
+| `uji-multitenant.py` | 42/42 | Isolasi tenant & menu |
+| `uji-tenant-klien.py` | 12/12 | Menu & pesanan tenant |
+
+- **Total sesi ini: 382 uji**, 0 gagal.
+- Video promosi dirender ulang dengan paket Hemat/Premium/Platinum:
+  utama 85,95 dtk 1920×1080; pendek 17,93 dtk; vertikal 1080×1920.

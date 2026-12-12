@@ -24,6 +24,7 @@ python3 uji/uji-terbit-otomatis.py # 14 uji penerbitan menu otomatis
 python3 uji/uji-google.py         # 57 uji kesiapan mesin pencari (SEO)
 python3 uji/uji-pembuka.py        # 29 uji video pembuka (intro) beranda
 python3 uji/uji-logo.py           # 118 uji aset logo (palet, bentuk, PNG, favicon)
+python3 uji/uji-multi-outlet.py   # 26 uji multi-outlet: isolasi catatan/menu + server tenant
 ```
 
 Uji yang memeriksa data terisi memanggil `Store.muatContoh()` lebih dulu, karena
@@ -69,6 +70,11 @@ terjaga saat kasir menyimpan.
 `uji-pos.py` menguji kasir cepat: produk dari menu, keranjang, tambah/kurangi,
 diskon, uang tunai kurang, kembalian, QRIS tanpa input tunai, struk, stok
 berkurang, dan tombol mati saat stok habis.
+
+`uji-multi-outlet.py` menguji satu usaha dengan beberapa outlet: pemilih outlet,
+isolasi catatan/menu/stok, laporan yang membawa `indukId`/`outletId`, penolakan
+hapus outlet yang masih punya catatan, dan server tenant yang menyimpan dua
+outlet tanpa saling menimpa.
 
 `uji-stok.py` menguji fondasi data dan operasional aplikasi Pemilik: migrasi
 skema versi 1 ke 3, salinan data rusak, cadangan sebelum hapus, pemulihan

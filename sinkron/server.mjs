@@ -134,16 +134,19 @@ const cariTenant = (id) => tenants.find((t) => t.id === id) || null;
 const berkasMenuTenant = (id) => path.join(DIR_DATA, 'tenant-' + id + '-menu.json');
 const muatMenuTenant = async (id) => {
   try {
-    if (!existsSync(berkasMenuTenant(id))) return null;
+    if (!existsSync(berkasMenuTenant(id))) return {};
     const isi = JSON.parse(await readFile(berkasMenuTenant(id), 'utf8'));
-    return isi && isi.warung ? isi : null;
-  } catch { return null; }
+    if (isi && isi.menu && typeof isi.menu === 'object' && !Array.isArray(isi.menu)) return isi.menu;
+    // Bentuk lama: satu menu per tenant. Migrasikan ke peta per warung.id.
+    if (isi && isi.warung && isi.warung.id) return { [isi.warung.id]: isi };
+    return {};
+  } catch { return {}; }
 };
-const simpanMenuTenant = async (id, isi) => {
+const simpanMenuTenant = async (id, peta) => {
   await mkdir(DIR_DATA, { recursive: true });
   const berkas = berkasMenuTenant(id);
   const sementara = berkas + '.tmp';
-  await writeFile(sementara, JSON.stringify(isi), 'utf8');
+  await writeFile(sementara, JSON.stringify({ menu: peta }), 'utf8');
   await rename(sementara, berkas);
 };
 
@@ -219,6 +222,8 @@ const rapikanWarung = (w) => ({
   placeId: w.placeId ? String(w.placeId).slice(0, 80) : null,
   rating: Number.isFinite(+w.rating) ? +w.rating : null,
   ulasan: Number.isFinite(+w.ulasan) ? +w.ulasan : null,
+  indukId: w.indukId ? String(w.indukId).slice(0, 40) : null,
+  outletId: w.outletId ? String(w.outletId).slice(0, 40) : null,
   bayar: bersihkanBayar(w.bayar),
   menu: Array.isArray(w.menu)
     ? w.menu.slice(0, 200).map((m) => ({
@@ -241,6 +246,8 @@ const rapikanMenuPublik = (isi) => ({
   placeId: isi.warung.placeId ? String(isi.warung.placeId).slice(0, 80) : null,
   rating: Number.isFinite(+isi.warung.rating) ? +isi.warung.rating : null,
   ulasan: Number.isFinite(+isi.warung.ulasan) ? +isi.warung.ulasan : null,
+  indukId: isi.warung.indukId ? String(isi.warung.indukId).slice(0, 40) : null,
+  outletId: isi.warung.outletId ? String(isi.warung.outletId).slice(0, 40) : null,
   bayar: bersihkanBayar(isi.warung.bayar),
   menu: Array.isArray(isi.menu)
     ? isi.menu.slice(0, 200).map((m) => ({
@@ -270,6 +277,7 @@ const menuPelanggan = (d) => {
       wa: d.warung.wa, alamat: d.warung.alamat, kategori: d.warung.jenis,
       placeId: d.warung.placeId || null, rating: d.warung.rating ?? null,
       ulasan: d.warung.ulasan ?? null,
+      indukId: d.warung.indukId || null, outletId: d.warung.outletId || null,
       bayar: d.warung.bayar || null,
     },
     menu: Array.isArray(d.warung.menu)
@@ -484,12 +492,16 @@ const server = createServer(async (req, res) => {
       }
       const warung = rapikanWarung(isi.warung);
       const lama = await muatDataTenant(t.id);
-      const peta = new Map((lama[0] ? lama[0].catatan : []).map((c) => [c.tgl, c]));
+      const lamaWarung = lama.find((d) => d.warung && d.warung.id === warung.id);
+      const peta = new Map((lamaWarung ? lamaWarung.catatan : []).map((c) => [c.tgl, c]));
       for (const c of isi.catatan) {
         if (c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.tgl || ''))) peta.set(String(c.tgl).slice(0, 10), c);
       }
       const catatan = [...peta.values()].sort((a, b) => (a.tgl < b.tgl ? 1 : -1));
-      const hasil = [{ warung, catatan, diterima: new Date().toISOString() }];
+      // Satu tenant bisa punya beberapa outlet. Simpan per warung.id agar
+      // kiriman outlet B tidak menghapus catatan outlet A.
+      const hasil = lama.filter((d) => d.warung && d.warung.id !== warung.id);
+      hasil.push({ warung, catatan, diterima: new Date().toISOString() });
       await simpanDataTenant(t.id, hasil);
       return kirim(res, 200, { ok: true, jumlahHari: catatan.length });
     }
@@ -514,17 +526,22 @@ const server = createServer(async (req, res) => {
         return kirim(res, 400, { ok: false, pesan: 'Ini bukan berkas menu publik.' });
       }
       const warung = rapikanMenuPublik(isi);
-      await simpanMenuTenant(t.id, { warung, diterima: new Date().toISOString() });
+      const peta = await muatMenuTenant(t.id);
+      peta[warung.id] = { warung, diterima: new Date().toISOString() };
+      await simpanMenuTenant(t.id, peta);
       return kirim(res, 200, { ok: true, id: warung.id, jumlahMenu: warung.menu.length });
     }
 
     if (sub === 'menu' && req.method === 'GET') {
-      const menu = await muatMenuTenant(t.id);
+      const peta = await muatMenuTenant(t.id);
+      const diminta = String(url.searchParams.get('id') || url.searchParams.get('w') || '');
+      const menu = diminta ? peta[diminta] : Object.values(peta)[0];
       if (!menu) return kirim(res, 404, { ok: false, pesan: 'Menu warung tidak ditemukan.' });
       const laporan = await muatDataTenant(t.id);
+      const dataWarung = laporan.find((d) => d.warung && d.warung.id === menu.warung.id);
       const d = {
         warung: menu.warung,
-        catatan: laporan[0] ? laporan[0].catatan : [],
+        catatan: dataWarung ? dataWarung.catatan : [],
         diterima: menu.diterima,
       };
       return kirim(res, 200, { ...menuPelanggan(d), tenant: t.id });

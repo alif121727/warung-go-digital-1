@@ -140,4 +140,5 @@ endpoint terbuka**.
   server tahan manipulasi.
 - **Belum ada backend produksi** (Supabase/Firebase/hosting). Fondasi ini
   belum boleh disebut SaaS multi-tenant siap produksi.
-- **Multi-outlet belum ada**; satu warung = satu ID.
+- **Multi-outlet** memakai satu ID per outlet; laporan tetap dipisah per
+  `warung.id`, sehingga kunci tenant tidak membuka data tenant lain.

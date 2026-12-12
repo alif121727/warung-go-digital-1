@@ -88,4 +88,18 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
   diagnostik aman (tanpa data pelanggan/kunci).
 - Skema localStorage **v4**; `sw.js` cache **wgd-v33**.
 - Uji: **642 lulus, 0 gagal** pada sesi ini.
-- **Belum**: multi-outlet, backend produksi, menu/pesanan lewat tenant v1.
+- **Multi-outlet** tersedia di aplikasi Pemilik; backend produksi belum
+  dideploy. Menu/pesanan lewat tenant v1 sudah per outlet.
+
+## 2026-12-12 — multi-outlet & video paket baru
+
+- **Multi-outlet** di aplikasi Pemilik: outlet tambahan di `db.outlets[]`,
+  pemilih outlet di bilah atas, catatan/menu/stok terpisah per outlet.
+- Laporan membawa `indukId` dan `outletId`; admin menampilkan induk usaha.
+- Server tenant menyimpan laporan per `warung.id` dan menu per outlet
+  (`GET /api/v1/tenant/<id>/menu?id=<warungId>`).
+- Uji baru `uji/uji-multi-outlet.py` **26/26**; regresi terkait lulus
+  (`uji-stok` 37, `uji-hp` 190, `uji-multitenant` 42, `uji-pesanan` 40).
+- Video promosi dirender ulang dengan paket Hemat/Premium/Platinum:
+  utama **85,95 dtk**, pendek **17,93 dtk**, vertikal **1080×1920**.
+- Cache service worker **wgd-v34**.

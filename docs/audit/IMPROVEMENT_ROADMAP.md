@@ -81,7 +81,7 @@ Sisa yang masih terbuka:
 
 | Prioritas | Pekerjaan | Catatan |
 |---|---|---|
-| P1 | Multi-outlet | Butuh model data per outlet + laporan terpisah; belum dikerjakan |
+| P1 | Multi-outlet | **Selesai** — `db.outlets[]`, catatan/menu/stok per outlet, laporan `indukId`/`outletId`, server per `warung.id`; uji 26/26 |
 | P1 | Backend produksi | Deploy server multi-tenant ke hosting + HTTPS, atau Supabase/Firebase |
 | P2 | Menu & pesanan lewat tenant v1 | Saat ini hanya laporan |
 | P2 | Audit server tahan manipulasi | Audit sekarang lokal |

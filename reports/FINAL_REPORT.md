@@ -247,10 +247,12 @@ Empat butir peta jalan dikerjakan berurutan.
   belum dipasang.
 - Panel Pengelola punya tab **Tenant** untuk memuat, membuat, menyalin kunci
   sekali, dan menghapus tenant; `DELETE /api/v1/tenant/:id` khusus admin.
-- **Belum selesai dan tidak diklaim selesai:** multi-outlet, backend produksi
-  (Supabase/Firebase/hosting + HTTPS), menu/pesanan lewat jalur tenant v1,
-  dan audit server tahan manipulasi. Kunci tenant sudah di-hash, tetapi server
-  contoh belum layak produksi tanpa HTTPS, backup, dan pemantauan.
+- **Sudah selesai:** multi-outlet (aplikasi Pemilik + server tenant).
+- **Belum selesai dan tidak diklaim selesai:** backend produksi
+  (Supabase/Firebase/hosting + HTTPS) dan audit server tahan manipulasi.
+  Menu/pesanan lewat jalur tenant v1 sudah ada. Kunci tenant sudah di-hash,
+  tetapi server contoh belum layak produksi tanpa HTTPS, backup, dan
+  pemantauan.
 
 
 ## 14. Pembaruan 2026-12-12 — paket revisi proposal
@@ -266,3 +268,18 @@ Empat butir peta jalan dikerjakan berurutan.
 - Uji `uji/uji-paket.py` **25/25**; total **642 lulus, 0 gagal**.
 - Cache service worker **wgd-v33**. Commit menyusul di branch
   `warung-go-digital-2-0`.
+
+
+## 15. Pembaruan 2026-12-12 — multi-outlet & video promosi
+
+- **Multi-outlet**: `db.outlets[]`, pemilih outlet di bilah atas, catatan/
+  menu/stok terpisah per outlet. Outlet utama tetap `db.warung` agar data lama
+  tetap terbaca.
+- Laporan membawa `indukId`/`outletId`; admin menampilkan induk usaha.
+- Server tenant menyimpan laporan per `warung.id` dan menu per outlet.
+- Uji baru `uji/uji-multi-outlet.py` **26/26**; regresi `uji-stok` 37,
+  `uji-hp` 190, `uji-multitenant` 42, `uji-pesanan` 40, `uji-dua-aplikasi` 38.
+- Video promosi dirender ulang: utama **85,95 dtk 1920×1080 30 fps**,
+  pendek **17,93 dtk**, vertikal **1080×1920**. Frame paket menunjukkan
+  Hemat/Premium/Platinum.
+- Cache service worker **wgd-v34**.

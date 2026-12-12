@@ -1326,7 +1326,38 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   data di volume `wgd_data`, HTTPS oleh Caddy, `/health` untuk healthcheck.
   `TRUST_PROXY=1` hanya di belakang Caddy. Panduan:
   `sinkron/PANDUAN-PRODUKSI.md`. Cadangan: `sinkron/backup.sh`.
-- **Belum**: multi-outlet, deployment ke host/domain nyata, backend
-  Supabase/Firebase,
-  menu/pesanan lewat jalur tenant v1. Jangan menyebut SaaS multi-outlet
-  sampai model per outlet dan laporannya benar-benar ada.
+- **Multi-outlet** sudah ada di aplikasi Pemilik (lihat bagian di bawah).
+  Yang belum: deployment ke host/domain nyata dan backend Supabase/Firebase.
+  Jalur tenant v1 sudah mencakup menu dan pesanan per outlet.
+
+
+### Multi-outlet (satu usaha, beberapa lokasi)
+
+Aplikasi Pemilik kini bisa menangani lebih dari satu outlet tanpa memisahkan
+aplikasi. Aturannya:
+
+- Outlet utama tetap di `db.warung`; outlet tambahan di `db.outlets[]`. Data
+  lama tidak perlu dimigrasikan dan tetap terbaca. **Jangan** memindahkan
+  outlet utama ke `outlets` tanpa alasan — cadangan lama dan uji lama
+  mengandalkan `db.warung`.
+- Outlet aktif disimpan di `localStorage` `wgd-pemilik-outlet-v1` dan dipilih
+  lewat `<select id="outletAktif">` di bilah atas. Pemilih hanya tampil bila
+  ada lebih dari satu outlet.
+- Setiap `catatan` menyimpan `outletId`. Catatan lama tanpa `outletId`
+  dianggap milik outlet utama. `catatan()` di `pemilik/app.js` menyaring
+  berdasarkan outlet aktif; jangan membaca `db().catatan` langsung untuk
+  tampilan.
+- Menu dan stok ikut per outlet karena `warung()` mengembalikan outlet aktif.
+  Menambah outlet menyalin menu utama dengan **id menu baru** dan `stok: null`,
+  supaya stok tidak ikut tercampur.
+- Laporan membawa `warung.indukId` (id outlet utama) dan `warung.outletId`.
+  `Data.bacaLaporan` mempertahankan kedua bidang itu.
+- Outlet utama tidak bisa dihapus. Outlet yang masih punya catatan juga
+  ditolak; hapus catatannya dulu agar tidak ada data yang hilang diam-diam.
+- Server tenant menyimpan laporan **per `warung.id`** (bukan menimpa seluruh
+  tenant), sehingga kiriman outlet B tidak menghapus catatan outlet A. Menu
+  tenant disimpan sebagai peta `{ [warungId]: { warung, diterima } }` dan
+  dibaca lewat `GET /api/v1/tenant/<id>/menu?id=<warungId>`.
+- `PesananPemilik` dan lencana tab Pesanan menyaring pesanan outlet aktif.
+- Uji: `python3 uji/uji-multi-outlet.py` (26 uji) — isolasi catatan/menu,
+  laporan `outletId`/`indukId`, dan dua outlet di server tenant.

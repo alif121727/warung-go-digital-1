@@ -155,7 +155,7 @@ const Terbit = (() => {
       const pesan = await res.text();
       throw new Error(`Server menolak (${res.status}). ${pesan.slice(0, 160)}`);
     }
-    const jalur = t ? awalan + '/menu' : '/api/menu?id=' + w.id;
+    const jalur = t ? awalan + '/menu?id=' + encodeURIComponent(w.id) : '/api/menu?id=' + w.id;
     return { ok: true, jalur, url: alamat + jalur };
   };
 

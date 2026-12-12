@@ -278,6 +278,7 @@
                 ? Inti.lencana('Hari ini ' + Inti.rupiah(m.omzetHariIni), 'hijau')
                 : Inti.lencana(m.hariSejak === null ? 'Belum ada catatan' : `Terakhir ${m.hariSejak} hari lalu`, m.hariSejak !== null && m.hariSejak > 3 ? 'merah' : 'kuning')}
               ${Inti.lencana(m.ringkas.hariTercatat + ' hari tercatat')}
+              ${m.warung.indukId && m.warung.indukId !== m.warung.id ? Inti.lencana('Outlet dari ' + m.warung.indukId, 'biru') : ''}
             </div>
             ${m.warung.alamat ? `<div class="dim kecil" style="margin-top:9px;display:flex;gap:5px;align-items:flex-start">${Inti.ikon('pin', '', 13)}<span>${Inti.esc(m.warung.alamat)}</span></div>` : ''}
           </div>
@@ -337,6 +338,7 @@
             <div class="kv"><span class="kv__k">Lokasi jualan</span><span class="kv__v">${Inti.esc(m.warung.alamat || '—')}</span></div>
             <div class="kv"><span class="kv__k">WhatsApp</span><span class="kv__v">${Inti.esc(m.warung.wa || '—')}</span></div>
             <div class="kv"><span class="kv__k">Kode warung</span><span class="kv__v mono kecil">${Inti.esc(m.warung.id)}</span></div>
+            ${m.warung.indukId && m.warung.indukId !== m.warung.id ? `<div class="kv"><span class="kv__k">Induk usaha</span><span class="kv__v mono kecil">${Inti.esc(m.warung.indukId)}</span></div>` : ''}
             <div class="kv"><span class="kv__k">Laporan terakhir masuk</span><span class="kv__v">${Inti.esc(Inti.waktuID(m.diimpor))}</span></div>
           </div>
           ${peta ? `<div class="card__foot"><div class="baris-tombol">

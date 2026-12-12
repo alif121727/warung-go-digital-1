@@ -83,7 +83,7 @@
     if (!alamat) throw new Error('server belum diatur');
     const tenant = String(localStorage.getItem('wgd-menu-tenant') || '').trim();
     const jalur = tenant
-      ? '/api/v1/tenant/' + encodeURIComponent(tenant) + '/menu'
+      ? '/api/v1/tenant/' + encodeURIComponent(tenant) + '/menu?id=' + encodeURIComponent(id)
       : '/api/menu?id=' + encodeURIComponent(id);
     const r = await fetch(alamat + jalur, { cache: 'no-store' });
     if (!r.ok) throw new Error('HTTP ' + r.status);

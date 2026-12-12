@@ -228,8 +228,9 @@ tetap hijau.
 
 ### Batas yang masih ada
 
-- **Multi-outlet belum** dikerjakan. Butuh model data per outlet dan laporan
-  terpisah; menambah daftar outlet tanpa itu hanya kosmetik.
+- **Multi-outlet sudah** dikerjakan: outlet tambahan, catatan/menu/stok
+  terpisah, laporan `indukId`/`outletId`, dan server tenant menyimpan laporan
+  per `warung.id`. Uji `uji/uji-multi-outlet.py` 26/26.
 - **Backend produksi belum** dideploy. Paket Docker/Caddy sudah tersedia dan
   diuji lokal, tetapi host, domain, DNS, dan sertifikat tetap milik pengguna.
   Supabase/Firebase tetap pilihan bila ingin tanpa mengelola server.
@@ -243,3 +244,15 @@ tetap hijau.
 - Paket Hemat Rp 10.000, Premium Rp 45.000, Platinum Rp 90.000 per 30 hari.
 - Paket gratis dan langganan Rp 15.000 dihapus dari landing dan aplikasi.
 - Uji `uji/uji-paket.py` 25/25; total 642 lulus.
+
+
+## 2026-12-12 — multi-outlet
+
+- Aplikasi Pemilik punya `db.outlets[]`; outlet utama tetap `db.warung`.
+- Pemilih outlet di bilah atas (`wgd-pemilik-outlet-v1`), hanya tampil bila
+  ada lebih dari satu outlet.
+- Catatan menyimpan `outletId`; menu dan stok mengikuti outlet aktif.
+- Laporan membawa `indukId` dan `outletId`; admin menampilkan induk usaha.
+- Server tenant menyimpan laporan per `warung.id` dan menu per outlet
+  (`/menu?id=<warungId>`).
+- Uji baru `uji/uji-multi-outlet.py` 26/26.
