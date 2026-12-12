@@ -9,7 +9,7 @@
       "meta_deskripsi": "Warung Go Digital membuatkan QR menu, katalog WhatsApp, profil Google Maps, dan QR ulasan bintang untuk warung & UMKM. Beres dalam satu kunjungan.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 1222533,
+      "byte_terkirim": 1222689,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -27,10 +27,9 @@
         "H3:Takut biaya mahal",
         "H3:Kami menjembatani celah itu",
         "H2:Pilih sesuai kebutuhan warung",
-        "H3:Gratis",
         "H3:Hemat",
-        "H3:Plus",
-        "H4:Langganan bulanan Hemat & Plus",
+        "H3:Premium",
+        "H3:Platinum",
         "H2:Lihat jelas apa yang Anda dapat",
         "H2:Inovasi yang terasa langsung",
         "H3:Pembayaran nontunai — semua paket",
@@ -108,8 +107,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 252,
-      "dom_content_ms": 252
+      "lcp_ms": 380,
+      "dom_content_ms": 380
     },
     {
       "nama": "unduh",
@@ -190,8 +189,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 187,
-      "dom_content_ms": 187
+      "lcp_ms": 240,
+      "dom_content_ms": 240
     },
     {
       "nama": "privasi",
@@ -201,7 +200,7 @@
       "meta_deskripsi": "Kebijakan privasi aplikasi dan situs Warung Go Digital: data disimpan di perangkat Anda, tidak ada pelacakan, tidak ada iklan.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 234323,
+      "byte_terkirim": 234565,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -259,8 +258,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 28,
-      "dom_content_ms": 28
+      "lcp_ms": 29,
+      "dom_content_ms": 29
     },
     {
       "nama": "panel-mitra",
@@ -270,7 +269,7 @@
       "meta_deskripsi": "Panel pengelolaan mitra Warung Go Digital: transaksi, rating Google Maps, katalog WhatsApp Business, promosi digital, foto produk, dan laporan bulanan.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 448268,
+      "byte_terkirim": 449336,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -317,8 +316,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 65,
-      "dom_content_ms": 65
+      "lcp_ms": 58,
+      "dom_content_ms": 58
     },
     {
       "nama": "pemilik",
@@ -328,7 +327,7 @@
       "meta_deskripsi": "Catat penjualan dan pendapatan harian warung Anda, lalu kirim laporannya ke pengelola Warung Go Digital.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 174799,
+      "byte_terkirim": 240622,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -375,8 +374,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 52,
-      "dom_content_ms": 52
+      "lcp_ms": 54,
+      "dom_content_ms": 54
     },
     {
       "nama": "pengelola",
@@ -386,7 +385,7 @@
       "meta_deskripsi": "Panel pengelola Warung Go Digital: lihat rekap penjualan, pendapatan, dan lokasi seluruh warung mitra.",
       "galat_konsol": [],
       "permintaan_gagal": [],
-      "byte_terkirim": 137064,
+      "byte_terkirim": 157497,
       "gambar_tanpa_alt": [],
       "input_tanpa_label": [],
       "judul_halaman": [
@@ -433,8 +432,8 @@
           "meluber": false
         }
       },
-      "lcp_ms": 45,
-      "dom_content_ms": 45
+      "lcp_ms": 49,
+      "dom_content_ms": 49
     }
   ],
   "tautan_internal": [

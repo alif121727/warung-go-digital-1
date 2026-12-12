@@ -141,7 +141,7 @@ Halaman unduh:
 | Transfer awal beranda | 16,11 MB | **1,22 MB** |
 | Permintaan gagal saat muat | 2 | **0** |
 | Target sentuh < 24 px (landing) | 6 | **0** |
-| LCP beranda (lokal) | 212 ms* | 333 ms** |
+| LCP beranda (lokal) | 212 ms* | 380 ms** |
 
 \* pengukuran lama setelah video terunduh; \** tanpa video pembuka karena
 lapisan dilewati pada audit. Angka LCP tidak sebanding langsung; yang penting
@@ -234,8 +234,8 @@ Empat butir peta jalan dikerjakan berurutan.
 | Backend multi-tenant | API v1, kunci & berkas per tenant, klien sinkron | 19/19, 7/7 |
 | Tambahan | Pelanggan/poin, Developer Center | 17/17, 14/14 |
 
-- Skema data **v4**; cache service worker **wgd-v32**.
-- Total uji sesi ini **617 lulus, 0 gagal**.
+- Skema data **v4**; cache service worker **wgd-v33**.
+- Total uji sesi ini **642 lulus, 0 gagal**.
 - Commit: `22f9d33` (fitur), `62ab907` (perbaikan jalur tenant),
   `904516f` (batas laju), `19d3a3e` (hash kunci tenant), dan commit lanjutan
   untuk isolasi menu/pesanan tenant.
@@ -251,3 +251,18 @@ Empat butir peta jalan dikerjakan berurutan.
   (Supabase/Firebase/hosting + HTTPS), menu/pesanan lewat jalur tenant v1,
   dan audit server tahan manipulasi. Kunci tenant sudah di-hash, tetapi server
   contoh belum layak produksi tanpa HTTPS, backup, dan pemantauan.
+
+
+## 14. Pembaruan 2026-12-12 — paket revisi proposal
+
+- Sumber: `Proposal_PKM-K_Warung_Go_Digital_Revisi.docx`.
+- Tiga paket berbayar: **Hemat Rp 10.000 / 30 hari**, **Premium Rp 45.000 /
+  30 hari**, **Platinum Rp 90.000 / 30 hari**. Paket gratis dan langganan
+  bulanan Rp 15.000 dihapus dari situs.
+- Landing (`index.html`) mencakup kartu paket, tabel fitur, formulir, FAQ,
+  JSON-LD, target, dan footer yang konsisten dengan proposal.
+- Panel Mitra memakai harga dan nama paket baru; data lama dimigrasikan
+  (`Gratis` → `Hemat`, `Plus` → `Platinum`).
+- Uji `uji/uji-paket.py` **25/25**; total **642 lulus, 0 gagal**.
+- Cache service worker **wgd-v33**. Commit menyusul di branch
+  `warung-go-digital-2-0`.

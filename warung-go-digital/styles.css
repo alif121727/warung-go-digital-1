@@ -575,6 +575,8 @@ main { counter-reset: bagian; }
 .ftable td.y { color: var(--leaf); font-weight: 700; font-size: 1.05rem; }
 .ftable td.n { color: var(--t-muted); opacity: .45; }
 .ftable td[data-h="Hemat"] { background: rgba(245,165,36,.09); }
+.ftable td[data-h="Premium"] { background: rgba(59,165,93,.07); }
+.ftable td[data-h="Platinum"] { background: rgba(13,26,18,.05); }
 
 /* ── Inovasi ──────────────────────────────────────────── */
 .inno { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }

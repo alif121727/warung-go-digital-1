@@ -14,7 +14,7 @@ dari kode yang benar-benar ada dan diuji, bukan dari niat.
 | Showcase aplikasi | Ada | Bagian dua aplikasi + tangkapan |
 | Demonstrasi QR menu | Ada | Mockup + QR asli (terdekode di uji) |
 | Showcase panel pengelola | Ada | Bagian "Panel Pengelola" |
-| Perbandingan harga | Ada | Gratis/Hemat/Plus + langganan |
+| Perbandingan harga | Ada | Hemat/Premium/Platinum per 30 hari |
 | Testimoni pelanggan | **Tidak ada (sengaja)** | Belum ada testimoni terverifikasi; membuatnya berarti mengarang |
 | FAQ | Ada | `#tentang`, 5 tanya-jawab, JSON-LD cocok |
 | Bagian konversi + kontak | Ada | WhatsApp `wa.me/6281563324546` |

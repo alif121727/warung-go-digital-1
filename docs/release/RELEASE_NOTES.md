@@ -45,11 +45,22 @@ menghasilkan video promosi 1080p.
 - Potongan 16:9 ±18 detik dan vertikal 1080×1920.
 - Storyboard, naskah, subtitle, kredit musik, catatan produksi.
 
+## 2026-12-12 — paket revisi proposal
+
+- Paket layanan menjadi **Hemat Rp 10.000**, **Premium Rp 45.000**, dan
+  **Platinum Rp 90.000**, semuanya untuk **30 hari**. Tidak ada paket gratis.
+- Landing: kartu paket, tabel fitur, formulir, FAQ, JSON-LD, target, dan footer
+  diselaraskan. Langganan bulanan Rp 15.000 dihapus.
+- Panel Mitra: harga paket, pilihan paket, transaksi, dan laporan memakai
+  paket baru; data lama `Gratis`/`Plus` dimigrasikan ke `Hemat`/`Platinum`.
+- Uji baru `uji/uji-paket.py` **25/25**; total sesi **642 lulus, 0 gagal**.
+- Cache service worker **wgd-v33**.
+
 ## Verifikasi
 
 Lihat `docs/testing/TEST_RESULTS.md` dan `reports/audit-web.json`.
 Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
-51/51 uji hitung lulus, dan seluruh uji inti lulus.
+25/25 uji paket, 51/51 uji hitung lulus, dan seluruh uji inti lulus.
 
 ## Catatan deploy
 
@@ -75,6 +86,6 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
   terpisah per tenant; jalur lama tetap.
 - Developer Center internal di `warung-go-digital/dev/` dengan ekspor
   diagnostik aman (tanpa data pelanggan/kunci).
-- Skema localStorage **v4**; `sw.js` cache **wgd-v32**.
-- Uji: **617 lulus, 0 gagal** pada sesi ini.
+- Skema localStorage **v4**; `sw.js` cache **wgd-v33**.
+- Uji: **642 lulus, 0 gagal** pada sesi ini.
 - **Belum**: multi-outlet, backend produksi, menu/pesanan lewat tenant v1.

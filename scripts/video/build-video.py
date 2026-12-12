@@ -57,9 +57,8 @@ NARASI = {
                 "Semua rekap tersusun rapi dan siap diekspor."),
         ("admin", "Panel Pengelola menampilkan rekap seluruh mitra. "
                   "Pendapatan, transaksi, dan performa warung dalam satu dasbor."),
-        ("paket", "Mulai gratis. Naik ke paket Hemat tiga puluh lima ribu, "
-                  "atau Plus seratus ribu sekali bayar. "
-                  "Langganan bulanan hanya lima belas ribu rupiah."),
+        ("paket", "Mulai dari paket Hemat sepuluh ribu. Premium empat puluh lima ribu, "
+                  "Platinum sembilan puluh ribu. Semuanya berlaku tiga puluh hari."),
         ("manfaat", "Lebih rapi, lebih cepat, lebih terpercaya. "
                     "Warung Anda siap bersaing di era digital."),
         ("penutup", "Warung Go Digital. Warung lebih modern, bisnis lebih terarah. "

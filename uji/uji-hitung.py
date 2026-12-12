@@ -116,9 +116,9 @@ with sync_playwright() as p:
             Store.add('warung', { id: 'w1', nama: 'Satu', status: 'aktif', ratingMaps: 4.6,
                                   paket: 'Hemat', tglDaftar: tgl, tglLanggananSampai: '2099-01-01' });
             Store.add('warung', { id: 'w2', nama: 'Dua', status: 'aktif', ratingMaps: 4.0,
-                                  paket: 'Plus', tglDaftar: tgl, tglLanggananSampai: '' });
+                                  paket: 'Platinum', tglDaftar: tgl, tglLanggananSampai: '' });
             Store.add('warung', { id: 'w3', nama: 'Tiga', status: 'pending', ratingMaps: 3.0,
-                                  paket: 'Gratis', tglDaftar: tgl, tglLanggananSampai: '' });
+                                  paket: 'Premium', tglDaftar: tgl, tglLanggananSampai: '' });
             Store.add('transaksi', { id: 't1', warungId: 'w1', tgl, jumlah: 100000,
                                      jenis: 'paket', metode: 'transfer', status: 'lunas' });
             Store.add('transaksi', { id: 't2', warungId: 'w2', tgl, jumlah: 50000,

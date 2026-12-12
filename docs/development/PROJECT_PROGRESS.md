@@ -236,3 +236,10 @@ tetap hijau.
 - Jalur tenant v1 mencakup laporan, menu, dan pesanan. Data jalur lama yang
   sudah ada belum dimigrasikan otomatis ke tenant.
 - Log audit masih lokal, bukan audit server yang tahan manipulasi.
+
+
+## 2026-12-12 — paket revisi proposal
+
+- Paket Hemat Rp 10.000, Premium Rp 45.000, Platinum Rp 90.000 per 30 hari.
+- Paket gratis dan langganan Rp 15.000 dihapus dari landing dan aplikasi.
+- Uji `uji/uji-paket.py` 25/25; total 642 lulus.

@@ -133,8 +133,8 @@ lama tanpa kategori masuk "Lainnya". Dijaga `uji/uji-kategori.py` (19 uji).
 
 ## Yang tidak berubah
 
-- Harga layanan: Gratis Rp 0, Hemat Rp 35.000, Plus Rp 100.000, langganan
-  Rp 15.000/bulan.
+- Harga layanan (revisi proposal): Hemat Rp 10.000, Premium Rp 45.000,
+  Platinum Rp 90.000 — masing-masing per 30 hari; tidak ada paket gratis.
 - Alur data lokal (`localStorage`) dan batas peran Pemilik/Pengelola.
 - Struktur URL publik dan deployment GitHub Pages.
 - Seluruh video cerita dan pembuka yang sudah ada.

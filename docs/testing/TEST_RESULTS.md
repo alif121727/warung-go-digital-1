@@ -44,7 +44,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 
 | Halaman | Status | Galat konsol | Alt kosong | Label kurang | H1 | Overflow | LCP |
 |---|---|---|---|---|---|---|---|
-| landing | 200 | 0 | 0 | 0 | 1 | bersih | 333 ms |
+| landing | 200 | 0 | 0 | 0 | 1 | bersih | 380 ms |
 | unduh | 200 | 0 | 0 | 0 | 1 | bersih | 251 ms |
 | privasi | 200 | 0 | 0 | 0 | 1 | bersih | 93 ms |
 | panel-mitra | 200 | 0 | 0 | 0 | 1 | bersih | 178 ms |
@@ -96,10 +96,11 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-multitenant.py` | 42/42 | Isolasi tenant, hash, menu, pesanan, health, hitung & hapus |
 | `uji-tenant-klien.py` | 12/12 | Pemilik kirim, pengelola tarik, menu & pesanan |
 | `uji-tenant-admin.py` | 16/16 | Tab Tenant: muat, buat, salin kunci, hapus |
+| `uji-paket.py` | 25/25 | Hemat/Premium/Platinum, tabel, formulir, app |
 | `uji-sinkron.py` | 23/23 | Sinkron lama tetap jalan |
 | `uji-masuk.py` | 69/69 | Gerbang masuk & peran |
 
-- **Total sesi ini: 617 uji**, 0 gagal.
+- **Total sesi ini: 642 uji**, 0 gagal.
 - Uji baru menulis datanya sendiri; tidak bergantung data contoh.
 - Semua suite memakai Chromium `/usr/bin/chromium` melalui Playwright dan
   server statis `http://localhost:12000/warung-go-digital/`.

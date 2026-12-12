@@ -76,9 +76,9 @@
           <div class="card">
             <div class="card__head"><h3>Rincian Pendapatan</h3></div>
             <div class="card__body">
-              <div class="kv"><span class="kv__k">Paket (sekali bayar)</span><span class="kv__v">${Store.rupiah(lap.pendapatan.paket)}</span></div>
+              <div class="kv"><span class="kv__k">Paket 30 hari</span><span class="kv__v">${Store.rupiah(lap.pendapatan.paket)}</span></div>
               <div class="kv"><span class="kv__k"><span class="dim">${lap.pendapatan.transaksiPaket} transaksi</span></span><span class="kv__v"></span></div>
-              <div class="kv"><span class="kv__k">Langganan bulanan</span><span class="kv__v">${Store.rupiah(lap.pendapatan.langganan)}</span></div>
+              <div class="kv"><span class="kv__k">Perpanjangan 30 hari</span><span class="kv__v">${Store.rupiah(lap.pendapatan.langganan)}</span></div>
               <div class="kv"><span class="kv__k"><span class="dim">${lap.pendapatan.transaksiLangganan} transaksi</span></span><span class="kv__v"></span></div>
               <div class="kv" style="border-top:2px solid var(--line);margin-top:7px;padding-top:12px">
                 <span class="kv__k" style="font-weight:700;color:var(--t1)">Total diterima</span>
@@ -137,7 +137,7 @@
               ${lap.warung.baruDaftar.length ? lap.warung.baruDaftar.map((w) => `
                 <div class="kv">
                   <span class="kv__k">${UI.esc(w.nama)}</span>
-                  <span class="kv__v"><span class="badge badge--${w.paket === 'Plus' ? 'ungu' : w.paket === 'Hemat' ? 'biru' : 'abu'}">${w.paket}</span> <span class="dim mono" style="font-size:11px">${Store.tglID(w.tgl)}</span></span>
+                  <span class="kv__v"><span class="badge badge--${w.paket === 'Platinum' ? 'ungu' : w.paket === 'Premium' ? 'biru' : 'abu'}">${w.paket}</span> <span class="dim mono" style="font-size:11px">${Store.tglID(w.tgl)}</span></span>
                 </div>`).join('') : '<p class="dim" style="margin:0;font-size:12.5px">Tidak ada warung baru bulan ini.</p>'}
             </div>
           </div>
@@ -234,8 +234,8 @@
       '',
       'RINGKASAN PENDAPATAN',
       sub,
-      'Paket (sekali bayar)     : ' + rp(lap.pendapatan.paket) + '  (' + lap.pendapatan.transaksiPaket + ' transaksi)',
-      'Langganan bulanan        : ' + rp(lap.pendapatan.langganan) + '  (' + lap.pendapatan.transaksiLangganan + ' transaksi)',
+      'Paket 30 hari     : ' + rp(lap.pendapatan.paket) + '  (' + lap.pendapatan.transaksiPaket + ' transaksi)',
+      'Perpanjangan 30 hari     : ' + rp(lap.pendapatan.langganan) + '  (' + lap.pendapatan.transaksiLangganan + ' transaksi)',
       'TOTAL DITERIMA           : ' + rp(lap.pendapatan.total),
       'Masih menunggu           : ' + rp(lap.transaksi.nilaiPending),
       '',
@@ -346,8 +346,8 @@
       <h2>Pendapatan</h2>
       <table>
         <tr><th>Komponen</th><th class="num">Jumlah</th><th class="num">Transaksi</th></tr>
-        <tr><td>Paket (sekali bayar)</td><td class="num">${rp(lap.pendapatan.paket)}</td><td class="num">${lap.pendapatan.transaksiPaket}</td></tr>
-        <tr><td>Langganan bulanan</td><td class="num">${rp(lap.pendapatan.langganan)}</td><td class="num">${lap.pendapatan.transaksiLangganan}</td></tr>
+        <tr><td>Paket 30 hari</td><td class="num">${rp(lap.pendapatan.paket)}</td><td class="num">${lap.pendapatan.transaksiPaket}</td></tr>
+        <tr><td>Perpanjangan 30 hari</td><td class="num">${rp(lap.pendapatan.langganan)}</td><td class="num">${lap.pendapatan.transaksiLangganan}</td></tr>
         <tr><td><b>Total diterima</b></td><td class="num"><b>${rp(lap.pendapatan.total)}</b></td><td class="num"><b>${lap.transaksi.lunas}</b></td></tr>
         <tr><td>Masih menunggu</td><td class="num">${rp(lap.transaksi.nilaiPending)}</td><td class="num">${lap.transaksi.pending}</td></tr>
       </table>

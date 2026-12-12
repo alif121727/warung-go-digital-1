@@ -85,11 +85,14 @@ bagian Deploy.
 
 | Hal | Nilai |
 |---|---|
-| Paket Gratis | Rp 0 |
-| Paket Hemat | Rp 35.000 sekali bayar |
-| Paket Plus | Rp 100.000 sekali bayar |
-| Langganan bulanan | Rp 15.000 / bulan |
-| Paket Hemat mencakup | QR menu digital **dan** katalog WhatsApp Business |
+| Paket Hemat | Rp 10.000 / 30 hari |
+| Paket Premium | Rp 45.000 / 30 hari |
+| Paket Platinum | Rp 90.000 / 30 hari |
+| Perpanjangan | sukarela, harga paket sama |
+| Tidak ada paket gratis | — |
+| Hemat mencakup | QR menu digital + tautan pesanan WhatsApp |
+| Premium menambah | katalog WhatsApp Business, bantuan Google Maps, QR ulasan |
+| Platinum menambah | materi promosi, foto maks. 5, pelatihan 30 menit, ringkasan layanan |
 | Nomor WhatsApp | 081563324546 → link `wa.me/6281563324546` |
 
 Harga menu di mockup ponsel (Nasi Goreng Rp 15.000, Es Teh Rp 5.000, Ayam Bakar
@@ -710,6 +713,11 @@ empat halaman aplikasi (`pemilik/`, `admin/`, `app/`, `app/menu.html`) benar-ben
 berlatar gelap, `color-scheme` gelap, teks kecil lolos kontras WCAG AA, tidak ada
 galat JS, dan kotak QR tetap putih agar bisa dipindai.
 
+**Paket layanan** — `python3 uji/uji-paket.py` (25 uji). Menjaga tiga paket
+berbayar Hemat/Premium/Platinum, harga Rp 10.000/45.000/90.000 per 30 hari,
+tidak ada paket gratis, tabel fitur, formulir, FAQ, JSON-LD, dan harga di
+Panel Mitra tetap sama.
+
 **Panel Mitra** — `http://localhost:12000/warung-go-digital/app/`:
 1. Kedelapan modul terbuka tanpa error (`#/dasbor` … `#/laporan`).
 2. Overflow bersih di 11 lebar layar × 8 modul = 88 kombinasi.
@@ -1310,7 +1318,7 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   diagnostik hanya hitungan, tanpa nama/WA pelanggan atau kunci. Uji
   `uji/uji-dev.py`.
 - Uji baru: `uji-pemasok` 25, `uji-audit` 13, `uji-audit-admin` 11,
-  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 42, `uji-tenant-klien` 12, `uji-tenant-admin` 16.
+  `uji-pelanggan` 17, `uji-dev` 14, `uji-multitenant` 42, `uji-tenant-klien` 12, `uji-tenant-admin` 16, `uji-paket` 25.
 - **Tenant SaaS**: tab **Tenant** di `admin/` memuat daftar, membuat tenant,
   menyalin kunci sekali, dan menghapus tenant. `DELETE /api/v1/tenant/:id`
   khusus admin; kunci admin hanya di `sessionStorage`.
