@@ -472,8 +472,41 @@ def utama():
             any(a == "bu-lama" for a in pg7.evaluate(
                 """()=>JSON.parse(localStorage.getItem('wgd-akun-v1')).akun.map(a=>a.username)""")),
             "")
+        cek("akun lama: sidik 150.000 putaran dinaikkan ke 310.000",
+            pg7.evaluate("""()=>{const a=JSON.parse(localStorage.getItem('wgd-akun-v1')).akun.find(x=>x.username==='bu-lama'); return a && a.sandiIterasi;}""") == 310000)
         cek("akun lama: tanpa error konsol", not errs7, errs7[:2])
         ctx7.close()
+
+        # ═══ 18. Pembatasan percobaan masuk ═══
+        ctx9 = br.new_context(viewport={"width": 390, "height": 844})
+        pg9 = ctx9.new_page()
+        errs9 = []
+        pg9.on("pageerror", lambda e: errs9.append(str(e)))
+        pg9.on("console", lambda m: errs9.append(m.text) if m.type == "error" else None)
+        pg9.goto(B + "pemilik/", wait_until="load")
+        pg9.wait_for_timeout(900)
+        pg9.evaluate("""async () => {
+            await Masuk.buatAkun({ peran:'pemilik', username:'batas-uji', sandi:'sandi-uji' });
+            localStorage.removeItem('wgd-pemilik-sesi-v1');
+        }""")
+        pg9.reload(wait_until="load")
+        pg9.wait_for_timeout(900)
+        pg9.evaluate("""() => localStorage.setItem('wgd-pemilik-gagal-v1',
+            JSON.stringify({ jumlah: 5, sampai: Date.now() + 30000 }))""")
+        pg9.fill("#gbNamaPengguna", "batas-uji")
+        pg9.fill("#gbSandi", "sandi-uji")
+        pg9.click("#gbForm button[type=submit]")
+        pg9.wait_for_timeout(700)
+        cek("percobaan berulang dibatasi sementara",
+            "terlalu banyak percobaan" in pg9.inner_text("#gbKartu").lower())
+        pg9.evaluate("() => localStorage.removeItem('wgd-pemilik-gagal-v1')")
+        pg9.fill("#gbSandi", "sandi-uji")
+        pg9.click("#gbForm button[type=submit]")
+        pg9.wait_for_timeout(1800)
+        cek("setelah jeda dihapus, kredensial benar tetap bisa masuk",
+            pg9.eval_on_selector_all(".gerbang", "e=>e.length") == 0)
+        cek("pembatasan percobaan: tanpa error konsol", not errs9, errs9[:2])
+        ctx9.close()
 
         br.close()
 
