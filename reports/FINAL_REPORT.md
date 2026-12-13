@@ -300,7 +300,7 @@ Empat butir peta jalan dikerjakan berurutan.
 - Solusi permanen tetap: isi empat rahasia `ANDROID_*` dari `apk/buat-kunci.sh`
   agar APK bertanda tangan rilis yang stabil.
 - `uji/uji-masuk.py` **76/76** lulus; `uji-hp` 190/190 dan `uji-tema-gelap` 19/19 tetap hijau.
-- Cache service worker **wgd-v37**.
+- Cache service worker **wgd-v39**.
 
 
 ## 17. Rilis 1.4.3 — login bebas & APK baru (2026-12-13)
@@ -313,4 +313,24 @@ Empat butir peta jalan dikerjakan berurutan.
   `38bc3542965622cd6f194dbb50b0135566cec3ee14bc4eaeeb691dcb45999b66`.
 - APK memuat login kredensial bebas, akun pertama dari layar masuk, dan sesi
   30 hari; sudah diperiksa langsung dari `assets/public/bersama/masuk.js`.
-- Cache service worker **wgd-v37**.
+- Cache service worker **wgd-v39**.
+
+
+## 18. Rilis 1.4.4 — penguatan login (2026-12-13)
+
+- Token Google diverifikasi ke `oauth2.googleapis.com/tokeninfo`; tidak ada
+  lagi fallback ke akun pertama seperan.
+- PBKDF2 akun baru **310.000 putaran**; akun lama 150.000 dinaikkan otomatis
+  saat login berhasil.
+- Pembatasan percobaan: 5 gagal → 30 detik, 10 gagal → 5 menit.
+- Sesi terikat `akunId` + `versi`; akun yang dihapus atau kata sandinya diganti
+  tidak bisa memakai sesi lama.
+- APK `v1.4.4`: **4.543.396 byte (4,33 MB)**, SHA-256
+  `a6aec8be6e22b0bb3005025276e0d3015bc927f4372e229f5ad7111b20facefc`.
+- IPA `ios-v1.4.4`: **855.424 byte (0,81 MB)**, SHA-256
+  `01ecff58fbbbe5db7ffdede650c11a5bf3fda87df5f7f7c16ae59d0c580b2a5e`.
+- APK diperiksa memuat `masuk.js` dengan penanda 310000, `verifikasiGoogle`,
+  `Terlalu banyak percobaan`, `sesiVersi`, dan `sandiIterasi`.
+- Cache service worker **wgd-v39**.
+- **Masih BLOCKED:** akun lintas perangkat dan pemulihan kata sandi lewat
+  surel. Keduanya butuh backend akun/layanan surel; jangan diklaim selesai.
