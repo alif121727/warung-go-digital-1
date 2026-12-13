@@ -1,6 +1,6 @@
 {
   "name": "warung-go-apk",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "private": true,
   "description": "Pembungkus APK/AAB/IPA (Capacitor) untuk aplikasi Pemilik & Panel Pengelola Warung Go Digital.",
   "scripts": {
