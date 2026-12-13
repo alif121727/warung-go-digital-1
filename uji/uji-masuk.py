@@ -9,7 +9,7 @@ keamanannya:
    menampilkan layar masuknya di dalam WebView.
 3. Kata sandi TIDAK PERNAH tersimpan apa adanya.
 4. Sesi bertahan saat halaman dimuat ulang, dan hilang setelah keluar.
-5. Kata sandi lemah / tidak sama ditolak, nama pengguna ngawur ditolak.
+5. Kata sandi tidak sama ditolak; nama pengguna & kata sandi bebas (tetap di-hash).
 6. TIDAK ada akun bawaan berkata-sandi tetap, dan gerbang TIDAK pernah
    menampilkan kredensial apa pun. Bila sebuah peran belum punya akun, gerbang
    menawarkan "Buat akun" dan pemiliknya memilih nama pengguna & kata sandi
@@ -84,18 +84,17 @@ def utama():
         pg.wait_for_timeout(600)
         cek("kata sandi tidak sama ditolak", "belum sama" in pg.inner_text("#gbKartu"))
 
-        pg.fill("#gbBaruSandi", "abcdefgh")
-        pg.fill("#gbUlangSandi", "abcdefgh")
-        pg.click("#gbBuat button[type=submit]")
-        pg.wait_for_timeout(600)
-        cek("kata sandi lemah ditolak", "Campurkan huruf dan angka" in pg.inner_text("#gbKartu"))
-
-        pg.fill("#gbBaruNama", "Bu Tini!")
-        pg.fill("#gbBaruSandi", "warungku123")
-        pg.fill("#gbUlangSandi", "warungku123")
-        pg.click("#gbBuat button[type=submit]")
-        pg.wait_for_timeout(600)
-        cek("nama pengguna ngawur ditolak", "3–24 huruf" in pg.inner_text("#gbKartu"))
+        # Kredensial sengaja bebas: nama boleh spasi/tanda baca, sandi boleh
+        # pendek. Uji lewat API supaya akun percobaan bisa langsung dihapus.
+        bebas = pg.evaluate("""async () => {
+            const r = await Masuk.buatAkun({peran:'pemilik', username:'Bu Tini!', sandi:'123'});
+            if (!r.ok) return {ok:false, pesan:r.pesan};
+            const username = r.akun.username;
+            Masuk.hapusAkun(r.akun.id);
+            return {ok:true, username};
+        }""")
+        cek("nama & sandi bebas diterima", bebas.get("ok"), bebas.get("pesan"))
+        cek("nama bebas disimpan huruf kecil", bebas.get("username") == "bu tini!", bebas.get("username"))
 
         pg.fill("#gbBaruNama", "bu-tini")
         pg.fill("#gbBaruSandi", "warungku123")
@@ -125,6 +124,12 @@ def utama():
         sesi = pg.evaluate("()=>JSON.parse(localStorage.getItem('wgd-pemilik-sesi-v1'))")
         sisa_hari = (sesi.get("kedaluwarsa", 0) - __import__("time").time() * 1000) / 86400000
         cek("sesi 'tetap masuk' berlaku 30 hari", 29 <= sisa_hari <= 30.1, round(sisa_hari, 2))
+        pg2 = ctx.new_page()
+        pg2.goto(B + "pemilik/", wait_until="load")
+        pg2.wait_for_timeout(1000)
+        cek("buka halaman baru: tetap masuk",
+            pg2.eval_on_selector_all(".gerbang", "e=>e.length") == 0)
+        pg2.close()
 
         # ═══ 6. Keluar lalu masuk lagi dengan kata sandi ═══
         pg.click("#btnAkun")
@@ -411,6 +416,25 @@ def utama():
         # Sebelum 1.4.1 akun disimpan di kunci terpisah per peran. Bila migrasi
         # hilang, akun yang sudah dibuat jadi yatim: pemiliknya tidak bisa masuk
         # lagi dan aplikasi menawarkan "Buat akun" seolah belum pernah ada akun.
+        # ═══ 16b. Akun pertama bisa langsung dari layar masuk ═══
+        ctx8 = br.new_context(viewport={"width": 390, "height": 844})
+        pg8 = ctx8.new_page()
+        errs8 = []
+        pg8.on("pageerror", lambda e: errs8.append(str(e)))
+        pg8.on("console", lambda m: errs8.append(m.text) if m.type == "error" else None)
+        pg8.goto(B + "pemilik/", wait_until="load")
+        pg8.wait_for_timeout(1000)
+        cek("akun pertama: tombol membuat akun dari layar masuk",
+            "Buat akun" in pg8.inner_text("#gbForm button[type=submit]"))
+        pg8.fill("#gbNamaPengguna", "pemilik baru")
+        pg8.fill("#gbSandi", "x")
+        pg8.click("#gbForm button[type=submit]")
+        pg8.wait_for_timeout(1800)
+        cek("akun pertama: kredensial bebas langsung masuk",
+            pg8.eval_on_selector_all(".gerbang", "e=>e.length") == 0)
+        cek("akun pertama: tanpa error konsol", not errs8, errs8[:2])
+        ctx8.close()
+
         ctx7 = br.new_context(viewport={"width": 390, "height": 844})
         pg7 = ctx7.new_page()
         errs7 = []

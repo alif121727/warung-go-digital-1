@@ -10,7 +10,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-stok.py` | **37 / 37 lulus** | Migrasi, data korup, stok, edit/hapus, ringkasan, utang |
 | `uji-pos.py` | **30 / 30 lulus** | Keranjang, diskon, tunai, QRIS, struk, stok |
 | `uji-kategori.py` | **19 / 19 lulus** | Kategori, rincian bulanan, data kosong |
-| `uji-masuk.py` | **72 / 72 lulus** | Gerbang, PBKDF2, sesi 30 hari, nama terakhir, akun lama |
+| `uji-masuk.py` | **76 / 76 lulus** | Gerbang, PBKDF2, kredensial bebas, sesi 30 hari, nama terakhir, akun lama |
 | `uji-landing.py` | **48 / 48 lulus** | 9 lebar, font, harga, WA, QR |
 | `uji-animasi.py` | **197 / 197 lulus** | 13 aturan gerak + 5 uji kilatan hover |
 | `uji-menu-publik.py` | **16 / 16 lulus** | Menu, berkas terbit, QR, tautan aman |
@@ -98,7 +98,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-tenant-admin.py` | 16/16 | Tab Tenant: muat, buat, salin kunci, hapus |
 | `uji-paket.py` | 25/25 | Hemat/Premium/Platinum, tabel, formulir, app |
 | `uji-sinkron.py` | 23/23 | Sinkron lama tetap jalan |
-| `uji-masuk.py` | 72/72 | Gerbang masuk & peran |
+| `uji-masuk.py` | 76/76 | Gerbang masuk & peran |
 
 - **Total sesi ini: 642 uji**, 0 gagal.
 - Uji baru menulis datanya sendiri; tidak bergantung data contoh.

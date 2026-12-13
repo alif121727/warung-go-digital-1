@@ -666,11 +666,11 @@ Uji dengan Chromium di `/usr/bin/chromium` lewat Playwright. Pasang dulu:
 pip install playwright pillow numpy
 ```
 
-**Gerbang masuk** — jalankan `python3 uji/uji-masuk.py` (72 uji). Menjaga:
+**Gerbang masuk** — jalankan `python3 uji/uji-masuk.py` (76 uji). Menjaga:
 aplikasi tidak terbuka sebelum masuk, kata sandi tidak pernah tersimpan apa
-adanya, sesi bertahan saat dimuat ulang & hilang setelah keluar, kata sandi
-lemah ditolak, peran Pemilik & Pengelola terpisah, dan keadaan tanpa
-`crypto.subtle` tetap memberi jalan masuk lewat Google.
+adanya, sesi bertahan saat dimuat ulang/dibuka lagi & hilang setelah keluar,
+kredensial bebas tetapi tetap di-hash, peran Pemilik & Pengelola terpisah,
+dan keadaan tanpa `crypto.subtle` tetap memberi jalan masuk lewat Google.
 
 **Landing page + halaman unduh** — jalankan `python3 uji/uji-landing.py`
 (server di `http://localhost:12000/warung-go-digital/`). Mencakup anti-geser
@@ -1031,9 +1031,16 @@ Sejak fitur ini ditambahkan, `pemilik/` dan `admin/` **tidak langsung terbuka**.
   tercentang) menyimpan sesi 30 hari; bila dilepas, sesi hanya 12 jam. Yang
   disimpan hanya `{peran, username, ingat, sejak, kedaluwarsa}` — **kata sandi
   tetap tidak pernah disimpan**. Nama pengguna terakhir diisi otomatis dari
-  `wgd-terakhir-masuk-<peran>-v1`; kolom kata sandi selalu kosong. Jangan
+  `wgd-<peran>-terakhir-masuk-v1`; kolom kata sandi selalu kosong. Jangan
   mengubah ini menjadi menyimpan kata sandi: nilai itu tidak boleh ada di
   `localStorage` sama sekali.
+- **Kredensial bebas.** Nama pengguna 1–40 karakter (huruf besar/kecil,
+  angka, spasi, tanda baca; disimpan huruf kecil), kata sandi 1–128 karakter.
+  Tidak ada aturan campur huruf/angka lagi; PBKDF2 tetap dipakai. Akun pertama
+  bisa dibuat langsung dari layar masuk ("Buat akun & masuk"), tanpa layar
+  konfirmasi terpisah. Setelah akun terakhir dihapus, penanda
+  `wgd-<peran>-pernah-akun-v1` mencegah login diam-diam membuat ulang akun
+  yang sengaja dihapus — jangan hapus penanda itu.
 - **Akun bersifat lokal per origin.** `wgd-akun-v1` ada di `localStorage`,
   bukan di server. Akun yang dibuat di APK (`https://localhost`) tidak muncul
   di situs web (`https://alif121727.github.io`), dan sebaliknya; ganti browser,

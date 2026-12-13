@@ -60,7 +60,8 @@ const Masuk = (() => {
   const KUNCI_LAMA = ['wgd-pemilik-akun-v1', 'wgd-admin-akun-v1'];
   const LAMA_SESI_JAM = 12;
   const LAMA_SESI_INGAT_HARI = 30;
-  const kunciTerakhir = (peran) => 'wgd-terakhir-masuk-' + AWALAN[peran] + '-v1';
+  const kunciTerakhir = (peran) => 'wgd-' + AWALAN[peran] + '-terakhir-masuk-v1';
+  const kunciPernah = (peran) => 'wgd-' + AWALAN[peran] + '-pernah-akun-v1';
   const PBKDF2_ULANGAN = 150000;
 
   const S = Data.buatPenyimpanan(KUNCI_AKUN);
@@ -90,6 +91,9 @@ const Masuk = (() => {
     if (!dipindah.length) return;
     isi.akun = ada;
     S.simpanSegera();
+    for (const a of dipindah) {
+      try { localStorage.setItem(kunciPernah(a.peran), '1'); } catch { /* abaikan */ }
+    }
     // Kunci lama baru boleh dibuang setelah semua akun dipastikan tersimpan di
     // kunci baru. Kalau dibuang lebih dulu dan penulisan gagal (penyimpanan
     // penuh), akunnya hilang. Membiarkannya juga berbahaya: akun yang dihapus
@@ -173,16 +177,15 @@ const Masuk = (() => {
   const buangAkun = (id) => simpanDaftar(daftar().filter((a) => a.id !== id));
 
   /* ── Nama pengguna & kata sandi ───────────────────────── */
-  const NAMA_PENGGUNA = /^[a-z][a-z0-9._-]{2,23}$/;
-
+  // Nama pengguna dan kata sandi sengaja bebas: pemilik warung boleh memakai
+  // nama yang mudah diingat. Yang tetap dijaga adalah hashing PBKDF2 dan
+  // pencocokan case-insensitive, bukan aturan bentuk kredensial.
   const periksaNamaPengguna = (u) => {
     const v = String(u || '').trim().toLowerCase();
     if (!v) return { sah: false, pesan: 'Nama pengguna belum diisi.' };
-    if (!NAMA_PENGGUNA.test(v)) {
-      return {
-        sah: false,
-        pesan: '3–24 huruf kecil, angka, titik, garis bawah, atau tanda hubung. Harus diawali huruf.',
-      };
+    if (v.length > 40) return { sah: false, pesan: 'Nama pengguna maksimal 40 karakter.' };
+    if (/[\u0000-\u001f\u007f]/.test(v)) {
+      return { sah: false, pesan: 'Nama pengguna mengandung karakter yang tidak didukung.' };
     }
     return { sah: true, nilai: v };
   };
@@ -198,10 +201,8 @@ const Masuk = (() => {
 
   const periksaSandi = (sandi) => {
     const s = String(sandi || '');
-    if (s.length < 8) return { sah: false, pesan: 'Minimal 8 karakter.' };
-    if (ukurKekuatan(s) < 2) {
-      return { sah: false, pesan: 'Campurkan huruf dan angka agar lebih kuat.' };
-    }
+    if (!s.trim()) return { sah: false, pesan: 'Kata sandi belum diisi.' };
+    if (s.length > 128) return { sah: false, pesan: 'Kata sandi maksimal 128 karakter.' };
     return { sah: true };
   };
 
@@ -238,6 +239,7 @@ const Masuk = (() => {
     };
     await pasangSandi(akun, sandi);
     if (harusGanti) { akun.harusGanti = true; tulisAkun(akun); }
+    tandaiPernahAkun(peran);
     return { ok: true, akun };
   };
 
@@ -298,6 +300,17 @@ const Masuk = (() => {
   };
 
   const belumAdaAkun = (peran) => !daftar().some((a) => a.peran === peran);
+  const pernahAdaAkun = (peran) => {
+    try { return localStorage.getItem(kunciPernah(peran)) === '1'; } catch { return false; }
+  };
+  const tandaiPernahAkun = (peran) => {
+    try { localStorage.setItem(kunciPernah(peran), '1'); } catch { /* abaikan */ }
+  };
+  // Akun yang sudah ada sebelum penanda ini ditambahkan juga harus dianggap
+  // "pernah ada", supaya menghapus akun terakhir tidak memicu pembuatan ulang.
+  try {
+    for (const a of daftar()) if (a.peran) tandaiPernahAkun(a.peran);
+  } catch { /* abaikan */ }
 
   /* ── Sesi ─────────────────────────────────────────────── */
   const terakhirMasuk = (peran) => {
@@ -405,6 +418,7 @@ const Masuk = (() => {
       tutup();
       simpanTerakhirMasuk(peran, akun.username);
       bukaSesi(peran, akun.username, ingat);
+      try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { /* abaikan */ }
       setelahMasuk(akun);
     };
 
@@ -416,6 +430,10 @@ const Masuk = (() => {
     /* Layar: masuk dengan nama pengguna & kata sandi */
     const layarMasuk = () => {
       const belumAda = belumAdaAkun(peran);
+      // Auto-buat hanya untuk akun pertama yang benar-benar baru. Setelah
+      // akun terakhir dihapus, `pernahAdaAkun` mencegah login diam-diam
+      // membuat ulang akun yang sengaja dihapus.
+      const buatDariLogin = belumAda && !pernahAdaAkun(peran);
 
       kartu.innerHTML = `
         ${kartuMerek(peran)}
@@ -439,12 +457,14 @@ const Masuk = (() => {
             <span>Tetap masuk di perangkat ini (30 hari)</span>
           </label>
           <div id="gbGalat"></div>
-          <button class="gb-btn gb-btn--utama" type="submit">Masuk</button>
+          <button class="gb-btn gb-btn--utama" type="submit">${buatDariLogin ? 'Buat akun & masuk' : 'Masuk'}</button>
         </form>
-        <p class="gb-field__bantu">Akun tersimpan di perangkat ini saja — tidak otomatis sama dengan aplikasi web atau HP lain.</p>
+        <p class="gb-field__bantu">${buatDariLogin
+          ? 'Belum ada akun. Nama pengguna & kata sandi yang Anda isi akan menjadi akun pertama di perangkat ini.'
+          : 'Akun tersimpan di perangkat ini saja — tidak otomatis sama dengan aplikasi web atau HP lain.'}</p>
         ${belumAda ? `
           <div class="gerbang__kaki">
-            Belum ada akun di perangkat ini. <button class="gerbang__tautan" id="gbKeBuat">Buat akun</button>
+            Ingin mengulang kata sandi? <button class="gerbang__tautan" id="gbKeBuat">Buat akun dengan konfirmasi</button>
           </div>` : `
           <div class="gerbang__kaki">
             <button class="gerbang__tautan" id="gbLupa">Lupa kata sandi?</button>
@@ -468,11 +488,18 @@ const Masuk = (() => {
         ev.preventDefault();
         const b = form.querySelector('button[type=submit]');
         b.disabled = true; b.textContent = 'Memeriksa…';
-        const r = await masukNamaSandi(peran, kartu.querySelector('#gbNamaPengguna').value,
-          kartu.querySelector('#gbSandi').value);
+        const nama = kartu.querySelector('#gbNamaPengguna').value;
+        const sandi = kartu.querySelector('#gbSandi').value;
+        // Akun pertama dibuat langsung dari layar masuk supaya tidak ada
+        // langkah "buat akun" terpisah. Bila sudah ada akun, kredensial tetap
+        // harus cocok — salah ketik tidak diam-diam membuat akun baru.
+        const r = buatDariLogin
+          ? await buatAkun({ peran, username: nama, sandi })
+          : await masukNamaSandi(peran, nama, sandi);
         if (r.ok) return beres(r.akun, kartu.querySelector('#gbIngat').checked);
         tunjukGalat('#gbGalat', r.pesan);
-        b.disabled = false; b.textContent = 'Masuk';
+        b.disabled = false;
+        b.textContent = buatDariLogin ? 'Buat akun & masuk' : 'Masuk';
         kartu.querySelector('#gbSandi').select();
       });
 
@@ -493,19 +520,20 @@ const Masuk = (() => {
       kartu.innerHTML = `
         ${kartuMerek(peran)}
         <h2>Buat cara masuk Anda</h2>
-        <p class="gerbang__ket">Pilih nama pengguna dan kata sandi yang mudah Anda ingat. Hanya Anda yang tahu kata sandi ini — aplikasi tidak menampilkannya dan tidak mengirimkannya ke mana pun.</p>
+        <p class="gerbang__ket">Pilih nama pengguna dan kata sandi bebas yang mudah Anda ingat. Kata sandi tidak pernah ditampilkan dan tidak dikirim ke mana pun.</p>
         <form id="gbBuat" novalidate>
           <div class="gb-field">
             <label for="gbBaruNama">Nama pengguna</label>
             <input id="gbBaruNama" autocomplete="username" autocapitalize="none"
                    spellcheck="false" placeholder="mis. bu-tini" />
-            <div class="gb-field__bantu">3–24 karakter: huruf kecil, angka, titik, garis bawah, tanda hubung.</div>
+            <div class="gb-field__bantu">1–40 karakter; huruf besar/kecil, angka, spasi, dan tanda baca diperbolehkan.</div>
           </div>
           <div class="gb-field">
             <label for="gbBaruSandi">Kata sandi</label>
             <input id="gbBaruSandi" type="password" autocomplete="new-password"
-                   placeholder="Minimal 8 karakter" />
+                   placeholder="Bebas, minimal 1 karakter" />
             <div class="akun__kekuatan" id="gbKuat"><i></i><i></i><i></i></div>
+            <div class="gb-field__bantu">Kata sandi pendek tetap diterima, tetapi mudah ditebak.</div>
           </div>
           <div class="gb-field">
             <label for="gbUlangSandi">Ulangi kata sandi</label>
@@ -651,7 +679,7 @@ const Masuk = (() => {
           </div>
           <div class="gb-field">
             <label for="akBaruSandi">Kata sandi</label>
-            <input id="akBaruSandi" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" />
+            <input id="akBaruSandi" type="password" autocomplete="new-password" placeholder="Bebas, minimal 1 karakter" />
           </div>
           <div id="akTambahGalat"></div>
           <button class="btn btn--pri" type="submit" style="width:100%">
@@ -690,7 +718,7 @@ const Masuk = (() => {
             <div class="gb-field">
               <label for="akBaru">Kata sandi baru</label>
               <input id="akBaru" type="password" autocomplete="new-password"
-                     placeholder="Minimal 8 karakter" />
+                     placeholder="Bebas, minimal 1 karakter" />
               <div class="akun__kekuatan" id="akKuat"><i></i><i></i><i></i></div>
             </div>
             <div class="gb-field">

@@ -228,3 +228,18 @@
   subtotal diberi lebar minimum dan rata kanan.
 - **Verifikasi:** tangkapan `docs/visual/pemilik-kasir-2026-12-09.jpg` dan uji
   anti-geser `uji/uji-pos.py`.
+
+### BUG-29 — Akun seolah hilang setiap membuka APK/web lagi
+
+- **Gejala:** pengguna harus membuat akun baru setiap memasang APK baru atau
+  membuka aplikasi lagi; akun yang sudah dibuat tidak ditemukan.
+- **Sebab utama:** APK debug dari CI memakai `debug.keystore` baru di setiap
+  runner, sehingga tanda tangan berubah dan Android memaksa hapus-pasang.
+  `localStorage` — termasuk `wgd-akun-v1` — ikut terhapus. Penyebab lain:
+  akun hanya tersimpan per origin/perangkat, dan sesi lama hanya 12 jam.
+- **Perbaikan:** alur kerja menyimpan `~/.android/debug.keystore` lewat
+  `actions/cache`; sesi "Tetap masuk" 30 hari; nama pengguna terakhir diisi
+  otomatis; akun pertama bisa dibuat langsung dari layar masuk; kredensial
+  bebas (nama 1–40, sandi 1–128) tetapi tetap di-hash PBKDF2.
+- **Verifikasi:** `uji/uji-masuk.py` 76/76, termasuk sesi 30 hari, buka
+  halaman baru tetap masuk, kredensial bebas, dan akun pertama dari login.

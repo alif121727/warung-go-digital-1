@@ -216,7 +216,7 @@ pengujian perangkat nyata — bukan cacat yang menghalangi rilis.
 - Uji baru `uji/uji-stok.py` **37/37**, `uji/uji-pos.py` **30/30**, dan
   `uji/uji-kategori.py` **19/19** lulus. Suite lama tetap hijau:
   dua aplikasi 38/38, hitung 51/51, kosong 25/25, HP 190/190, tema gelap
-  19/19, masuk 72/72.
+  19/19, masuk 76/76.
 - Tangkapan layar: `docs/visual/pemilik-kasir-2026-12-09.jpg`,
   `docs/visual/pemilik-kategori-2026-12-09.jpg`,
   `docs/visual/pemilik-stok-2026-12-09.jpg`, dan
@@ -290,11 +290,14 @@ Empat butir peta jalan dikerjakan berurutan.
 - Layar masuk menambah opsi **"Tetap masuk di perangkat ini (30 hari)"**,
   tercentang secara bawaan. Bila dilepas, sesi kembali 12 jam. Kata sandi
   tetap tidak pernah disimpan; hanya nama pengguna terakhir yang diisi ulang.
+- **Kredensial bebas:** nama pengguna 1–40 karakter dan kata sandi 1–128
+  karakter, tanpa aturan campur huruf/angka. PBKDF2-SHA256 tetap dipakai;
+  akun pertama bisa dibuat langsung dari layar masuk.
 - Penyebab akun "hilang" saat memasang APK baru ditemukan: build debug di CI
   membuat `debug.keystore` baru tiap runner, sehingga tanda tangan berubah dan
   Android memaksa hapus-pasang — `localStorage` termasuk `wgd-akun-v1` ikut
   terhapus. Alur kerja sekarang menyimpan kunci debug lewat `actions/cache`.
 - Solusi permanen tetap: isi empat rahasia `ANDROID_*` dari `apk/buat-kunci.sh`
   agar APK bertanda tangan rilis yang stabil.
-- `uji/uji-masuk.py` **72/72** lulus; `uji-hp` 190/190 dan `uji-tema-gelap` 19/19 tetap hijau.
+- `uji/uji-masuk.py` **76/76** lulus; `uji-hp` 190/190 dan `uji-tema-gelap` 19/19 tetap hijau.
 - Cache service worker **wgd-v35**.
