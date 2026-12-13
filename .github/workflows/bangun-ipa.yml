@@ -201,10 +201,13 @@ jobs:
 
             Keduanya berfungsi tanpa internet dan tidak membuka peramban.
 
-            Versi 1.4.2:
-            - Tampilan aplikasi kini bertema gelap, senada versi web, dengan
-              warna aksen asli tetap dipakai untuk tombol dan lencana. Teks
-              kecil dijamin lolos kontras WCAG AA.
+            Versi 1.4.3:
+            - Login memakai nama pengguna & kata sandi bebas (1–40 / 1–128
+              karakter), tetap di-hash PBKDF2 dan tidak pernah disimpan apa adanya.
+            - Akun pertama bisa dibuat langsung dari layar masuk; sesi
+              "Tetap masuk" berlaku 30 hari dan bertahan saat aplikasi dibuka lagi.
+            - Tampilan aplikasi bertema gelap, senada versi web, dengan warna
+              aksen asli tetap dipakai untuk tombol dan lencana.
             - Beberapa sentuhan percantik: kilau halus di tepi kartu, semburat
               amber pada tab aktif, dan bayangan lebih dalam pada modal.
             - Kotak QR tetap putih agar bisa dipindai kamera, dan dokumen

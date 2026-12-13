@@ -174,6 +174,12 @@ wajib diungkapkan sebagai pengumpulan data otomatis.
 
 ## 6. Catatan rilis
 
+### Versi 1.4.3 (versionCode 10403)
+
+- Login memakai nama pengguna & kata sandi bebas; kata sandi tetap di-hash.
+- Akun pertama bisa dibuat langsung dari layar masuk.
+- Sesi "Tetap masuk" 30 hari dan bertahan saat aplikasi dibuka lagi.
+
 ### Versi 1.4.2 (versionCode 10402)
 
 ```
