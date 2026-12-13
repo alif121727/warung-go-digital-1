@@ -316,14 +316,14 @@ Google tetap menemukan situs lewat tautan luar, tetapi lebih lambat.
 `warung-go-digital/unduh.html` (+ `unduh.js`, gaya di `bersama/gaya-unduh.css`)
 khusus untuk mengunduh aplikasi:
 
-- Android: APK `v1.4.3` dari rilis resmi GitHub.
+- Android: APK `v1.4.4` dari rilis resmi GitHub.
 **Menaikkan versi aplikasi.** Tag rilis **tidak** ditulis tetap di alur kerja;
 keduanya membacanya dari `apk/package.json`:
 
 | Alur | Tag yang dibuat |
 |---|---|
-| `bangun-apk.yml` | `v<versi>` (mis. `v1.4.3`) |
-| `bangun-ipa.yml` | `ios-v<versi>` (mis. `ios-v1.4.3`) |
+| `bangun-apk.yml` | `v<versi>` (mis. `v1.4.4`) |
+| `bangun-ipa.yml` | `ios-v<versi>` (mis. `ios-v1.4.4`) |
 
 Sebelumnya tag dipatok tetap `v1.3.0`. Akibatnya, begitu rilis pertama dibuat,
 langkah lampirkan selalu terlewati ("rilis sudah punya APK"), sehingga APK yang
@@ -335,7 +335,7 @@ juga menyelaraskan tautan unduh di `index.html`, `unduh.html`, dan
 Catatan: `uji-landing.py` memeriksa tautan unduh secara **teks**, jadi berkas
 itu akan gagal sampai nomor versinya ikut diperbarui.
 - iOS: **tidak memakai berkas**, melainkan menambahkan situs ke layar utama
-  lewat Safari (lihat bagian berikut). Berkas IPA `ios-v1.4.3` tetap tersedia
+  lewat Safari (lihat bagian berikut). Berkas IPA `ios-v1.4.4` tetap tersedia
   sebagai jalur alternatif di dalam kartu yang sama.
 - `unduh.js` menandai kartu yang cocok dengan perangkat ("HP Anda") tanpa
   menghilangkan pilihan lain; tidak pernah memaksa.
@@ -666,11 +666,13 @@ Uji dengan Chromium di `/usr/bin/chromium` lewat Playwright. Pasang dulu:
 pip install playwright pillow numpy
 ```
 
-**Gerbang masuk** — jalankan `python3 uji/uji-masuk.py` (76 uji). Menjaga:
+**Gerbang masuk** — jalankan `python3 uji/uji-masuk.py` (**80 uji**). Menjaga:
 aplikasi tidak terbuka sebelum masuk, kata sandi tidak pernah tersimpan apa
 adanya, sesi bertahan saat dimuat ulang/dibuka lagi & hilang setelah keluar,
-kredensial bebas tetapi tetap di-hash, peran Pemilik & Pengelola terpisah,
-dan keadaan tanpa `crypto.subtle` tetap memberi jalan masuk lewat Google.
+kredensial bebas tetapi tetap di-hash, migrasi hash 150k→310k, pembatasan
+percobaan, peran Pemilik & Pengelola terpisah, dan keadaan tanpa
+`crypto.subtle` menjelaskan masalahnya serta menonaktifkan tombol Masuk.
+Temuan lengkap ada di `docs/audit/AUTH_AUDIT.md`.
 
 **Landing page + halaman unduh** — jalankan `python3 uji/uji-landing.py`
 (server di `http://localhost:12000/warung-go-digital/`). Mencakup anti-geser
@@ -1025,15 +1027,19 @@ Sejak fitur ini ditambahkan, `pemilik/` dan `admin/` **tidak langsung terbuka**.
   dibuka sama sekali. Jangan pernah mengembalikan Google ke posisi pertama.
 - Pemilik yang belum punya akun bisa membuatnya sendiri di gerbang
   ("Buat akun"). Kata sandi tidak pernah disimpan apa adanya: PBKDF2-SHA256,
-  150.000 putaran, garam acak 16 bita per akun. Perbandingan sidik memakai
-  waktu tetap.
+  **310.000 putaran**, garam acak 16 bita per akun. Perbandingan sidik memakai
+  waktu tetap. Akun lama 150.000 putaran dinaikkan otomatis saat login
+  berhasil (lihat `sandiIterasi`); jangan hapus migrasi itu.
 - **Sesi "Tetap masuk" 30 hari.** Kotak centang di layar masuk (bawaannya
   tercentang) menyimpan sesi 30 hari; bila dilepas, sesi hanya 12 jam. Yang
-  disimpan hanya `{peran, username, ingat, sejak, kedaluwarsa}` — **kata sandi
-  tetap tidak pernah disimpan**. Nama pengguna terakhir diisi otomatis dari
+  disimpan hanya `{peran, akunId, username, versi, ingat, sejak, kedaluwarsa}`
+  — **kata sandi tetap tidak pernah disimpan**. Nama pengguna terakhir diisi otomatis dari
   `wgd-<peran>-terakhir-masuk-v1`; kolom kata sandi selalu kosong. Jangan
   mengubah ini menjadi menyimpan kata sandi: nilai itu tidak boleh ada di
   `localStorage` sama sekali.
+- **Percobaan masuk dibatasi.** Lima kegagalan menahan percobaan 30 detik;
+  sepuluh kegagalan menahan 5 menit. Ini pembatas lokal, bukan rate limit
+  server. Pesan kegagalan tetap generik agar tidak membocorkan apakah akun ada.
 - **Kredensial bebas.** Nama pengguna 1–40 karakter (huruf besar/kecil,
   angka, spasi, tanda baca; disimpan huruf kecil), kata sandi 1–128 karakter.
   Tidak ada aturan campur huruf/angka lagi; PBKDF2 tetap dipakai. Akun pertama
@@ -1087,7 +1093,13 @@ Sejak fitur ini ditambahkan, `pemilik/` dan `admin/` **tidak langsung terbuka**.
   `pemilik/index.html` dan `admin/index.html`. Pembacanya ada di awal
   `bersama/masuk.js` (menyalin meta itu ke `window.WGD_GOOGLE_CLIENT_ID`;
   nilai yang sudah diisi lebih dulu di `window` tidak ditimpa). Dijaga
-  `uji/uji-client-id.py`. Nilai Client ID-nya **hanya bisa dibuat oleh pemilik
+  `uji/uji-client-id.py`. **Jangan pernah mempercayai JWT Google yang hanya
+  di-decode di peramban.** `verifikasiGoogle()` memeriksa token ke
+  `oauth2.googleapis.com/tokeninfo` (tanda tangan, `aud`, `iss`, `exp`,
+  `email_verified`). Google juga **tidak boleh** jatuh ke akun pertama
+  seperan; hanya akun yang sudah tertaut `google.sub`/`google.email` yang
+  boleh masuk. Tanpa verifikasi itu, siapa pun bisa memanggil callback dengan
+  token buatan. Nilai Client ID-nya **hanya bisa dibuat oleh pemilik
   akun Google** (Google Cloud Console → APIs & Services → Credentials →
   OAuth client ID → Web application), jadi berkas repo sengaja dibiarkan
   kosong: tempel satu baris di `content=""`. Bila kosong, tombol Google

@@ -174,6 +174,11 @@ wajib diungkapkan sebagai pengumpulan data otomatis.
 
 ## 6. Catatan rilis
 
+### Versi 1.4.4 (versionCode 10404)
+- Login diperkuat: hash PBKDF2 310.000 putaran, pembatasan percobaan,
+  sesi terikat akun, dan verifikasi token Google.
+- Akun pertama bisa dibuat dari layar masuk; sesi 30 hari.
+
 ### Versi 1.4.3 (versionCode 10403)
 
 - Login memakai nama pengguna & kata sandi bebas; kata sandi tetap di-hash.

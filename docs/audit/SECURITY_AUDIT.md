@@ -54,8 +54,10 @@ endpoint terbuka**.
   Data Pemilik dan Pengelola terpisah kuncinya. Batas ini ditulis terang-terangan
   di panel "Akun saya".
 - **Yang tetap dijaga:** kata sandi tidak disimpan apa adanya (PBKDF2-SHA256,
-  150.000 putaran, garam 16 bita), perbandingan waktu-tetap, tidak ada akun
-  bawaan berkata-sandi tetap, dan akun pengelola terakhir tidak bisa dihapus.
+  310.000 putaran untuk akun baru; akun lama 150.000 dinaikkan saat login),
+  garam 16 bita, perbandingan waktu-tetap, pembatasan percobaan masuk,
+  sesi terikat `akunId`/`versi`, tidak ada akun bawaan berkata-sandi tetap,
+  dan akun pengelola terakhir tidak bisa dihapus.
 
 ### SEC-06 — Token penerbitan GitHub di `localStorage` · Sedang · Terbuka
 
@@ -142,3 +144,18 @@ endpoint terbuka**.
   belum boleh disebut SaaS multi-tenant siap produksi.
 - **Multi-outlet** memakai satu ID per outlet; laporan tetap dipisah per
   `warung.id`, sehingga kunci tenant tidak membuka data tenant lain.
+
+
+### SEC-09 — JWT Google dipercaya setelah decode saja · Kritis · Diperbaiki
+
+- **Bukti:** `bersama/masuk.js` versi lama hanya men-decode payload JWT dan
+  memakai `cariUsername(...) || akunPeran(peran)`. Akun Google yang tidak cocok
+  bisa jatuh ke akun pertama seperan.
+- **Dampak:** siapa pun yang bisa memanggil callback Google dengan token
+  buatan dapat membuka akun pemilik yang sudah ada.
+- **Perbaikan:** `verifikasiGoogle()` memeriksa token ke
+  `oauth2.googleapis.com/tokeninfo` (`aud`, `iss`, `exp`,
+  `email_verified`), tidak ada fallback ke akun pertama, dan hanya akun yang
+  sudah tertaut `google.sub`/`google.email` yang boleh masuk.
+- **Verifikasi:** audit statis + `uji/uji-masuk.py`; uji jaringan Google tidak
+  dijalankan karena repo tidak memegang Client ID.

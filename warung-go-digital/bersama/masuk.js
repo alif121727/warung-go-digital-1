@@ -62,7 +62,15 @@ const Masuk = (() => {
   const LAMA_SESI_INGAT_HARI = 30;
   const kunciTerakhir = (peran) => 'wgd-' + AWALAN[peran] + '-terakhir-masuk-v1';
   const kunciPernah = (peran) => 'wgd-' + AWALAN[peran] + '-pernah-akun-v1';
-  const PBKDF2_ULANGAN = 150000;
+  const kunciGagal = (peran) => 'wgd-' + AWALAN[peran] + '-gagal-v1';
+  // Akun lama memakai 150.000 putaran. Akun baru memakai 310.000; saat login
+  // berhasil, sidik lama dinaikkan diam-diam tanpa mengubah kata sandi.
+  const PBKDF2_LAMA = 150000;
+  const PBKDF2_ULANGAN = 310000;
+  const GAGAL_BATAS = 5;
+  const GAGAL_JEDA_MS = 30 * 1000;
+  const GAGAL_BESAR = 10;
+  const GAGAL_JEDA_BESAR_MS = 5 * 60 * 1000;
 
   const S = Data.buatPenyimpanan(KUNCI_AKUN);
 
@@ -121,13 +129,13 @@ const Masuk = (() => {
   const b64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
   const acakBita = (n) => crypto.getRandomValues(new Uint8Array(n));
 
-  const hashSandi = async (sandi, garamB64) => {
+  const hashSandi = async (sandi, garamB64, ulangan = PBKDF2_ULANGAN) => {
     const garam = Uint8Array.from(atob(garamB64), (c) => c.charCodeAt(0));
     const kunci = await crypto.subtle.importKey(
       'raw', new TextEncoder().encode(sandi), 'PBKDF2', false, ['deriveBits']
     );
     const bit = await crypto.subtle.deriveBits(
-      { name: 'PBKDF2', salt: garam, iterations: PBKDF2_ULANGAN, hash: 'SHA-256' },
+      { name: 'PBKDF2', salt: garam, iterations: ulangan, hash: 'SHA-256' },
       kunci, 256
     );
     return b64(bit);
@@ -160,6 +168,34 @@ const Masuk = (() => {
   const cariUsername = (peran, username) => {
     const v = String(username || '').trim().toLowerCase();
     return daftar().find((a) => a.peran === peran && a.username === v) || null;
+  };
+
+  /* ── Pembatasan percobaan masuk ────────────────────────── */
+  const bacaGagal = (peran) => {
+    try {
+      const g = JSON.parse(localStorage.getItem(kunciGagal(peran)) || 'null') || {};
+      if (g.sampai && Number(g.sampai) < Date.now()) return { jumlah: 0, sampai: 0 };
+      return { jumlah: Math.max(0, Number(g.jumlah) || 0), sampai: Math.max(0, Number(g.sampai) || 0) };
+    } catch { return { jumlah: 0, sampai: 0 }; }
+  };
+  const tulisGagal = (peran, g) => {
+    try { localStorage.setItem(kunciGagal(peran), JSON.stringify(g)); } catch { /* abaikan */ }
+  };
+  const jedaGagal = (peran) => {
+    const g = bacaGagal(peran);
+    const sisa = Number(g.sampai) - Date.now();
+    return sisa > 0 ? Math.ceil(sisa / 1000) : 0;
+  };
+  const catatGagal = (peran) => {
+    const g = bacaGagal(peran);
+    const jumlah = g.jumlah + 1;
+    let sampai = 0;
+    if (jumlah >= GAGAL_BESAR) sampai = Date.now() + GAGAL_JEDA_BESAR_MS;
+    else if (jumlah >= GAGAL_BATAS) sampai = Date.now() + GAGAL_JEDA_MS;
+    tulisGagal(peran, { jumlah, sampai });
+  };
+  const bersihkanGagal = (peran) => {
+    try { localStorage.removeItem(kunciGagal(peran)); } catch { /* abaikan */ }
   };
 
   const uid = () =>
@@ -209,9 +245,10 @@ const Masuk = (() => {
   // Simpan kata sandi baru ke sebuah akun (sidik + garam baru).
   const pasangSandi = async (akun, sandi) => {
     const garam = b64(acakBita(16));
-    const sidik = await hashSandi(sandi, garam);
+    const sidik = await hashSandi(sandi, garam, PBKDF2_ULANGAN);
     akun.sandiGaram = garam;
     akun.sandiSidik = sidik;
+    akun.sandiIterasi = PBKDF2_ULANGAN;
     akun.sandiDiubah = new Date().toISOString();
     akun.harusGanti = false;
     return tulisAkun(akun);
@@ -259,14 +296,24 @@ const Masuk = (() => {
   };
 
   const masukNamaSandi = async (peran, username, sandi) => {
+    const jeda = jedaGagal(peran);
+    if (jeda) {
+      return { ok: false, pesan: 'Terlalu banyak percobaan. Coba lagi dalam ' + jeda + ' detik.' };
+    }
     const akun = cariUsername(peran, username);
     if (!akun) {
+      catatGagal(peran);
       return { ok: false, pesan: 'Nama pengguna atau kata sandi tidak cocok.' };
     }
-    const sidik = await hashSandi(String(sandi || ''), akun.sandiGaram);
+    const ulangan = Math.max(PBKDF2_LAMA, Number(akun.sandiIterasi) || PBKDF2_LAMA);
+    const sidik = await hashSandi(String(sandi || ''), akun.sandiGaram, ulangan);
     if (!samakanWaktu(sidik, akun.sandiSidik)) {
+      catatGagal(peran);
       return { ok: false, pesan: 'Nama pengguna atau kata sandi tidak cocok.' };
     }
+    bersihkanGagal(peran);
+    // Sidik lama dinaikkan ke jumlah putaran baru tanpa mengubah kata sandi.
+    if (ulangan < PBKDF2_ULANGAN) await pasangSandi(akun, sandi);
     return { ok: true, akun };
   };
 
@@ -274,13 +321,37 @@ const Masuk = (() => {
   const gantiSandi = async (peran, username, sandiLama, sandiBaru) => {
     const akun = cariUsername(peran, username);
     if (!akun) return { ok: false, pesan: 'Akun tidak ditemukan.' };
-    const sidik = await hashSandi(String(sandiLama || ''), akun.sandiGaram);
-    if (!samakanWaktu(sidik, akun.sandiSidik)) {
-      return { ok: false, pesan: 'Kata sandi lama tidak cocok.' };
-    }
     const cekS = periksaSandi(sandiBaru);
     if (!cekS.sah) return { ok: false, pesan: cekS.pesan };
+    const sesiLama = sesiAktif(peran);
+
+    // Akun yang dibuat lewat Google belum punya kata sandi. Pemilik sesi
+    // Google yang sah boleh memasang kata sandi pertamanya tanpa "sandi lama".
+    if (!akun.sandiGaram || !akun.sandiSidik) {
+      if (!sesiLama || sesiLama.username !== akun.username) {
+        return { ok: false, pesan: 'Masuk dulu untuk memasang kata sandi.' };
+      }
+      bersihkanGagal(peran);
+      akun.sesiVersi = (Number(akun.sesiVersi) || 1) + 1;
+      await pasangSandi(akun, sandiBaru);
+      tulisAkun(akun);
+      bukaSesi(peran, akun, sesiLama.ingat);
+      return { ok: true, akun };
+    }
+
+    const ulangan = Math.max(PBKDF2_LAMA, Number(akun.sandiIterasi) || PBKDF2_LAMA);
+    const sidik = await hashSandi(String(sandiLama || ''), akun.sandiGaram, ulangan);
+    if (!samakanWaktu(sidik, akun.sandiSidik)) {
+      catatGagal(peran);
+      return { ok: false, pesan: 'Kata sandi lama tidak cocok.' };
+    }
+    bersihkanGagal(peran);
+    akun.sesiVersi = (Number(akun.sesiVersi) || 1) + 1;
     await pasangSandi(akun, sandiBaru);
+    tulisAkun(akun);
+    if (sesiLama && sesiLama.username === akun.username) {
+      bukaSesi(peran, akun, sesiLama.ingat);
+    }
     return { ok: true, akun };
   };
 
@@ -294,6 +365,10 @@ const Masuk = (() => {
       if (n <= 1) {
         return { ok: false, pesan: 'Akun pengelola terakhir tidak boleh dihapus.' };
       }
+    }
+    const sesi = sesiAktif(akun.peran);
+    if (sesi && (sesi.akunId === akun.id || sesi.username === akun.username)) {
+      try { localStorage.removeItem(kunciSesi(akun.peran)); } catch { /* abaikan */ }
     }
     buangAkun(id);
     return { ok: true };
@@ -321,11 +396,13 @@ const Masuk = (() => {
     try { localStorage.setItem(kunciTerakhir(peran), String(username || '')); } catch { /* abaikan */ }
   };
 
-  const bukaSesi = (peran, username, ingat = true) => {
+  const bukaSesi = (peran, akun, ingat = true) => {
     const jam = ingat ? LAMA_SESI_INGAT_HARI * 24 : LAMA_SESI_JAM;
     const sesi = {
       peran,
-      username,
+      akunId: akun.id,
+      username: akun.username,
+      versi: Number(akun.sesiVersi) || 1,
       ingat: !!ingat,
       sejak: new Date().toISOString(),
       kedaluwarsa: Date.now() + jam * 3600 * 1000,
@@ -342,6 +419,13 @@ const Masuk = (() => {
         localStorage.removeItem(kunciSesi(peran));
         return null;
       }
+      // Sesi hanya sah bila akunnya masih ada dan versinya belum dicabut.
+      const akun = cariUsername(peran, s.username);
+      if (!akun || (s.akunId && s.akunId !== akun.id) ||
+          (s.versi && Number(s.versi) !== (Number(akun.sesiVersi) || 1))) {
+        localStorage.removeItem(kunciSesi(peran));
+        return null;
+      }
       return s;
     } catch { return null; }
   };
@@ -354,14 +438,30 @@ const Masuk = (() => {
   /* ── Akun Google (opsional) ───────────────────────────── */
   const adaClientId = () => !!String(window.WGD_GOOGLE_CLIENT_ID || '').trim();
 
-  const isiToken = (jwt) => {
-    try {
-      const b = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const t = decodeURIComponent(
-        atob(b).split('').map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join('')
-      );
-      return JSON.parse(t);
-    } catch { return null; }
+  // Jangan pernah mempercayai isi JWT yang hanya di-decode di peramban:
+  // siapa pun bisa memanggil callback dengan token buatan. Tokeninfo Google
+  // memverifikasi tanda tangan, audiens, issuer, dan masa berlaku.
+  const verifikasiGoogle = async (credential) => {
+    const clientId = String(window.WGD_GOOGLE_CLIENT_ID || '').trim();
+    if (!clientId) throw new Error('Google belum diatur untuk aplikasi ini.');
+    if (!credential) throw new Error('Token Google tidak tersedia.');
+    const r = await fetch(
+      'https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(credential),
+      { cache: 'no-store' }
+    );
+    if (!r.ok) throw new Error('Token Google tidak sah atau sudah kedaluwarsa.');
+    const p = await r.json();
+    if (String(p.aud || '') !== clientId) throw new Error('Token Google bukan untuk aplikasi ini.');
+    if (!['accounts.google.com', 'https://accounts.google.com'].includes(String(p.iss || ''))) {
+      throw new Error('Penerbit token Google tidak dikenali.');
+    }
+    if (!p.exp || Number(p.exp) * 1000 <= Date.now()) {
+      throw new Error('Sesi Google sudah kedaluwarsa.');
+    }
+    if (String(p.email_verified) !== 'true' || !p.email) {
+      throw new Error('Email Google belum terverifikasi.');
+    }
+    return p;
   };
 
   const muatSkripGoogle = () =>
@@ -417,7 +517,7 @@ const Masuk = (() => {
     const beres = (akun, ingat = true) => {
       tutup();
       simpanTerakhirMasuk(peran, akun.username);
-      bukaSesi(peran, akun.username, ingat);
+      bukaSesi(peran, akun, ingat);
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { /* abaikan */ }
       setelahMasuk(akun);
     };
@@ -493,9 +593,14 @@ const Masuk = (() => {
         // Akun pertama dibuat langsung dari layar masuk supaya tidak ada
         // langkah "buat akun" terpisah. Bila sudah ada akun, kredensial tetap
         // harus cocok — salah ketik tidak diam-diam membuat akun baru.
-        const r = buatDariLogin
-          ? await buatAkun({ peran, username: nama, sandi })
-          : await masukNamaSandi(peran, nama, sandi);
+        let r;
+        try {
+          r = buatDariLogin
+            ? await buatAkun({ peran, username: nama, sandi })
+            : await masukNamaSandi(peran, nama, sandi);
+        } catch {
+          r = { ok: false, pesan: 'Kata sandi tidak bisa diperiksa di perangkat ini. Coba lagi.' };
+        }
         if (r.ok) return beres(r.akun, kartu.querySelector('#gbIngat').checked);
         tunjukGalat('#gbGalat', r.pesan);
         b.disabled = false;
@@ -560,11 +665,16 @@ const Masuk = (() => {
         if (s !== s2) return tunjukGalat('#gbGalat2', 'Kedua kata sandi belum sama.');
         const b = ev.target.querySelector('button[type=submit]');
         b.disabled = true; b.textContent = 'Menyimpan…';
-        const r = await buatAkun({
-          peran,
-          username: kartu.querySelector('#gbBaruNama').value,
-          sandi: s,
-        });
+        let r;
+        try {
+          r = await buatAkun({
+            peran,
+            username: kartu.querySelector('#gbBaruNama').value,
+            sandi: s,
+          });
+        } catch {
+          r = { ok: false, pesan: 'Akun tidak bisa dibuat di perangkat ini.' };
+        }
         if (!r.ok) {
           tunjukGalat('#gbGalat2', r.pesan);
           b.disabled = false; b.textContent = 'Simpan & masuk';
@@ -609,21 +719,33 @@ const Masuk = (() => {
         window.google.accounts.id.initialize({
           client_id: String(window.WGD_GOOGLE_CLIENT_ID).trim(),
           callback: async (res) => {
-            const p = isiToken(res.credential);
-            if (!p) return;
-            const email = String(p.email || '').toLowerCase();
-            // Google hanya jalan pintas: bila nama penggunanya belum ada,
-            // dibuatkan akun tanpa kata sandi (kata sandi tetap bisa
-            // ditambahkan nanti lewat menu Akun saya).
-            let akun = cariUsername(peran, email.split('@')[0]) || akunPeran(peran);
-            if (!akun) {
-              akun = { id: uid(), peran, username: email.split('@')[0], nama: p.name || email, dibuat: new Date().toISOString() };
+            try {
+              const p = await verifikasiGoogle(res.credential);
+              const email = String(p.email || '').toLowerCase();
+              // Hanya akun yang sudah ditautkan ke sub/email Google ini yang
+              // boleh masuk. Jangan jatuh ke akun pertama seperan: itu membuat
+              // akun Google mana pun bisa membuka akun pemilik yang sudah ada.
+              let akun = daftar().find((a) => a.peran === peran && a.google &&
+                (a.google.sub === p.sub || String(a.google.email || '').toLowerCase() === email));
+              if (!akun) {
+                const dasar = (email.split('@')[0] || 'pengguna').replace(/[^a-z0-9._-]+/g, '-').slice(0, 30) || 'pengguna';
+                let username = dasar;
+                let n = 2;
+                while (cariUsername(peran, username)) username = dasar + n++;
+                akun = {
+                  id: uid(), peran, username,
+                  nama: p.name || email, dibuat: new Date().toISOString(),
+                };
+                tulisAkun(akun);
+                tandaiPernahAkun(peran);
+              }
+              akun.nama = p.name || akun.nama;
+              akun.google = { sub: p.sub, email, nama: p.name || email, foto: p.picture || '' };
               tulisAkun(akun);
+              beres(akun);
+            } catch (e) {
+              area.innerHTML = notis('salah', 'alert', bersih(e.message || 'Google gagal diverifikasi.'));
             }
-            akun.nama = p.name || akun.nama;
-            akun.google = { sub: p.sub, email, nama: p.name || email, foto: p.picture || '' };
-            tulisAkun(akun);
-            beres(akun);
           },
         });
         area.innerHTML = '<div id="gbTombol" style="display:flex;justify-content:center"></div>';
@@ -766,7 +888,12 @@ const Masuk = (() => {
       if (baru !== ulang) return galat('#akGalat', 'Kedua kata sandi belum sama.');
       const b = ev.target.querySelector('button[type=submit]');
       b.disabled = true;
-      const r = await gantiSandi(peran, username, lama, baru);
+      let r;
+      try {
+        r = await gantiSandi(peran, username, lama, baru);
+      } catch {
+        r = { ok: false, pesan: 'Kata sandi tidak bisa diubah di perangkat ini.' };
+      }
       b.disabled = false;
       if (!r.ok) return galat('#akGalat', r.pesan);
       Inti.toast('Kata sandi berhasil diganti.');
@@ -780,11 +907,16 @@ const Masuk = (() => {
         ev.preventDefault();
         const b = ev.target.querySelector('button[type=submit]');
         b.disabled = true;
-        const r = await buatAkun({
-          peran: Inti.q('#akBaruPeran', m).value,
-          username: Inti.q('#akBaruNama', m).value,
-          sandi: Inti.q('#akBaruSandi', m).value,
-        });
+        let r;
+        try {
+          r = await buatAkun({
+            peran: Inti.q('#akBaruPeran', m).value,
+            username: Inti.q('#akBaruNama', m).value,
+            sandi: Inti.q('#akBaruSandi', m).value,
+          });
+        } catch {
+          r = { ok: false, pesan: 'Akun tidak bisa dibuat di perangkat ini.' };
+        }
         b.disabled = false;
         if (!r.ok) return galat('#akTambahGalat', r.pesan);
         Inti.toast('Akun ' + r.akun.username + ' dibuat.');

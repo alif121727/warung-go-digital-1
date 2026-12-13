@@ -10,7 +10,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-stok.py` | **37 / 37 lulus** | Migrasi, data korup, stok, edit/hapus, ringkasan, utang |
 | `uji-pos.py` | **30 / 30 lulus** | Keranjang, diskon, tunai, QRIS, struk, stok |
 | `uji-kategori.py` | **19 / 19 lulus** | Kategori, rincian bulanan, data kosong |
-| `uji-masuk.py` | **76 / 76 lulus** | Gerbang, PBKDF2, kredensial bebas, sesi 30 hari, nama terakhir, akun lama |
+| `uji-masuk.py` | **80 / 80 lulus** | Gerbang, PBKDF2 310k + migrasi, throttle, sesi terikat akun, kredensial bebas, akun lama |
 | `uji-landing.py` | **48 / 48 lulus** | 9 lebar, font, harga, WA, QR |
 | `uji-animasi.py` | **197 / 197 lulus** | 13 aturan gerak + 5 uji kilatan hover |
 | `uji-menu-publik.py` | **16 / 16 lulus** | Menu, berkas terbit, QR, tautan aman |
@@ -98,7 +98,7 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-tenant-admin.py` | 16/16 | Tab Tenant: muat, buat, salin kunci, hapus |
 | `uji-paket.py` | 25/25 | Hemat/Premium/Platinum, tabel, formulir, app |
 | `uji-sinkron.py` | 23/23 | Sinkron lama tetap jalan |
-| `uji-masuk.py` | 76/76 | Gerbang masuk & peran |
+| `uji-masuk.py` | 80/80 | Gerbang masuk, throttle, migrasi hash, peran |
 
 - **Total sesi ini: 642 uji**, 0 gagal.
 - Uji baru menulis datanya sendiri; tidak bergantung data contoh.
@@ -121,3 +121,18 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 - **Total sesi ini: 382 uji**, 0 gagal.
 - Video promosi dirender ulang dengan paket Hemat/Premium/Platinum:
   utama 85,95 dtk 1920×1080; pendek 17,93 dtk; vertikal 1080×1920.
+
+
+## Sesi 6 — audit & penguatan login (2026-12-13)
+
+| Suite | Hasil | Cakupan |
+|---|---|---|
+| `uji-masuk.py` | **80/80** | PBKDF2 310k, migrasi 150k→310k, throttle 5/10 percobaan, sesi terikat `akunId`+`versi`, Google tidak lagi jatuh ke akun pertama |
+| `uji-dua-aplikasi.py` | **38/38** | Batas kunci Pemilik vs Pengelola |
+| `uji-hp.py` | **190/190** | HP 320–768 px |
+| `uji-tema-gelap.py` | **19/19** | Kontras AA |
+
+- Laporan audit: `docs/audit/AUTH_AUDIT.md`.
+- **Tidak diklaim selesai:** autentikasi lintas perangkat dan pemulihan kata
+  sandi lewat surel. Keduanya BLOCKED karena belum ada backend akun/layanan
+  surel; jangan menampilkan fitur palsu.
