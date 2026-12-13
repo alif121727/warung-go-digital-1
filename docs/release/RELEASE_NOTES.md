@@ -103,3 +103,19 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
 - Video promosi dirender ulang dengan paket Hemat/Premium/Platinum:
   utama **85,95 dtk**, pendek **17,93 dtk**, vertikal **1080×1920**.
 - Cache service worker **wgd-v34**.
+
+
+## 16. Sesi masuk APK & kunci tanda tangan (2026-12-12)
+
+- Opsi **"Tetap masuk di perangkat ini (30 hari)"** pada layar masuk; bila
+  dilepas, sesi 12 jam. Kata sandi tidak pernah disimpan.
+- **Kredensial bebas:** nama pengguna 1–40 karakter dan kata sandi 1–128
+  karakter, tanpa aturan campur huruf/angka. PBKDF2-SHA256 tetap dipakai;
+  akun pertama bisa dibuat langsung dari layar masuk.
+- Nama pengguna terakhir diisi otomatis; kolom kata sandi selalu kosong.
+- Alur kerja APK menyimpan `~/.android/debug.keystore` lewat `actions/cache`
+  saat kunci rilis belum diisi, supaya tanda tangan tidak berubah tiap build.
+- Untuk rilis nyata, isi `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS`,
+  `ANDROID_KEY_ALIAS`, dan `ANDROID_KEY_PASS` dari `apk/buat-kunci.sh`.
+- `uji/uji-masuk.py` **76/76** lulus; `uji-hp` 190/190 dan `uji-tema-gelap` 19/19 tetap hijau.
+- Cache service worker **wgd-v35**.
