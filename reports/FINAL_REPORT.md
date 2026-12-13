@@ -300,4 +300,17 @@ Empat butir peta jalan dikerjakan berurutan.
 - Solusi permanen tetap: isi empat rahasia `ANDROID_*` dari `apk/buat-kunci.sh`
   agar APK bertanda tangan rilis yang stabil.
 - `uji/uji-masuk.py` **76/76** lulus; `uji-hp` 190/190 dan `uji-tema-gelap` 19/19 tetap hijau.
-- Cache service worker **wgd-v35**.
+- Cache service worker **wgd-v37**.
+
+
+## 17. Rilis 1.4.3 — login bebas & APK baru (2026-12-13)
+
+- Versi aplikasi dinaikkan ke **1.4.3** agar workflow membuat rilis baru dan
+  tidak melewati lampiran APK karena rilis lama sudah punya aset.
+- APK `v1.4.3`: **4.541.636 byte (4,33 MB)**, SHA-256
+  `5dca73a203fcbfef4f66a2368d952b1d678ddaa3f4fde4c9eb10b8e86fb72da0`.
+- IPA `ios-v1.4.3`: **854.067 byte (0,81 MB)**, SHA-256
+  `38bc3542965622cd6f194dbb50b0135566cec3ee14bc4eaeeb691dcb45999b66`.
+- APK memuat login kredensial bebas, akun pertama dari layar masuk, dan sesi
+  30 hari; sudah diperiksa langsung dari `assets/public/bersama/masuk.js`.
+- Cache service worker **wgd-v37**.
