@@ -122,6 +122,9 @@ def utama():
             pg.eval_on_selector_all(".gerbang", "e=>e.length") == 0)
         cek("muat ulang: aplikasi tetap terbuka",
             pg.eval_on_selector_all("#view .card", "e=>e.length") > 0)
+        sesi = pg.evaluate("()=>JSON.parse(localStorage.getItem('wgd-pemilik-sesi-v1'))")
+        sisa_hari = (sesi.get("kedaluwarsa", 0) - __import__("time").time() * 1000) / 86400000
+        cek("sesi 'tetap masuk' berlaku 30 hari", 29 <= sisa_hari <= 30.1, round(sisa_hari, 2))
 
         # ═══ 6. Keluar lalu masuk lagi dengan kata sandi ═══
         pg.click("#btnAkun")
@@ -137,6 +140,10 @@ def utama():
             pg.evaluate("()=>!localStorage.getItem('wgd-pemilik-sesi-v1')"))
         cek("form nama pengguna tampil setelah keluar",
             pg.eval_on_selector_all("#gbForm", "e=>e.length") == 1)
+        cek("nama pengguna terakhir terisi otomatis",
+            pg.input_value("#gbNamaPengguna") == "bu-tini")
+        cek("kata sandi tidak diisi otomatis",
+            pg.input_value("#gbSandi") == "")
 
         pg.fill("#gbNamaPengguna", "bu-tini")
         pg.fill("#gbSandi", "salah-banget")

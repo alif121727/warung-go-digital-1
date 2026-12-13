@@ -30,6 +30,7 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -45,6 +46,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+
+      # Tanpa kunci rilis, Gradle membuat debug.keystore baru di setiap runner.
+      # Tanda tangan yang berubah membuat Android menolak pembaruan dan memaksa
+      # pengguna menghapus aplikasi — localStorage (termasuk akun) ikut hilang.
+      # Cache ini memakai kunci debug yang sama antar-build selama cache hidup.
+      - name: Simpan kunci debug agar pembaruan APK tidak menghapus data
+        if: env.KS_B64 == ''
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
 
       - name: Pasang Pillow (untuk ikon)
         run: python3 -m pip install pillow
@@ -76,7 +88,6 @@ jobs:
       - name: Bangun APK (unduh langsung) & AAB (Play Store)
         working-directory: apk/android
         env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
@@ -122,9 +133,9 @@ jobs:
               | tail -3
             rm -f keystore.jks
           else
-            echo "::warning::Kunci rilis belum diatur. APK memakai tanda tangan debug,"
-            echo "::warning::sehingga Android menampilkan peringatan saat pemasangan."
-            echo "::warning::AAB tidak dibuat karena Play Store wajib memakai kunci rilis."
+            echo "::warning::Kunci rilis belum diatur. APK memakai tanda tangan debug."
+            echo "::warning::Kunci debug di-cache agar pembaruan tidak menghapus data,"
+            echo "::warning::tetapi kunci rilis tetap disarankan untuk rilis nyata."
             echo "::warning::Ikuti apk/buat-kunci.sh lalu isi 4 rahasia ANDROID_* di repo."
             ./gradlew assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk ../../hasil/warung-go-digital.apk

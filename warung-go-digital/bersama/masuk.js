@@ -59,6 +59,8 @@ const Masuk = (() => {
   // Sebelum versi 1.4.1 akun disimpan terpisah per peran (lihat migrasi di bawah).
   const KUNCI_LAMA = ['wgd-pemilik-akun-v1', 'wgd-admin-akun-v1'];
   const LAMA_SESI_JAM = 12;
+  const LAMA_SESI_INGAT_HARI = 30;
+  const kunciTerakhir = (peran) => 'wgd-terakhir-masuk-' + AWALAN[peran] + '-v1';
   const PBKDF2_ULANGAN = 150000;
 
   const S = Data.buatPenyimpanan(KUNCI_AKUN);
@@ -298,12 +300,22 @@ const Masuk = (() => {
   const belumAdaAkun = (peran) => !daftar().some((a) => a.peran === peran);
 
   /* ── Sesi ─────────────────────────────────────────────── */
-  const bukaSesi = (peran, username) => {
+  const terakhirMasuk = (peran) => {
+    try { return String(localStorage.getItem(kunciTerakhir(peran)) || ''); } catch { return ''; }
+  };
+
+  const simpanTerakhirMasuk = (peran, username) => {
+    try { localStorage.setItem(kunciTerakhir(peran), String(username || '')); } catch { /* abaikan */ }
+  };
+
+  const bukaSesi = (peran, username, ingat = true) => {
+    const jam = ingat ? LAMA_SESI_INGAT_HARI * 24 : LAMA_SESI_JAM;
     const sesi = {
       peran,
       username,
+      ingat: !!ingat,
       sejak: new Date().toISOString(),
-      kedaluwarsa: Date.now() + LAMA_SESI_JAM * 3600 * 1000,
+      kedaluwarsa: Date.now() + jam * 3600 * 1000,
     };
     localStorage.setItem(kunciSesi(peran), JSON.stringify(sesi));
     return sesi;
@@ -389,9 +401,10 @@ const Masuk = (() => {
       gerbang.remove();
     };
 
-    const beres = (akun) => {
+    const beres = (akun, ingat = true) => {
       tutup();
-      bukaSesi(peran, akun.username);
+      simpanTerakhirMasuk(peran, akun.username);
+      bukaSesi(peran, akun.username, ingat);
       setelahMasuk(akun);
     };
 
@@ -413,6 +426,7 @@ const Masuk = (() => {
             <label for="gbNamaPengguna">Nama pengguna</label>
             <input id="gbNamaPengguna" name="username" autocomplete="username"
                    autocapitalize="none" spellcheck="false"
+                   value="${bersih(terakhirMasuk(peran))}"
                    placeholder="mis. bu-tini" />
           </div>
           <div class="gb-field">
@@ -420,9 +434,14 @@ const Masuk = (() => {
             <input id="gbSandi" name="password" type="password" autocomplete="current-password"
                    placeholder="Kata sandi Anda" />
           </div>
+          <label class="gb-ingat">
+            <input type="checkbox" id="gbIngat" checked />
+            <span>Tetap masuk di perangkat ini (30 hari)</span>
+          </label>
           <div id="gbGalat"></div>
           <button class="gb-btn gb-btn--utama" type="submit">Masuk</button>
         </form>
+        <p class="gb-field__bantu">Akun tersimpan di perangkat ini saja — tidak otomatis sama dengan aplikasi web atau HP lain.</p>
         ${belumAda ? `
           <div class="gerbang__kaki">
             Belum ada akun di perangkat ini. <button class="gerbang__tautan" id="gbKeBuat">Buat akun</button>
@@ -451,7 +470,7 @@ const Masuk = (() => {
         b.disabled = true; b.textContent = 'Memeriksa…';
         const r = await masukNamaSandi(peran, kartu.querySelector('#gbNamaPengguna').value,
           kartu.querySelector('#gbSandi').value);
-        if (r.ok) return beres(r.akun);
+        if (r.ok) return beres(r.akun, kartu.querySelector('#gbIngat').checked);
         tunjukGalat('#gbGalat', r.pesan);
         b.disabled = false; b.textContent = 'Masuk';
         kartu.querySelector('#gbSandi').select();

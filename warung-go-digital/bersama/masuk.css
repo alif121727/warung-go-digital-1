@@ -101,6 +101,16 @@
   box-shadow: 0 0 0 3px rgba(245,165,36,.2);
 }
 .gb-field__bantu { font-size: 11.5px; color: rgba(246,240,226,.5); margin-top: 5px; }
+.gb-ingat {
+  display: flex; align-items: center; gap: 9px;
+  min-height: 40px; margin: -2px 0 12px;
+  font-size: 12.5px; color: rgba(246,240,226,.74);
+  cursor: pointer;
+}
+.gb-ingat input {
+  width: 18px; height: 18px; flex: 0 0 auto;
+  accent-color: var(--amber); cursor: pointer;
+}
 
 .gb-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;

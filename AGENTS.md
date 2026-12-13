@@ -666,7 +666,7 @@ Uji dengan Chromium di `/usr/bin/chromium` lewat Playwright. Pasang dulu:
 pip install playwright pillow numpy
 ```
 
-**Gerbang masuk** — jalankan `python3 uji/uji-masuk.py` (40 uji). Menjaga:
+**Gerbang masuk** — jalankan `python3 uji/uji-masuk.py` (72 uji). Menjaga:
 aplikasi tidak terbuka sebelum masuk, kata sandi tidak pernah tersimpan apa
 adanya, sesi bertahan saat dimuat ulang & hilang setelah keluar, kata sandi
 lemah ditolak, peran Pemilik & Pengelola terpisah, dan keadaan tanpa
@@ -1027,6 +1027,19 @@ Sejak fitur ini ditambahkan, `pemilik/` dan `admin/` **tidak langsung terbuka**.
   ("Buat akun"). Kata sandi tidak pernah disimpan apa adanya: PBKDF2-SHA256,
   150.000 putaran, garam acak 16 bita per akun. Perbandingan sidik memakai
   waktu tetap.
+- **Sesi "Tetap masuk" 30 hari.** Kotak centang di layar masuk (bawaannya
+  tercentang) menyimpan sesi 30 hari; bila dilepas, sesi hanya 12 jam. Yang
+  disimpan hanya `{peran, username, ingat, sejak, kedaluwarsa}` — **kata sandi
+  tetap tidak pernah disimpan**. Nama pengguna terakhir diisi otomatis dari
+  `wgd-terakhir-masuk-<peran>-v1`; kolom kata sandi selalu kosong. Jangan
+  mengubah ini menjadi menyimpan kata sandi: nilai itu tidak boleh ada di
+  `localStorage` sama sekali.
+- **Akun bersifat lokal per origin.** `wgd-akun-v1` ada di `localStorage`,
+  bukan di server. Akun yang dibuat di APK (`https://localhost`) tidak muncul
+  di situs web (`https://alif121727.github.io`), dan sebaliknya; ganti browser,
+  hapus data situs, atau pasang ulang aplikasi juga menghilangkannya. Layar
+  masuk menyatakan hal ini. Sinkron akun lintas perangkat butuh backend akun
+  (Supabase/Firebase) dan belum ada.
 - **Daftar akun dibagi dua aplikasi** lewat satu kunci `wgd-akun-v1`. Ini
   disengaja: pengelola harus bisa **membuat dan menghapus akun pemilik**, dan
   itu mustahil bila keduanya memakai daftar terpisah. Yang dibagi hanya nama
@@ -1156,6 +1169,16 @@ GitHub Release sebagai tautan unduh.
 7. **Ikon bulat & splash jangan menempelkan gambar persegi penuh** ke latar warna —
    tepinya terlihat sebagai garis. `apk/siapkan-aset-android.py` menempelkan hanya
    huruf W (latar transparan) ke lingkaran/kotak warna merek.
+8. **Kunci debug APK harus tetap antar-build.** Tanpa rahasia rilis, Gradle
+   membuat `~/.android/debug.keystore` baru di tiap runner. Tanda tangan yang
+   berubah membuat Android menolak pembaruan; pengguna harus menghapus aplikasi,
+   dan `localStorage` (termasuk `wgd-akun-v1`) ikut hilang — gejalanya "akun
+   hilang, harus buat akun lagi" setiap memasang APK baru. Alur kerja sekarang
+   menyimpan kunci itu lewat `actions/cache` (`android-debug-keystore-v1`) saat
+   rahasia rilis kosong. Ini hanya jaring pengaman: untuk rilis nyata isi empat
+   rahasia `ANDROID_*` dari `apk/buat-kunci.sh` agar tanda tangan stabil dan
+   APK bisa diperbarui tanpa menghapus data. Pergantian tanda tangan **sekali**
+   tetap menuntut satu kali hapus-pasang; setelah itu pembaruan aman.
 
 ### Jebakan Capacitor 8 di iOS (jangan terulang)
 
