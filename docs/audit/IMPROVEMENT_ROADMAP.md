@@ -36,7 +36,7 @@ aktif.
 | Prioritas | Pekerjaan |
 |---|---|
 | P2 | Peran `pendamping` vs `admin` + redaksi kolom sensitif |
-| P2 | Ekspor CSV rekap semua mitra |
+| ~~P2~~ | ~~Ekspor CSV rekap semua mitra~~ — **Selesai** (tombol `CSV rekap` di tab Mitra; uji `uji/uji-rekap-csv.py` 26 uji) |
 | P3 | Self-host font + preload font utama |
 | P3 | Poster video AVIF/WebP |
 | P3 | Onboarding berpanduan untuk pemilik baru |
@@ -83,6 +83,7 @@ Sisa yang masih terbuka:
 |---|---|---|
 | P1 | Multi-outlet | **Selesai** — `db.outlets[]`, catatan/menu/stok per outlet, laporan `indukId`/`outletId`, server per `warung.id`; uji 26/26 |
 | P1 | Backend produksi | Deploy server multi-tenant ke hosting + HTTPS, atau Supabase/Firebase |
-| P2 | Menu & pesanan lewat tenant v1 | Saat ini hanya laporan |
+| P2 | Menu & pesanan lewat tenant v1 | **Selesai** — `/api/v1/tenant/:id/menu*` dan `pesanan*`; uji `uji-multitenant`/`uji-tenant-klien` |
+| P2 | Ekspor CSV rekap semua mitra | **Selesai** — tombol `CSV rekap` di tab Mitra panel Pengelola; 13 kolom, dibungkus kutip, BOM untuk Excel; uji `uji-rekap-csv.py` 26/26 |
 | P2 | Audit server tahan manipulasi | Audit sekarang lokal |
-| P2 | `ASAL` eksplisit di server sinkron | CORS produksi |
+| P2 | `ASAL` eksplisit di server sinkron | **Selesai** — `ASAL` env (bawaan `*`); set ke asal situs saat produksi |

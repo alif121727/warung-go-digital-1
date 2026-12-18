@@ -256,3 +256,20 @@ tetap hijau.
 - Server tenant menyimpan laporan per `warung.id` dan menu per outlet
   (`/menu?id=<warungId>`).
 - Uji baru `uji/uji-multi-outlet.py` 26/26.
+
+## 2026-12-18 — sesi 7: ekspor CSV rekap semua mitra
+
+- Panel Pengelola, tab **Mitra**, kini punya tombol **CSV rekap**. Isinya satu
+  baris per mitra (bukan per catatan), terurut dari pendapatan terbesar, dengan
+  13 kolom termasuk status kirim hari ini dan tanggal kirim terakhir.
+- Ekspor selalu memuat **semua** mitra; kata kunci pencarian hanya menyaring
+  tampilan, tidak memotong berkas. Alasannya: rekap dipakai untuk laporan ke
+  pihak luar.
+- Sel CSV dibungkus kutip ganda bila memuat koma/tanda kutip/baris baru, dan
+  berkas diberi BOM serta `\r\n` agar Excel membaca huruf beraksen dengan
+  benar. CSV per mitra di jendela detail memakai aturan yang sama.
+- Cache service worker naik ke **wgd-v40**.
+- Uji baru `uji/uji-rekap-csv.py` **26/26**. Regresi: `uji-audit-admin` 11,
+  `uji-pwa` 22, `uji-landing` 48, `uji-fungsional` 33, `uji-masuk` 80,
+  `uji-logo` 118, `uji-tema-gelap` 19, `uji-paket` 25, `uji-hitung` 51,
+  `uji-dua-aplikasi` 38 — semuanya lulus.

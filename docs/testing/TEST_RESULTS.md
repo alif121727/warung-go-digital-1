@@ -136,3 +136,32 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 - **Tidak diklaim selesai:** autentikasi lintas perangkat dan pemulihan kata
   sandi lewat surel. Keduanya BLOCKED karena belum ada backend akun/layanan
   surel; jangan menampilkan fitur palsu.
+
+
+## Sesi 7 — ekspor CSV rekap semua mitra (2026-12-18)
+
+Panel Pengelola kini punya tombol **CSV rekap** di tab Mitra. Isinya satu
+baris per mitra (bukan per catatan), terurut dari pendapatan terbesar, dan
+memuat 13 kolom: kode, nama, pemilik, jenis, lokasi, WhatsApp, hari tercatat,
+total pendapatan/pengeluaran/laba, total transaksi, status kirim hari ini, dan
+tanggal kirim terakhir.
+
+| Suite | Hasil | Cakupan |
+|---|---|---|
+| `uji-rekap-csv.py` | **26/26** | Tombol unduh, satu baris per mitra, urutan, angka ringkasan, nama berkoma/tanda kutip tetap utuh, pencarian tidak memotong ekspor, BOM Excel, CSV per mitra, tanpa galat JS, tanpa geser samping |
+| `uji-audit-admin.py` | **11/11** | Regresi tab Mitra, impor, hapus mitra, log audit |
+| `uji-pwa.py` | **22/22** | Cache `wgd-v40`, offline panel & menu |
+| `uji-landing.py` | **48/48** | Regresi landing + QR |
+| `uji-fungsional.py` | **33/33** | Regresi 8 modul Panel Mitra |
+| `uji-masuk.py` | **80/80** | Regresi gerbang masuk |
+| `uji-logo.py` | **118/118** | Regresi logo |
+| `uji-tema-gelap.py` | **19/19** | Kontras AA |
+| `uji-paket.py` | **25/25** | Paket Hemat/Premium/Platinum |
+| `uji-hitung.py` | **51/51** | Rumus uang |
+| `uji-dua-aplikasi.py` | **38/38** | Batas kunci penyimpanan |
+
+Catatan teknis: sel CSV dibungkus kutip ganda bila memuat koma, tanda kutip,
+atau baris baru (`selCsv` di `admin/app.js`), dan berkas diberi BOM agar Excel
+membaca huruf beraksen dengan benar. Ekspor rekap **selalu** memuat semua mitra
+— pencarian di layar tidak memotong isi berkas. CSV per mitra memakai
+pembungkusan dan BOM yang sama.

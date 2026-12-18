@@ -148,6 +148,37 @@
     }).sort((a, b) => b.ringkas.totalOmzet - a.ringkas.totalOmzet);
   };
 
+  /* ── Ekspor CSV rekap semua mitra ─────────────────────── */
+  // Nama warung bisa memuat koma atau tanda kutip; sel dibungkus kutip ganda
+  // agar berkas tetap terbaca di Excel/Google Sheets.
+  const selCsv = (nilai) => {
+    const s = nilai === null || nilai === undefined ? '' : String(nilai);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+
+  const eksporRekapMitra = () => {
+    const daftar = peringkatMitra();
+    if (!daftar.length) return Inti.toast('Belum ada mitra untuk diekspor', 'info');
+    const baris = [[
+      'Kode', 'Nama Warung', 'Pemilik', 'Jenis', 'Lokasi', 'WhatsApp',
+      'Hari Tercatat', 'Total Pendapatan', 'Total Pengeluaran', 'Laba',
+      'Total Transaksi', 'Kirim Hari Ini', 'Terakhir Kirim',
+    ]];
+    for (const m of daftar) {
+      baris.push([
+        m.warung.id, m.warung.nama, m.warung.pemilik || '', m.warung.jenis || '',
+        m.warung.alamat || '', m.warung.wa || '',
+        m.ringkas.hariTercatat, m.ringkas.totalOmzet, m.ringkas.totalPengeluaran,
+        m.ringkas.laba, m.ringkas.totalTransaksi,
+        m.adaHariIni ? 'ya' : 'tidak', m.ringkas.terakhir || '',
+      ]);
+    }
+    // BOM membuat Excel membaca huruf beraksen dengan benar.
+    const isi = '\ufeff' + baris.map((b) => b.map(selCsv).join(',')).join('\r\n') + '\r\n';
+    Inti.unduh(`rekap-mitra-${Inti.hariIni()}.csv`, isi, 'text/csv;charset=utf-8');
+    Inti.toast(`Rekap ${daftar.length} mitra diunduh`, 'ok');
+  };
+
   /* ═══════════════ TAB: RINGKASAN ═══════════════ */
   const renderRingkasan = (root) => {
     const mitra = semua();
@@ -262,6 +293,7 @@
     root.innerHTML = `
       <div class="toolbar">
         <input class="inp" id="cari" placeholder="Cari warung, pemilik, atau lokasi..." value="${Inti.esc(state.cari)}" style="flex:1;min-width:200px">
+        <button class="btn" id="eksporRekap" title="Unduh ringkasan semua mitra (bukan hanya hasil pencarian)">${Inti.ikon('download')} CSV rekap</button>
       </div>
       ${daftar.length ? daftar.map((m) => `
         <div class="card clickable" data-mitra="${Inti.esc(m.warung.id)}" style="cursor:pointer">
@@ -296,6 +328,7 @@
       baru.focus();
       baru.setSelectionRange(pos, pos);
     });
+    Inti.q('#eksporRekap', root).addEventListener('click', eksporRekapMitra);
     Inti.qa('[data-mitra]', root).forEach((c) =>
       c.addEventListener('click', () => bukaMitra(c.dataset.mitra))
     );
@@ -397,9 +430,10 @@
     );
 
     Inti.q('#unduhMitra', mod).addEventListener('click', () => {
-      const baris = ['Tanggal,Pendapatan,Pengeluaran,Laba,JumlahTransaksi'];
-      for (const c of daftar) baris.push([c.tgl, c.omzet || 0, c.pengeluaran || 0, (c.omzet || 0) - (c.pengeluaran || 0), c.jumlahTransaksi || 0].join(','));
-      Inti.unduh(`laporan-${m.warung.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, baris.join('\n'), 'text/csv');
+      const baris = [['Tanggal', 'Pendapatan', 'Pengeluaran', 'Laba', 'JumlahTransaksi']];
+      for (const c of daftar) baris.push([c.tgl, c.omzet || 0, c.pengeluaran || 0, (c.omzet || 0) - (c.pengeluaran || 0), c.jumlahTransaksi || 0]);
+      const isi = '\ufeff' + baris.map((b) => b.map(selCsv).join(',')).join('\r\n') + '\r\n';
+      Inti.unduh(`laporan-${m.warung.nama.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`, isi, 'text/csv;charset=utf-8');
       Inti.toast('CSV diunduh', 'ok');
     });
 

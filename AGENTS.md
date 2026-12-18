@@ -720,6 +720,12 @@ berbayar Hemat/Premium/Platinum, harga Rp 10.000/45.000/90.000 per 30 hari,
 tidak ada paket gratis, tabel fitur, formulir, FAQ, JSON-LD, dan harga di
 Panel Mitra tetap sama.
 
+**Panel Pengelola (CSV rekap)** — `python3 uji/uji-rekap-csv.py` (26 uji).
+Menjaga tombol `CSV rekap` di tab Mitra: satu baris per mitra, urutan dari
+pendapatan terbesar, angka ringkasan cocok, nama berkoma/tanda kutip tetap
+utuh, pencarian tidak memotong ekspor, BOM Excel, CSV per mitra, tanpa galat
+JS, dan tanpa geser samping di 390 px.
+
 **Panel Mitra** — `http://localhost:12000/warung-go-digital/app/`:
 1. Kedelapan modul terbuka tanpa error (`#/dasbor` … `#/laporan`).
 2. Overflow bersih di 11 lebar layar × 8 modul = 88 kombinasi.
@@ -995,6 +1001,25 @@ pemilik ke panel pengelola. Pengelola melihat semua data pemilik (hasil impor).
 Batas ini juga dijaga di server sinkron: pemilik hanya memegang kunci **tulis**,
 sehingga tidak punya cara membaca data mitra lain. Uji `uji/uji-sinkron.py`
 memeriksa hal ini secara khusus.
+
+### Ekspor CSV di panel Pengelola
+
+Tab **Mitra** punya tombol **CSV rekap** (`#eksporRekap` di `admin/app.js`).
+Isinya **satu baris per mitra** — bukan per catatan — terurut dari pendapatan
+terbesar, dengan 13 kolom: kode, nama, pemilik, jenis, lokasi, WhatsApp, hari
+tercatat, total pendapatan/pengeluaran/laba, total transaksi, status kirim hari
+ini, dan tanggal kirim terakhir.
+
+- Ekspor **selalu memuat semua mitra**. Pencarian di layar hanya menyaring
+  tampilan; ia tidak boleh memotong isi berkas. Ini disengaja: rekap dipakai
+  untuk laporan ke pihak luar.
+- Sel dibungkus kutip ganda bila memuat koma, tanda kutip, atau baris baru
+  (`selCsv`). Nama warung seperti `Warung "Bu Tini", Cabang 2` harus tetap utuh
+  saat dibuka di Excel/Google Sheets.
+- Berkas diberi **BOM** (`\ufeff`) dan baris `\r\n` agar Excel membaca huruf
+  beraksen dengan benar. CSV per mitra (tombol di jendela detail) memakai
+  pembungkusan dan BOM yang sama.
+- Dijaga `uji/uji-rekap-csv.py` (26 uji).
 
 ### Cara data mengalir (Cara 1 — sinkron otomatis, opsional)
 
