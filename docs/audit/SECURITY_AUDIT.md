@@ -97,8 +97,9 @@ endpoint terbuka**.
 2. Isi `ASAL` eksplisit saat server sinkron dipakai (SEC-07).
 3. Bila kelak ada backend nyata, pindahkan verifikasi sesi ke server dan
    gunakan cookie `HttpOnly` + `SameSite`.
-4. Tambahkan Content-Security-Policy di hosting. Situs memakai Google Fonts
-   dan `wa.me`, jadi CSP harus mengizinkannya secara eksplisit.
+4. Tambahkan Content-Security-Policy di hosting. Huruf kini disajikan sendiri,
+   jadi CSP cukup mengizinkan `'self'` untuk font; `wa.me` dan
+   `maps.google.com` tetap perlu diizinkan eksplisit untuk tautan/peta.
 
 ## Sesi 4 — multi-tenant & audit lokal (2026-12-10)
 

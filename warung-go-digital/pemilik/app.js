@@ -444,11 +444,207 @@
       : { omzet: 0, pengeluaran: 0, kategoriPengeluaran: 'Lainnya', jumlahTransaksi: 0, item: [], catatan: '' };
   };
 
+  /* ═══════════════ Cetak kuitansi ═══════════════ */
+  // Satu jalur cetak untuk struk kasir dan kuitansi harian. Jendela kecil
+  // dibuka terpisah supaya halaman aplikasi tidak ikut tercetak.
+  const bukaCetak = (judul, isi) => {
+    const win = window.open('', '_blank', 'width=420,height=680');
+    if (!win) { Inti.toast('Peramban memblokir jendela cetak', 'err'); return null; }
+    win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${Inti.esc(judul)}</title><style>
+      *{box-sizing:border-box}
+      body{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#111;padding:18px;max-width:340px;margin:auto}
+      h1{font-size:15px;margin:0 0 2px;text-align:center}
+      .t{text-align:center}.d{color:#555;font-size:11.5px}
+      .b{display:flex;justify-content:space-between;gap:10px;margin:3px 0}
+      .g{border-top:1px dashed #999;margin:9px 0}
+      .tot{font-weight:700;font-size:15px}
+      .ttd{margin-top:26px;display:flex;justify-content:space-between;gap:20px;font-size:11.5px}
+      .ttd div{flex:1;border-top:1px solid #333;padding-top:4px;text-align:center}
+      @media print{body{padding:0}}
+    </style></head><body>${isi}<script>window.onload=function(){window.focus();window.print()}<\/script></body></html>`);
+    win.document.close();
+    return win;
+  };
+
+  const htmlStruk = (sale) => {
+    const w = warung() || {};
+    return `<h1>${Inti.esc(w.nama || 'Warung')}</h1>
+      ${w.alamat ? `<div class="t d">${Inti.esc(w.alamat)}</div>` : ''}
+      <div class="t d">Kuitansi penjualan · ${Inti.esc(Inti.waktuID(sale.waktu))}</div>
+      <div class="g"></div>
+      ${sale.item.map((x) => `<div class="b"><span>${x.jumlah}× ${Inti.esc(x.nama)}</span><span>${Inti.rupiah(x.harga * x.jumlah)}</span></div>`).join('')}
+      <div class="g"></div>
+      <div class="b"><span>Subtotal</span><span>${Inti.rupiah(sale.subtotal)}</span></div>
+      ${sale.diskon ? `<div class="b"><span>Diskon</span><span>−${Inti.rupiah(sale.diskon)}</span></div>` : ''}
+      <div class="b tot"><span>Total</span><span>${Inti.rupiah(sale.total)}</span></div>
+      <div class="b"><span>${Inti.esc(sale.metode)}</span><span>${Inti.rupiah(sale.bayar)}</span></div>
+      ${sale.metode === 'Tunai' ? `<div class="b"><span>Kembalian</span><span>${Inti.rupiah(sale.kembali)}</span></div>` : ''}
+      <div class="g"></div>
+      <div class="t">Terima kasih sudah berbelanja</div>`;
+  };
+
+  const htmlKuitansiHarian = (c) => {
+    const w = warung() || {};
+    const omzet = Number(c.omzet) || 0;
+    const keluar = Number(c.pengeluaran) || 0;
+    return `<h1>${Inti.esc(w.nama || 'Warung')}</h1>
+      ${w.alamat ? `<div class="t d">${Inti.esc(w.alamat)}</div>` : ''}
+      <div class="t d">Kuitansi harian · ${Inti.esc(Inti.labelHari(c.tgl))}</div>
+      <div class="g"></div>
+      <div class="b"><span>Pendapatan</span><span>${Inti.rupiah(omzet)}</span></div>
+      <div class="b"><span>Pengeluaran</span><span>${Inti.rupiah(keluar)}</span></div>
+      <div class="b tot"><span>Laba</span><span>${Inti.rupiah(omzet - keluar)}</span></div>
+      <div class="b"><span>Jumlah transaksi</span><span>${Inti.angka(c.jumlahTransaksi)}</span></div>
+      ${c.kategoriPengeluaran && keluar ? `<div class="b"><span>Kategori belanja</span><span>${Inti.esc(c.kategoriPengeluaran)}</span></div>` : ''}
+      ${c.catatan ? `<div class="g"></div><div class="d">Catatan: ${Inti.esc(c.catatan)}</div>` : ''}
+      <div class="g"></div>
+      <div class="d">Dicetak ${Inti.esc(Inti.waktuID(new Date().toISOString()))}</div>
+      <div class="ttd"><div>Pemilik</div><div>Pengelola</div></div>`;
+  };
+
+  const cetakStruk = (sale) => bukaCetak('Kuitansi penjualan', htmlStruk(sale));
+
+  const bukaKuitansi = (tgl) => {
+    const c = catatan().find((x) => x.tgl === tgl);
+    if (!c) { Inti.toast('Catatan tidak ditemukan', 'err'); return; }
+    const penjualan = Array.isArray(c.penjualan) ? c.penjualan : [];
+    const omzet = Number(c.omzet) || 0;
+    const keluar = Number(c.pengeluaran) || 0;
+    const mod = Inti.modal({
+      judul: 'Kuitansi ' + Inti.labelHari(tgl),
+      lebar: '560px',
+      isi: `
+        <div class="tumpuk">
+          <div class="kv"><span class="kv__k">Pendapatan</span><span class="kv__v">${Inti.rupiah(omzet)}</span></div>
+          <div class="kv"><span class="kv__k">Pengeluaran</span><span class="kv__v">${Inti.rupiah(keluar)}</span></div>
+          <div class="kv"><span class="kv__k">Laba</span><span class="kv__v"><b>${Inti.rupiah(omzet - keluar)}</b></span></div>
+          <div class="kv"><span class="kv__k">Jumlah transaksi</span><span class="kv__v">${Inti.angka(c.jumlahTransaksi)}</span></div>
+        </div>
+        <div class="sect" style="margin-top:16px"><h2>Penjualan kasir</h2></div>
+        ${penjualan.length ? `<div class="tumpuk">${penjualan.map((s) => `
+          <div class="utang-baris">
+            <div style="min-width:0">
+              <b>${Inti.esc(Inti.waktuID(s.waktu))}</b>
+              <div class="dim kecil">${Inti.esc((s.item || []).map((x) => `${x.jumlah}× ${x.nama}`).join(', '))}</div>
+              <div class="dim kecil">${(s.item || []).length} item · ${Inti.esc(s.metode || 'Tunai')}${s.pelangganNama ? ' · ' + Inti.esc(s.pelangganNama) : ''}</div>
+            </div>
+            <div class="utang-aksi">
+              <b>${Inti.rupiah(s.total)}</b>
+              <button class="btn btn--sm" data-cetak-jual="${Inti.esc(s.id)}">Cetak</button>
+            </div>
+          </div>`).join('')}</div>`
+        : '<p class="dim kecil" style="margin:0">Catatan ini diisi manual, tanpa rincian transaksi kasir.</p>'}
+        <p class="dim kecil" style="margin:12px 0 0">Kuitansi harian memuat ringkasan pendapatan, pengeluaran, dan laba hari itu.</p>`,
+      aksi: '<button class="btn" data-tutup>Tutup</button><button class="btn btn--pri" id="cetakHarian">Cetak kuitansi harian</button>',
+    });
+    Inti.q('#cetakHarian', mod).addEventListener('click', () => bukaCetak('Kuitansi harian', htmlKuitansiHarian(c)));
+    Inti.qa('[data-cetak-jual]', mod).forEach((b) =>
+      b.addEventListener('click', () => {
+        const s = penjualan.find((x) => x.id === b.dataset.cetakJual);
+        if (s) cetakStruk(s);
+      })
+    );
+  };
+
+  /* ═══════════════ Panduan awal ═══════════════ */
+  const KUNCI_PANDUAN = 'wgd-pemilik-panduan-v1';
+
+  const panduanDisembunyikan = () => {
+    try { return JSON.parse(localStorage.getItem(KUNCI_PANDUAN) || '{}').sembunyi === true; }
+    catch (e) { return false; }
+  };
+
+  const aturPanduan = (sembunyi) => {
+    try {
+      localStorage.setItem(KUNCI_PANDUAN, JSON.stringify({
+        sembunyi: !!sembunyi, diubah: new Date().toISOString(),
+      }));
+    } catch (e) { /* mode privat */ }
+  };
+
+  const langkahPanduan = () => {
+    const w = warung();
+    const menu = w && Array.isArray(w.menu) ? w.menu : [];
+    return [
+      {
+        id: 'profil', selesai: !!(w && w.nama && w.alamat),
+        judul: 'Lengkapi data warung', pesan: 'Nama dan alamat dipakai di menu QR.',
+        aksi: 'warung', label: 'Isi data',
+      },
+      {
+        id: 'menu', selesai: menu.length > 0,
+        judul: 'Tambahkan menu', pesan: 'Menu tampil di halaman QR yang dibuka pelanggan.',
+        aksi: 'menu', label: 'Tambah menu',
+      },
+      {
+        id: 'catat', selesai: catatan().length > 0,
+        judul: 'Catat penjualan pertama', pesan: 'Pakai kasir cepat atau isi manual.',
+        aksi: 'catat', label: 'Catat',
+      },
+      {
+        id: 'kirim', selesai: !!(db().meta && db().meta.terkirim),
+        judul: 'Kirim laporan pertama', pesan: 'Pengelola menerima rekap usaha Anda.',
+        aksi: 'kirim', label: 'Kirim',
+      },
+    ];
+  };
+
+  const htmlPanduan = () => {
+    const langkah = langkahPanduan();
+    const selesai = langkah.filter((x) => x.selesai).length;
+    if (selesai === langkah.length || panduanDisembunyikan()) return '';
+    const persen = Math.round((selesai / langkah.length) * 100);
+    return `
+      <div class="card" id="panduanAwal">
+        <div class="card__head"><h3>Panduan awal</h3><div class="card__spacer"></div><span class="pill">${selesai}/${langkah.length}</span></div>
+        <div class="card__body">
+          <p class="dim kecil" style="margin-top:0">Empat langkah singkat supaya warung Anda siap menerima pelanggan.</p>
+          <div class="kat-bar" style="margin-bottom:12px"><i style="width:${persen}%"></i></div>
+          <div class="tumpuk">
+            ${langkah.map((x, i) => `
+              <div class="utang-baris">
+                <div style="min-width:0">
+                  <b>${i + 1}. ${Inti.esc(x.judul)}</b>
+                  <div class="dim kecil">${Inti.esc(x.pesan)}</div>
+                </div>
+                <div class="utang-aksi">
+                  ${x.selesai ? '<span class="pill pill--hijau">Selesai</span>'
+                    : `<button class="btn btn--sm" data-panduan="${x.aksi}">${Inti.esc(x.label)}</button>`}
+                </div>
+              </div>`).join('')}
+          </div>
+          <button class="btn btn--sm" id="tutupPanduan" style="margin-top:11px">Sembunyikan panduan</button>
+        </div>
+      </div>`;
+  };
+
+  const htmlPanduanTersembunyi = () => {
+    if (!panduanDisembunyikan()) return '';
+    if (langkahPanduan().every((x) => x.selesai)) return '';
+    return `
+    <div class="card">
+      <div class="card__head"><h3>Panduan awal</h3></div>
+      <div class="card__body">
+        <p class="dim kecil" style="margin:0 0 10px">Panduan disembunyikan. Tampilkan lagi bila ingin mengikuti langkah awal.</p>
+        <button class="btn btn--sm" id="bukaPanduan">${Inti.ikon('info', '', 14)} Tampilkan panduan</button>
+      </div>
+    </div>`;
+  };
+
+  const pasangPanduan = (root) => {
+    const tutup = Inti.q('#tutupPanduan', root);
+    if (tutup) tutup.addEventListener('click', () => { aturPanduan(true); render(); });
+    const buka = Inti.q('#bukaPanduan', root);
+    if (buka) buka.addEventListener('click', () => { aturPanduan(false); render(); });
+    Inti.qa('[data-panduan]', root).forEach((b) =>
+      b.addEventListener('click', () => pindah(b.dataset.panduan)));
+  };
+
   /* ═══════════════ TAB: CATAT ═══════════════ */
   const renderCatat = (root) => {
     const w = warung();
     if (!w) {
-      root.innerHTML = `<div class="card"><div class="card__body">${Inti.kosong({
+      root.innerHTML = `${htmlPanduan()}<div class="card"><div class="card__body">${Inti.kosong({
         ikon: 'store', judul: 'Isi data warung dulu',
         pesan: 'Sebelum mencatat penjualan, isi nama dan lokasi warung Anda.',
         aksi: '<button class="btn btn--pri" data-pindah="warung">Isi Data Warung</button>',
@@ -456,6 +652,7 @@
       Inti.qa('[data-pindah]', root).forEach((b) =>
         b.addEventListener('click', () => pindah(b.dataset.pindah))
       );
+      pasangPanduan(root);
       return;
     }
 
@@ -649,27 +846,7 @@
         </div>`,
         aksi: '<button class="btn" data-tutup>Tutup</button><button class="btn btn--pri" id="cetakStruk">Cetak</button>',
       });
-      Inti.q('#cetakStruk', modal).addEventListener('click', () => {
-        const win = window.open('', '_blank', 'width=380,height=640');
-        if (!win) { Inti.toast('Peramban memblokir jendela cetak', 'err'); return; }
-        win.document.write(`<html><head><meta charset="utf-8"><title>Struk</title><style>
-          body{font:13px/1.45 monospace;padding:16px;max-width:320px;margin:auto}
-          .b{display:flex;justify-content:space-between;gap:8px}.t{text-align:center}.g{border-top:1px dashed #999;margin:8px 0}
-          .tot{font-weight:700;font-size:15px}
-        </style></head><body>
-          <div class="t"><b>${Inti.esc((warung() || {}).nama || 'Warung')}</b><br>${Inti.esc((warung() || {}).alamat || '')}<br>${Inti.esc(Inti.waktuID(sale.waktu))}</div>
-          <div class="g"></div>
-          ${sale.item.map((x) => `<div class="b"><span>${x.jumlah}× ${Inti.esc(x.nama)}</span><span>${Inti.rupiah(x.harga * x.jumlah)}</span></div>`).join('')}
-          <div class="g"></div>
-          <div class="b"><span>Subtotal</span><span>${Inti.rupiah(sale.subtotal)}</span></div>
-          ${sale.diskon ? `<div class="b"><span>Diskon</span><span>−${Inti.rupiah(sale.diskon)}</span></div>` : ''}
-          <div class="b tot"><span>Total</span><span>${Inti.rupiah(sale.total)}</span></div>
-          <div class="b"><span>${Inti.esc(sale.metode)}</span><span>${Inti.rupiah(sale.bayar)}</span></div>
-          ${sale.metode === 'Tunai' ? `<div class="b"><span>Kembalian</span><span>${Inti.rupiah(sale.kembali)}</span></div>` : ''}
-          <div class="g"></div><div class="t">Terima kasih</div>
-        </body></html>`);
-        win.document.close(); win.focus(); win.print();
-      });
+      Inti.q('#cetakStruk', modal).addEventListener('click', () => cetakStruk(sale));
     };
 
     const simpanKasir = () => {
@@ -745,6 +922,7 @@
     };
 
     root.innerHTML = `
+      ${htmlPanduan()}
       <div class="card">
         <div class="card__body" style="padding-bottom:12px">
           <div class="toolbar" style="margin-bottom:0">
@@ -918,9 +1096,20 @@
       Inti.toast('Catatan ' + Inti.labelHari(state.tgl).toLowerCase() + ' tersimpan', 'ok');
       render();
     });
+
+    pasangPanduan(root);
   };
 
   /* ═══════════════ TAB: RIWAYAT ═══════════════ */
+  const labelMinggu = (m) => {
+    const a = m.mulai;
+    const b = m.selesai;
+    if (a.slice(0, 7) === b.slice(0, 7)) {
+      return `${Number(a.slice(8, 10))}–${Number(b.slice(8, 10))} ${Inti.BULAN_P[Number(b.slice(5, 7)) - 1]} ${b.slice(0, 4)}`;
+    }
+    return `${Inti.tglPendek(a)} – ${Inti.tglPendek(b)}`;
+  };
+
   const renderRiwayat = (root) => {
     const daftar = Data.urut(catatan());
     if (!daftar.length) {
@@ -946,6 +1135,8 @@
     const daftarU = [...daftarUtang()].sort((a, b) =>
       (a.lunas ? 1 : 0) - (b.lunas ? 1 : 0) ||
       String(a.jatuhTempo || '9999').localeCompare(String(b.jatuhTempo || '9999')));
+    const minggu = Data.mingguTerakhir(daftar, 8);
+    const mingguIni = Data.awalMinggu(Inti.hariIni());
 
     root.innerHTML = `
       <div class="hero">
@@ -957,6 +1148,15 @@
           <div><div class="hero__k">Pengeluaran</div><div class="hero__v">${Inti.rupiah(r.totalPengeluaran)}</div></div>
           <div><div class="hero__k">Transaksi</div><div class="hero__v">${Inti.angka(r.totalTransaksi)}</div></div>
         </div>
+      </div>
+
+      <div class="card" id="kartuMinggu">
+        <div class="card__head"><h3>Laporan mingguan</h3><div class="card__spacer"></div>
+          <select class="sel" id="pilihMinggu" aria-label="Pilih minggu">
+            ${minggu.map((m, i) => `<option value="${i}">${Inti.esc(labelMinggu(m))}${m.mulai === mingguIni ? ' · minggu ini' : ''}</option>`).join('')}
+          </select>
+        </div>
+        <div class="card__body" id="isiMinggu"></div>
       </div>
 
       <div class="card">
@@ -1047,6 +1247,7 @@
                   <td class="num">${Inti.rupiah(c.omzet)}<div class="dim" style="font-size:11.5px">${Inti.angka(c.jumlahTransaksi)} transaksi</div></td>
                   <td class="num">${Inti.rupiah((c.omzet || 0) - (c.pengeluaran || 0))}</td>
                   <td class="aksi">
+                    <button class="btn btn--sm btn--icon" data-kuitansi="${c.tgl}" title="Kuitansi" aria-label="Kuitansi ${Inti.esc(Inti.labelHari(c.tgl))}">${Inti.ikon('file', '', 14)}</button>
                     <button class="btn btn--sm btn--icon" data-ubah="${c.tgl}" title="Ubah">${Inti.ikon('edit', '', 14)}</button>
                     <button class="btn btn--sm btn--icon btn--dgr" data-hapus="${c.tgl}" title="Hapus">${Inti.ikon('trash', '', 14)}</button>
                   </td>
@@ -1058,6 +1259,41 @@
     `;
     Inti.tabelResponsif(root);
 
+    const gambarMinggu = (i) => {
+      const m = minggu[i];
+      const kotak = Inti.q('#isiMinggu', root);
+      if (!m || !kotak) return;
+      const r = m.ringkas;
+      const sebelum = minggu[i + 1];
+      let banding = '<span class="dim kecil">Belum ada minggu pembanding.</span>';
+      if (sebelum && sebelum.ringkas.totalOmzet > 0) {
+        const beda = ((r.totalOmzet - sebelum.ringkas.totalOmzet) / sebelum.ringkas.totalOmzet) * 100;
+        const naik = beda >= 0;
+        banding = `<span class="${naik ? 'hijau' : 'merah'}">${naik ? '▲' : '▼'} ${Inti.angka(Math.abs(Math.round(beda)))}%</span> <span class="dim kecil">dari minggu sebelumnya (${Inti.rupiah(sebelum.ringkas.totalOmzet)})</span>`;
+      } else if (r.totalOmzet > 0) {
+        banding = '<span class="hijau">▲ minggu sebelumnya belum ada pendapatan</span>';
+      }
+      kotak.innerHTML = `
+        <div class="hero__label">Pendapatan ${Inti.esc(labelMinggu(m))}</div>
+        <div class="hero__val" style="font-size:28px">${Inti.rupiah(r.totalOmzet)}</div>
+        <div style="margin:4px 0 12px">${banding}</div>
+        <div class="stok-grid">
+          <div><span>Laba</span><b>${Inti.rupiah(r.laba)}</b></div>
+          <div><span>Pengeluaran</span><b>${Inti.rupiah(r.totalPengeluaran)}</b></div>
+          <div><span>Transaksi</span><b>${Inti.angka(r.totalTransaksi)}</b></div>
+        </div>
+        <div class="kv" style="margin-top:10px"><span class="kv__k">Hari tercatat</span><span class="kv__v">${r.hariTercatat} dari 7</span></div>
+        <p class="dim kecil" style="margin:8px 0 0">Minggu dihitung Senin sampai Minggu, dari catatan yang Anda isi.</p>`;
+    };
+    const pilihMinggu = Inti.q('#pilihMinggu', root);
+    if (pilihMinggu) {
+      pilihMinggu.addEventListener('change', () => gambarMinggu(Number(pilihMinggu.value) || 0));
+      gambarMinggu(0);
+    }
+
+    Inti.qa('[data-kuitansi]', root).forEach((b) =>
+      b.addEventListener('click', () => bukaKuitansi(b.dataset.kuitansi))
+    );
     Inti.qa('[data-ubah]', root).forEach((b) =>
       b.addEventListener('click', () => {
         state.tgl = b.dataset.ubah;
@@ -1464,6 +1700,7 @@
     const pelanggan = daftarPelanggan().slice().sort((a, b) => (Number(b.belanja) || 0) - (Number(a.belanja) || 0)).slice(0, 6);
 
     root.innerHTML = `
+      ${htmlPanduan()}
       <div class="card">
         <div class="card__head"><h3>Data warung</h3></div>
         <div class="card__body">
@@ -1576,6 +1813,8 @@
           <button class="btn btn--sm" id="bukaSinkron">${Inti.ikon('refresh', '', 14)} Atur kirim otomatis</button>
         </div>
       </div>
+
+      ${htmlPanduanTersembunyi()}
     `;
 
     Inti.q('#bukaSinkron', root).addEventListener('click', () => pindah('sinkron'));
@@ -1707,6 +1946,8 @@
         });
         if (ya) { hapusPelanggan(x.id); Inti.toast('Pelanggan dihapus', 'ok'); render(); }
       }));
+
+    pasangPanduan(root);
   };
 
   /* ═══════════════ TAB: PESANAN ═══════════════ */

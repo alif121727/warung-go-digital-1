@@ -4,10 +4,13 @@
 
 | Peran | Huruf | Berkas |
 |---|---|---|
-| Display / judul | **Bricolage Grotesque** | Google Fonts |
-| Aksen italic | **Instrument Serif** | Google Fonts |
-| Label, angka, kode | **JetBrains Mono** | Google Fonts |
-| Isi (aplikasi) | Inter / system-ui | `app/menu.html` memakai Inter |
+| Display / judul | **Bricolage Grotesque** | `font/bricolage-grotesque-latin.woff2` |
+| Aksen italic | **Instrument Serif** | `font/instrument-serif-latin.woff2` + `-italic` |
+| Label, angka, kode | **JetBrains Mono** | `font/jetbrains-mono-latin.woff2` |
+| Isi (aplikasi) | Inter | `font/inter-latin.woff2` |
+
+Semua huruf disajikan sendiri lewat `bersama/font-lokal.css` (subset latin,
+OFL 1.1; lisensi di `font/`). Tidak ada permintaan ke Google Fonts.
 
 ## Skala
 

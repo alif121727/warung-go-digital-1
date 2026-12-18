@@ -1,6 +1,6 @@
 # Hasil Pengujian
 
-Tanggal: 2026-12-09
+Tanggal: 2026-12-18
 Lingkungan: Chromium 143 (Playwright), server `http://localhost:12000`.
 Semua uji dijalankan ulang setelah perbaikan terakhir.
 
@@ -36,7 +36,12 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-playstore.py` | **27 / 27 lulus** | Tangkapan 1080×1920 |
 | `uji-akar.py` | **13 / 13 lulus** | Sajian dari akar domain |
 | `uji-logo.py` | **118 / 118 lulus** | XML, palet, ukuran, viewBox |
-| **Total** | **±1.265 uji, 0 gagal** | |
+| `uji-rekap-csv.py` | **26 / 26 lulus** | CSV rekap semua mitra, 13 kolom, BOM |
+| `uji-mingguan.py` | **27 / 27 lulus** | Batas minggu Senin–Minggu, rentang, kartu Riwayat |
+| `uji-panduan.py` | **23 / 23 lulus** | Panduan awal 4 langkah, sembunyikan/tampilkan |
+| `uji-kuitansi.py` | **28 / 28 lulus** | Kuitansi per catatan, cetak harian, struk kasir |
+| `uji-font.py` | **49 / 49 lulus** | Huruf lokal, preload, tanpa Google Fonts, offline |
+| **Total** | **±1.418 uji, 0 gagal** | |
 
 ## Audit web
 

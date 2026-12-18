@@ -624,6 +624,7 @@ body {
 .utang-baris:last-child { border-bottom: 0; }
 .utang-aksi { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .merah { color: var(--on-merah); }
+.hijau { color: var(--on-leaf); }
 
 /* ── Kasir cepat ──────────────────────────────────────── */
 .kasir-grid {

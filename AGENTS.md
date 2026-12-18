@@ -103,7 +103,8 @@ Rp 22.000) adalah contoh daftar menu warung, **bukan** harga layanan — jangan 
 Arah: hero gelap atmosferik → isi terang krem, berselang-seling terang/gelap.
 
 - Font: **Bricolage Grotesque** (display), **Instrument Serif** (aksen italic),
-  **JetBrains Mono** (label). Dimuat dari Google Fonts.
+  **JetBrains Mono** (label). Disajikan dari `font/` sendiri (lihat bagian
+  "Huruf disajikan sendiri").
 - Palet: tinta `#0d1a12`, amber `#f5a524`, krem `#f6f0e2`, leaf `#3ba55d`, WA `#25d366`.
 - Token warna/radius/shadow ada di `:root` di `styles.css`.
 - **Aplikasi bertema gelap, situs tetap terang.** Beranda, `unduh.html`, dan
@@ -265,6 +266,26 @@ Arah: hero gelap atmosferik → isi terang krem, berselang-seling terang/gelap.
   - Warna hitam **#111111** (netral). Jangan pakai #0e100f: berona hijau sisa tema lama.
   - Halaman peraga: `warung-go-digital/logo.html`.
   - Diperiksa `python3 uji/uji-logo.py` (118 uji) — lihat bagian Verifikasi.
+
+### Huruf disajikan sendiri (tanpa Google Fonts)
+
+- Lima berkas WOFF2 latin di `font/`: Bricolage Grotesque variabel 400–800,
+  Instrument Serif 400 + italic, Inter variabel 400–700, JetBrains Mono
+  variabel 400–700. Total ~196 KB. Lisensi OFL ada di `font/OFL-*.txt` dan
+  ringkasannya di `font/LISENSI.md`.
+- `bersama/font-lokal.css` mendeklarasikan kelima `@font-face` dengan
+  `font-display: swap` dan `unicode-range` latin. Halaman memuatnya lewat jalur
+  relatif (`bersama/` dari akar; `../bersama/` dari `app/`, `pemilik/`,
+  `admin/`).
+- Tiap halaman mempreload satu huruf utama: Bricolage untuk halaman publik,
+  Inter untuk aplikasi. Preload wajib `crossorigin` — tanpa itu berkas
+  diunduh dua kali.
+- Kelima berkas masuk `KERANGKA` di `sw.js` agar tulisan tetap sama saat
+  offline. Menambah/mengganti huruf wajib memperbarui `VERSI`.
+- `apk/siapkan.mjs` menyalin `font/` ke `apk/www/` lewat daftar `BAGIAN`.
+- Jangan mengembalikan `<link>` ke `fonts.googleapis.com`: itu permintaan
+  pihak ketiga (privasi), gagal saat offline, dan menambah satu koneksi.
+- Dijaga `uji/uji-font.py` (49 uji), termasuk pemuatan offline.
 
 ### Terlihat di mesin pencari (SEO)
 
@@ -692,6 +713,16 @@ menyentuh judul bergradasi.
 `python3 uji/uji-ios.py`. Mencakup penyesuaian perangkat (Safari, Chrome iOS,
 iPad modern, Android, sudah terpasang), tautan silang, dan anti-geser samping
 7 lebar.
+
+**Huruf lokal** — jalankan `python3 uji/uji-font.py` (**49 uji**). Memastikan
+tidak ada satu pun rujukan ke Google Fonts, lima WOFF2 latin ada dan sah,
+preload tepat, semua keluarga termuat dari origin sendiri, dan huruf tetap
+tersedia saat offline (cache inti service worker).
+
+**Fitur aplikasi Pemilik** — `python3 uji/uji-mingguan.py` (27),
+`python3 uji/uji-panduan.py` (23), `python3 uji/uji-kuitansi.py` (28). Menjaga
+batas minggu Senin–Minggu, kemajuan panduan yang dihitung dari data, dan satu
+jalur cetak untuk struk kasir + kuitansi harian.
 
 **Landing page** — `http://localhost:12000/warung-go-digital/`:
 1. Tidak ada error console / pageerror.
@@ -1397,6 +1428,33 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   Yang belum: deployment ke host/domain nyata dan backend Supabase/Firebase.
   Jalur tenant v1 sudah mencakup menu dan pesanan per outlet.
 
+
+### Laporan mingguan, panduan awal, dan kuitansi
+
+- **Laporan mingguan** ada di tab Riwayat. Helper di `bersama/data.js`:
+  `awalMinggu(tgl)`, `akhirMinggu(tgl)`, `ringkasRentang(daftar, a, b)`, dan
+  `mingguTerakhir(daftar, n)`. Minggu dihitung **Senin–Minggu** dan `tgl` tetap
+  string `YYYY-MM-DD` waktu lokal. Jangan menghitung ulang rentang di tempat
+  lain.
+- **Panduan awal** (`htmlPanduan()` di `pemilik/app.js`) punya empat langkah:
+  data warung, menu, catatan pertama, laporan terkirim. Kemajuannya dihitung
+  dari **data** (bukan dari klik): `warung().nama`, `warung().menu.length`,
+  `catatan().length`, `db().meta.terkirim`. Kartu tampil di tab Warung dan
+  Catat selama belum selesai; tombol "Sembunyikan" menyimpan
+  `wgd-pemilik-panduan-v1 = { sembunyi: true }`, dan "Tampilkan panduan" di tab
+  Warung mengembalikannya. Bila keempat langkah selesai, kartu hilang sendiri
+  (termasuk tombol tampilkan).
+- **Satu jalur cetak**: `cetakDokumen({ judul, subjudul, isi, kaki })` di
+  `pemilik/app.js` membuka jendela kecil, menulis dokumen, lalu memanggil
+  `print()`. Struk kasir (`#cetakStruk`), kuitansi per penjualan
+  (`[data-cetak-jual]`), dan kuitansi harian (`#cetakHarian`) semuanya
+  memakainya. Jangan menambah `window.open` + `document.write` baru; dokumen
+  cetak sengaja tetap terang agar hemat tinta.
+- Tombol kuitansi ada di setiap baris tabel Riwayat (`[data-kuitansi="tgl"]`)
+  dan membuka ringkasan hari itu; catatan manual tanpa penjualan kasir tetap
+  bisa dicetak sebagai kuitansi harian.
+- Uji: `uji/uji-mingguan.py` 27, `uji/uji-panduan.py` 23,
+  `uji/uji-kuitansi.py` 28.
 
 ### Multi-outlet (satu usaha, beberapa lokasi)
 

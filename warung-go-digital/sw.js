@@ -15,7 +15,7 @@
  * otomatis dibuang saat aktivasi.
  */
 
-const VERSI = 'wgd-v40';
+const VERSI = 'wgd-v41';
 const CACHE_INTI = `${VERSI}-inti`;
 const CACHE_ASET = `${VERSI}-aset`;
 
@@ -48,6 +48,12 @@ const KERANGKA = [
   './bersama/sinkron.js',
   './bersama/native.js',
   './bersama/gaya.css',
+  './bersama/font-lokal.css',
+  './font/bricolage-grotesque-latin.woff2',
+  './font/instrument-serif-latin.woff2',
+  './font/instrument-serif-italic-latin.woff2',
+  './font/inter-latin.woff2',
+  './font/jetbrains-mono-latin.woff2',
   './bersama/gaya-unduh.css',
   './bersama/animasi.css',
   './bersama/animasi.js',
@@ -136,8 +142,8 @@ self.addEventListener('activate', (peristiwa) => {
 self.addEventListener('fetch', (peristiwa) => {
   const permintaan = peristiwa.request;
 
-  // Hanya tangani GET pada origin sendiri. Sisanya (WhatsApp, Google Fonts,
-  // Maps) diteruskan langsung ke jaringan.
+  // Hanya tangani GET pada origin sendiri. Sisanya (WhatsApp, Maps) diteruskan
+  // langsung ke jaringan.
   if (permintaan.method !== 'GET') return;
   const url = new URL(permintaan.url);
   if (url.origin !== self.location.origin) return;

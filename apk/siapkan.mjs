@@ -5,6 +5,7 @@
 //   www/admin/    -> panel pengelola
 //   www/bersama/  -> kode & gaya yang dipakai keduanya
 //   www/ikon/     -> ikon aplikasi
+//   www/font/     -> huruf merek (disajikan sendiri, tanpa Google Fonts)
 //
 // Panel Mitra lama (app/) sengaja tidak disertakan karena ini bukan bagian
 // dari permintaan APK, dan berkas menu.html-nya besar.
@@ -18,7 +19,7 @@ const akar = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sumber = path.join(akar, 'warung-go-digital');
 const tujuan = path.join(akar, 'apk', 'www');
 
-const BAGIAN = ['pemilik', 'admin', 'bersama', 'ikon'];
+const BAGIAN = ['pemilik', 'admin', 'bersama', 'font', 'ikon'];
 
 await rm(tujuan, { recursive: true, force: true });
 await mkdir(tujuan, { recursive: true });

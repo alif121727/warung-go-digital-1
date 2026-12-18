@@ -214,6 +214,37 @@ const Data = (() => {
     return hasil;
   };
 
+  /* ── Minggu kalender (Senin–Minggu) ─────────────────────
+     Dihitung dari tanggal lokal, bukan UTC, supaya catatan tidak bergeser
+     sehari bagi pengguna di WIB/WITA/WIT. */
+  const awalMinggu = (tgl) => {
+    const t = new Date(String(tgl || '').slice(0, 10) + 'T00:00:00');
+    if (isNaN(t.getTime())) return null;
+    t.setDate(t.getDate() - ((t.getDay() + 6) % 7)); // Senin = 0
+    return Inti.hariIni(t);
+  };
+
+  const akhirMinggu = (tgl) => {
+    const awal = awalMinggu(tgl);
+    return awal ? Inti.geserHari(awal, 6) : null;
+  };
+
+  const ringkasRentang = (catatan, mulai, selesai) =>
+    ringkas((catatan || []).filter((c) => c.tgl >= mulai && c.tgl <= selesai));
+
+  // Minggu terakhir yang memuat catatan terbaru, terbaru lebih dulu.
+  const mingguTerakhir = (catatan, jumlah = 8) => {
+    const acuan = (catatan || []).length ? urut(catatan)[0].tgl : Inti.hariIni();
+    let awal = awalMinggu(acuan);
+    const hasil = [];
+    for (let i = 0; i < jumlah && awal; i++) {
+      const selesai = Inti.geserHari(awal, 6);
+      hasil.push({ mulai: awal, selesai, ringkas: ringkasRentang(catatan, awal, selesai) });
+      awal = Inti.geserHari(awal, -7);
+    }
+    return hasil;
+  };
+
   // Item terlaris dari seluruh catatan.
   const itemTerlaris = (catatan, batas = 8) => {
     const peta = new Map();
@@ -312,6 +343,7 @@ const Data = (() => {
     buatPenyimpanan,
     urut, ringkas, pengeluaranPerKategori, KATEGORI_PENGELUARAN,
     perHari, perBulan, itemTerlaris,
+    awalMinggu, akhirMinggu, ringkasRentang, mingguTerakhir,
     buatLaporan, teksLaporan, namaBerkasLaporan, bacaLaporan, gabungCatatan,
   };
 })();

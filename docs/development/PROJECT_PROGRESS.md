@@ -273,3 +273,29 @@ tetap hijau.
   `uji-pwa` 22, `uji-landing` 48, `uji-fungsional` 33, `uji-masuk` 80,
   `uji-logo` 118, `uji-tema-gelap` 19, `uji-paket` 25, `uji-hitung` 51,
   `uji-dua-aplikasi` 38 — semuanya lulus.
+
+## 2026-12-18 — sesi 8: empat butir peta jalan
+
+- **Laporan mingguan** di tab Riwayat: minggu Senin–Minggu, 8 minggu terakhir,
+  pendapatan/laba/pengeluaran/transaksi, jumlah hari tercatat, dan pembanding
+  minggu sebelumnya. Helper `awalMinggu`, `akhirMinggu`, `ringkasRentang`,
+  `mingguTerakhir` ada di `bersama/data.js`. Uji `uji-mingguan.py` 27/27.
+- **Panduan awal** untuk pemilik baru: empat langkah (data warung, menu,
+  penjualan pertama, kirim laporan), kemajuan dihitung dari data, bisa
+  disembunyikan dan ditampilkan lagi. Uji `uji-panduan.py` 23/23.
+- **Kuitansi cetak**: tombol kuitansi di setiap baris Riwayat membuka ringkasan
+  hari itu; cetak harian atau cetak per penjualan kasir memakai satu fungsi
+  cetak yang sama dengan struk kasir. Uji `uji-kuitansi.py` 28/28.
+- **Huruf disajikan sendiri**: Google Fonts dihapus dari `index.html`,
+  `unduh.html`, `privasi.html`, `logo.html`, `app/index.html`, `app/menu.html`,
+  dan tidak pernah dipakai `pemilik/`/`admin/`. Lima WOFF2 latin (~196 KB) ada
+  di `font/`, dimuat lewat `bersama/font-lokal.css`, dipreload, dan masuk cache
+  inti (`wgd-v41`). `apk/siapkan.mjs` ikut menyalin `font/`. Uji
+  `uji-font.py` 49/49, termasuk pemuatan offline.
+- Regresi yang dijalankan ulang: landing 48, animasi 197, HP 190, tema gelap 19,
+  PWA 22, masuk 80, dua-aplikasi 38, fungsional 33, pos 30, kosong 25,
+  kategori 19, stok 37, pemasok 25, pelanggan 17, audit 13, multi-outlet 26,
+  menu-publik 16, terbit-otomatis 18, rekap-csv 26, sinkron 23, native 19,
+  pembuka-apk 11, qr, cerita 42, pesanan 40, tenant-admin 16, tenant-klien 12,
+  dev 14, google 57, pembuka 38, paket 25, hitung 51, akar 13, logo 118,
+  ios 44, client-id 8, gerak-ringan 8 — semuanya lulus.

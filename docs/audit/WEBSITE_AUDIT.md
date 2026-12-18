@@ -48,7 +48,7 @@ tetapi dikecualikan oleh WCAG 2.5.8 karena berada di dalam kalimat.
 | Transfer awal beranda | **2,43 MB** (sebelum perbaikan 16,11 MB) | Diukur Chromium, `content-length` |
 | LCP beranda | **212 ms** | Chromium lokal, bukan jaringan 4G |
 | Video cerita | 6 berkas ±3,7 MB total | `preload="none"`, hanya poster di cache inti |
-| Font | Google Fonts, 3 keluarga | Render-blocking; kandidat self-host berikutnya |
+| Font | Disajikan sendiri, 5 berkas WOFF2 latin (~196 KB) | Tanpa permintaan pihak ketiga; masuk cache inti |
 | Gambar | SVG maskot/logo | Ringan, tajam di semua kerapatan |
 | Service worker | Jaringan-dulu untuk HTML/CSS/JS, cache hanya saat offline | Perubahan langsung terlihat |
 | Geser samping | Tidak ada di 320–1920 px | Diuji 7 lebar |
@@ -69,8 +69,8 @@ terukur ada di `reports/audit-web.json`.
 
 ## Temuan terbuka
 
-1. **Font pihak ketiga.** Memuat dari Google Fonts menambah koneksi DNS/TLS.
-   Bila ingin mandiri, unduh WOFF2 dan sajikan dari domain sendiri.
+1. ~~**Font pihak ketiga.**~~ **Selesai** — WOFF2 disajikan dari `font/`,
+   dimuat lewat `bersama/font-lokal.css`, dipreload, dan diuji `uji-font.py`.
 2. **Video sumber 640×360.** "HD" adalah hasil pembesaran Lanczos. Bila ada
    rekaman asli ≥720p, jalankan ulang `buat-video-pembuka.py`.
 3. **Lighthouse belum dijalankan.** Metrik di sini berasal dari Chromium
