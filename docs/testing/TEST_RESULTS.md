@@ -37,11 +37,12 @@ Semua uji dijalankan ulang setelah perbaikan terakhir.
 | `uji-akar.py` | **13 / 13 lulus** | Sajian dari akar domain |
 | `uji-logo.py` | **118 / 118 lulus** | XML, palet, ukuran, viewBox |
 | `uji-rekap-csv.py` | **26 / 26 lulus** | CSV rekap semua mitra, 13 kolom, BOM |
-| `uji-mingguan.py` | **27 / 27 lulus** | Batas minggu Senin–Minggu, rentang, kartu Riwayat |
-| `uji-panduan.py` | **23 / 23 lulus** | Panduan awal 4 langkah, sembunyikan/tampilkan |
-| `uji-kuitansi.py` | **28 / 28 lulus** | Kuitansi per catatan, cetak harian, struk kasir |
-| `uji-font.py` | **49 / 49 lulus** | Huruf lokal, preload, tanpa Google Fonts, offline |
-| **Total** | **±1.418 uji, 0 gagal** | |
+| `uji-mingguan.py` | **46 / 46 lulus** | Kabisat, lintas bulan/tahun, tengah malam, tanggal ganda, minggu berjalan |
+| `uji-panduan.py` | **36 / 36 lulus** | 4 langkah, reset setelah data dihapus, progres palsu, isolasi outlet |
+| `uji-kuitansi.py` | **49 / 49 lulus** | Nama panjang, nominal besar, XSS, isolasi outlet, tanpa navigasi |
+| `uji-font.py` | **74 / 74 lulus** | Huruf lokal, cache inti, buang cache lama, APK, ZIP, offline |
+| `uji-qa-rilis.py` | **34 / 34 lulus** | Browser QA 3 halaman, 4 lebar, cetak, offline, a11y dasar |
+| **Total** | **±1.739 asersi + 88 kombinasi tata letak, 0 gagal** | 45 suite |
 
 ## Audit web
 

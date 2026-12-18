@@ -89,6 +89,52 @@ with sync_playwright() as p:
     cek("rentang: laba = omzet − pengeluaran", r["laba"] == 160000, r["laba"])
     cek("rentang: hari tercatat", r["hariTercatat"] == 2, r["hariTercatat"])
 
+    # ── fungsi murni: kabisat, lintas bulan/tahun, tengah malam ──
+    e = pg.evaluate("""() => ({
+      kabA: Data.awalMinggu('2028-02-29'),
+      kabB: Data.akhirMinggu('2028-02-29'),
+      bulanA: Data.awalMinggu('2026-08-01'),
+      bulanB: Data.akhirMinggu('2026-08-01'),
+      tahunA: Data.awalMinggu('2026-12-31'),
+      tahunB: Data.akhirMinggu('2026-12-31'),
+      malam: Inti.hariIni(new Date(2026, 11, 31, 23, 59, 59)),
+      pagi: Inti.hariIni(new Date(2027, 0, 1, 0, 0, 1)),
+      nol: Data.ringkasRentang([], null, null).totalOmzet
+    })""")
+    cek("kabisat: 29 Feb 2028 → Senin 28 Feb", e["kabA"] == "2028-02-28", e["kabA"])
+    cek("kabisat: akhir minggu 5 Mar 2028", e["kabB"] == "2028-03-05", e["kabB"])
+    cek("lintas bulan: 1 Agu 2026 → 27 Jul", e["bulanA"] == "2026-07-27", e["bulanA"])
+    cek("lintas bulan: akhir 2 Agu 2026", e["bulanB"] == "2026-08-02", e["bulanB"])
+    cek("lintas tahun: 31 Des 2026 → 28 Des", e["tahunA"] == "2026-12-28", e["tahunA"])
+    cek("lintas tahun: akhir 3 Jan 2027", e["tahunB"] == "2027-01-03", e["tahunB"])
+    cek("tengah malam: 23.59 tetap tanggal lokal", e["malam"] == "2026-12-31", e["malam"])
+    cek("tengah malam: 00.00 tanggal baru", e["pagi"] == "2027-01-01", e["pagi"])
+    cek("rentang tanpa batas → kosong", e["nol"] == 0, e["nol"])
+
+    dup = pg.evaluate("""() => {
+      const c = [
+        { tgl:'2026-12-14', omzet:1000, pengeluaran:0, jumlahTransaksi:1 },
+        { tgl:'2026-12-14', omzet:2000, pengeluaran:0, jumlahTransaksi:1 }
+      ];
+      return Data.ringkasRentang(c, '2026-12-14', '2026-12-20');
+    }""")
+    cek("rentang: tanggal ganda = satu hari", dup["hariTercatat"] == 1, dup["hariTercatat"])
+    cek("rentang: omzet tanggal ganda dijumlah", dup["totalOmzet"] == 3000, dup["totalOmzet"])
+
+    minggu = pg.evaluate("""() => {
+      const ini = Data.awalMinggu(Inti.hariIni());
+      const lama = Inti.geserHari(ini, -21);
+      const c = [{ tgl: lama, omzet: 50000, pengeluaran: 0, jumlahTransaksi: 1 }];
+      const hasil = Data.mingguTerakhir(c, 8);
+      return { n: hasil.length, mulai0: hasil[0].mulai, ini,
+               omzet0: hasil[0].ringkas.totalOmzet,
+               mingguLama: hasil[3].mulai, omzet3: hasil[3].ringkas.totalOmzet };
+    }""")
+    cek("daftar: selalu 8 minggu", minggu["n"] == 8, minggu["n"])
+    cek("daftar: dimulai minggu berjalan", minggu["mulai0"] == minggu["ini"], minggu["mulai0"])
+    cek("daftar: minggu berjalan kosong", minggu["omzet0"] == 0, minggu["omzet0"])
+    cek("daftar: catatan lama tetap muncul", minggu["omzet3"] == 50000, minggu["omzet3"])
+
     # ── data contoh + UI ───────────────────────────────────
     pg.evaluate(SEED)
     pg.reload(wait_until="load")
@@ -113,6 +159,8 @@ with sync_playwright() as p:
     isi1 = pg.inner_text("#isiMinggu")
     cek("ui: minggu sebelumnya 200.000", "Rp 200.000" in isi1, isi1.replace("\n", " | ")[:120])
     cek("ui: pembanding kosong dinyatakan", "belum ada pendapatan" in isi1)
+    cek("ui: pembanding kosong tanpa panah menyesatkan",
+        "▲ minggu sebelumnya" not in isi1, isi1.replace("\n", " | ")[:120])
     cek("ui: hari minggu sebelumnya 1", "1 dari 7" in isi1)
 
     # minggu tanpa catatan
@@ -121,6 +169,25 @@ with sync_playwright() as p:
     isi3 = pg.inner_text("#isiMinggu")
     cek("ui: minggu kosong tetap Rp 0", "Rp 0" in isi3, isi3.replace("\n", " | ")[:100])
     cek("ui: minggu kosong tanpa NaN", "NaN" not in isi3)
+
+    # skenario: minggu ini belum ada catatan, minggu lalu ada
+    pg.evaluate("""() => {
+      const d = JSON.parse(localStorage.getItem('wgd-pemilik-v1'));
+      const senin = Data.awalMinggu(Inti.hariIni());
+      d.catatan = [{ id:'x1', tgl:Inti.geserHari(senin, -7), omzet:100000,
+                     pengeluaran:0, jumlahTransaksi:4, item:[] }];
+      localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d));
+    }""")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1100)
+    pg.click('[data-tab="riwayat"]')
+    pg.wait_for_timeout(700)
+    opsi = pg.locator("#pilihMinggu option").first.inner_text()
+    isiX = pg.inner_text("#isiMinggu")
+    cek("ui: minggu ini tetap pilihan pertama", "minggu ini" in opsi, opsi)
+    cek("ui: minggu ini kosong → Rp 0", "Rp 0" in isiX, isiX.replace("\n", " | ")[:100])
+    cek("ui: turun 100% dari minggu lalu", "▼ 100%" in isiX,
+        isiX.replace("\n", " | ")[:120])
 
     cek("ui: tanpa geser samping 390px",
         pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"),

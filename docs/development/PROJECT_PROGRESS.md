@@ -299,3 +299,25 @@ tetap hijau.
   pembuka-apk 11, qr, cerita 42, pesanan 40, tenant-admin 16, tenant-klien 12,
   dev 14, google 57, pembuka 38, paket 25, hitung 51, akar 13, logo 118,
   ios 44, client-id 8, gerak-ringan 8 — semuanya lulus.
+
+## 2026-12-18 — sesi 9: QA integrasi & kesiapan rilis
+
+Baseline `48886cb`. Audit integrasi empat fitur sesi 8, regresi penuh, dan
+browser QA. Laporan: `docs/testing/FINAL_INTEGRATION_QA_48886CB.md`.
+
+- **Perbaikan:** daftar minggu kini selalu dimulai dari minggu berjalan
+  (sebelumnya dari catatan terbaru, sehingga minggu ini hilang setelah pemilik
+  lama tidak mencatat). Pembanding kosong tidak lagi memakai panah "▲".
+  `hariTercatat` menghitung tanggal unik. `ringkasRentang` menolak rentang
+  tidak sah. Gaya cetak tahan nama panjang (`overflow-wrap`, `@page`), dan
+  `htmlStruk` tahan penjualan lama tanpa `item[]`; nama pelanggan ikut tercetak.
+- **Uji diperluas:** mingguan 27 → 46, panduan 23 → 36, kuitansi 28 → 49,
+  font 49 → 74. Suite baru `uji/uji-qa-rilis.py` 34/34 (tiga halaman, empat
+  lebar, cetak, offline, a11y dasar) dengan tangkapan layar di
+  `reports/qa-48886cb/`.
+- **Regresi:** seluruh 45 suite lulus, 1.739 asersi + 88 kombinasi tata letak,
+  0 gagal.
+- **Temuan terbuka:** harga pesanan masih dari klien (O-1, bukan regresi);
+  cetak fisik 58/80 mm belum diuji (O-4); CSP belum ada (O-5).
+- **Status:** B. PASS WITH WARNINGS — RELEASE REVIEW REQUIRED. Tidak ada push
+  atau deploy.

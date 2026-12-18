@@ -147,6 +147,153 @@ with sync_playwright() as p:
     cek("kasir: print dipanggil", (pop.evaluate("() => window.__cetak || 0") or 0) >= 1)
     pop.close()
 
+    # ── isi ekstrem: nama panjang, banyak item, nominal besar ──
+    if pg.locator("#modal [data-tutup]").count():
+        pg.click("#modal [data-tutup]")
+        pg.wait_for_timeout(300)
+    pg.evaluate("""() => {
+      const d = JSON.parse(localStorage.getItem('wgd-pemilik-v1'));
+      const ini = Inti.hariIni();
+      d.catatan = [{
+        id:'cx', tgl:ini, omzet:999999999, pengeluaran:0, jumlahTransaksi:15,
+        kategoriPengeluaran:'Lainnya', catatan:'Catatan uji panjang',
+        item:[], penjualan:[{
+          id:'px', waktu:new Date().toISOString(),
+          pelangganNama: 'Pelanggan Dengan Nama Yang Sangat Panjang Sekali '.repeat(3).trim(),
+          item:[
+            { nama:'Nasi Goreng Spesial '.repeat(10).trim(), harga:1000, jumlah:1 },
+            { nama:'A'.repeat(120), harga:1000, jumlah:1 },
+            ...Array.from({length:12}, (_,i)=>({nama:'Item '+(i+1), harga:100000, jumlah:1}))
+          ],
+          subtotal: 999999999, diskon: 0, total: 999999999,
+          metode:'QRIS', bayar: 999999999, kembali: 0
+        }]
+      }];
+      localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d));
+    }""")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="riwayat"]')
+    pg.wait_for_timeout(800)
+    pg.locator("[data-kuitansi]").first.click()
+    pg.wait_for_timeout(600)
+    pop, isiX = teks_popup(pg, lambda: pg.locator("[data-cetak-jual]").first.click())
+    cek("ekstrem: semua item tercetak", "Item 12" in isiX)
+    cek("ekstrem: nominal besar utuh", "Rp 999.999.999" in isiX, isiX.replace("\n", " | ")[:80])
+    cek("ekstrem: nama pelanggan tercetak", "Pelanggan Dengan Nama" in isiX)
+    cek("ekstrem: tanpa geser samping",
+        pop.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth + 1"),
+        pop.evaluate("() => [document.documentElement.scrollWidth, window.innerWidth]"))
+    cek("ekstrem: tanpa tombol/nav ikut tercetak",
+        pop.locator("button, nav, a, input, select").count() == 0,
+        pop.locator("button, nav, a, input, select").count())
+    cek("ekstrem: hanya satu skrip cetak", pop.locator("script").count() == 1,
+        pop.locator("script").count())
+    cek("ekstrem: print sekali", pop.evaluate("() => window.__cetak || 0") == 1,
+        pop.evaluate("() => window.__cetak || 0"))
+    pop.close()
+    pg.wait_for_timeout(300)
+
+    # ── XSS: isi pengguna tidak boleh jadi HTML mentah ─────
+    pg.evaluate("""() => {
+      const d = JSON.parse(localStorage.getItem('wgd-pemilik-v1'));
+      const ini = Inti.hariIni();
+      d.warung.nama = 'Warung <b>Uji</b>';
+      d.catatan[0].catatan = '</script><script>window.__xss=2</script>';
+      d.catatan[0].penjualan[0].pelangganNama = '"><svg onload="window.__xss=3">';
+      d.catatan[0].penjualan[0].item[0].nama = '<img src=x onerror="window.__xss=1">';
+      localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d));
+    }""")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="riwayat"]')
+    pg.wait_for_timeout(800)
+    pg.locator("[data-kuitansi]").first.click()
+    pg.wait_for_timeout(600)
+    pop, isiZ = teks_popup(pg, lambda: pg.click("#cetakHarian"))
+    cek("xss: tidak ada img disuntik", pop.locator("img").count() == 0,
+        pop.locator("img").count())
+    cek("xss: tidak ada svg disuntik", pop.locator("svg").count() == 0,
+        pop.locator("svg").count())
+    cek("xss: tidak ada skrip tambahan", pop.locator("script").count() == 1,
+        pop.locator("script").count())
+    cek("xss: tidak ada eksekusi", pop.evaluate("() => window.__xss") is None,
+        pop.evaluate("() => window.__xss"))
+    cek("xss: catatan jahat tampil sebagai teks", "</script><script>" in isiZ,
+        isiZ.replace("\n", " | ")[:120])
+    pop.close()
+    pop, isiS = teks_popup(pg, lambda: pg.locator("[data-cetak-jual]").first.click())
+    cek("xss: nama item jahat tampil sebagai teks", "<img" in isiS and "onerror" in isiS,
+        isiS.replace("\n", " | ")[:120])
+    cek("xss: struk tanpa img", pop.locator("img").count() == 0,
+        pop.locator("img").count())
+    cek("xss: struk tanpa svg", pop.locator("svg").count() == 0,
+        pop.locator("svg").count())
+    cek("xss: struk tanpa eksekusi", pop.evaluate("() => window.__xss") is None,
+        pop.evaluate("() => window.__xss"))
+    pop.close()
+    pg.click("#modal [data-tutup]")
+    pg.wait_for_timeout(300)
+
+    # ── isolasi outlet: kuitansi hanya memuat outlet aktif ──
+    pg.evaluate("""() => {
+      const d = JSON.parse(localStorage.getItem('wgd-pemilik-v1'));
+      const ini = Inti.hariIni();
+      d.warung = { id:'w1', nama:'Pusat', alamat:'Jl. Pusat', menu:[] };
+      d.outlets = [{ id:'o2', nama:'Cabang', alamat:'Jl. Cabang', menu:[] }];
+      d.catatan = [
+        { id:'ca', tgl:ini, omzet:111000, pengeluaran:0, jumlahTransaksi:1, item:[], penjualan:[] },
+        { id:'cb', tgl:ini, omzet:222000, pengeluaran:0, jumlahTransaksi:2, item:[], penjualan:[], outletId:'o2' }
+      ];
+      localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d));
+      localStorage.setItem('wgd-pemilik-outlet-v1', 'w1');
+    }""")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="riwayat"]')
+    pg.wait_for_timeout(800)
+    pg.locator("[data-kuitansi]").first.click()
+    pg.wait_for_timeout(600)
+    pop, isiA = teks_popup(pg, lambda: pg.click("#cetakHarian"))
+    cek("outlet pusat: omzet pusat", "Rp 111.000" in isiA and "Rp 222.000" not in isiA,
+        isiA.replace("\n", " | ")[:100])
+    pop.close()
+    pg.click("#modal [data-tutup]")
+    pg.wait_for_timeout(300)
+    pg.evaluate("() => localStorage.setItem('wgd-pemilik-outlet-v1', 'o2')")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="riwayat"]')
+    pg.wait_for_timeout(800)
+    pg.locator("[data-kuitansi]").first.click()
+    pg.wait_for_timeout(600)
+    pop, isiB = teks_popup(pg, lambda: pg.click("#cetakHarian"))
+    cek("outlet cabang: omzet cabang", "Rp 222.000" in isiB and "Rp 111.000" not in isiB,
+        isiB.replace("\n", " | ")[:100])
+    pop.close()
+    pg.click("#modal [data-tutup]")
+    pg.wait_for_timeout(300)
+
+    # ── catatan nol: tetap bisa dicetak tanpa NaN ──────────
+    pg.evaluate("""() => {
+      const d = JSON.parse(localStorage.getItem('wgd-pemilik-v1'));
+      d.catatan = [{ id:'c0', tgl:Inti.hariIni(), omzet:0, pengeluaran:0,
+                     jumlahTransaksi:0, item:[], penjualan:[] }];
+      localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d));
+      localStorage.setItem('wgd-pemilik-outlet-v1', 'w1');
+    }""")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="riwayat"]')
+    pg.wait_for_timeout(800)
+    pg.locator("[data-kuitansi]").first.click()
+    pg.wait_for_timeout(600)
+    pop, isiN = teks_popup(pg, lambda: pg.click("#cetakHarian"))
+    cek("nol: tanpa NaN/undefined", "NaN" not in isiN and "undefined" not in isiN)
+    cek("nol: tetap ada judul", "Kuitansi harian" in isiN)
+    cek("nol: print dipanggil", (pop.evaluate("() => window.__cetak || 0") or 0) >= 1)
+    pop.close()
+
     cek("tanpa galat JS", not galat, galat[:2])
 
     b.close()

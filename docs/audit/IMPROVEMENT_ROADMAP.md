@@ -37,17 +37,17 @@ aktif.
 |---|---|
 | P2 | Peran `pendamping` vs `admin` + redaksi kolom sensitif |
 | ~~P2~~ | ~~Ekspor CSV rekap semua mitra~~ — **Selesai** (tombol `CSV rekap` di tab Mitra; uji `uji/uji-rekap-csv.py` 26 uji) |
-| ~~P3~~ | ~~Self-host font + preload font utama~~ — **Selesai** (`bersama/font-lokal.css`, `font/*.woff2`; uji `uji-font.py` 49 uji) |
+| ~~P3~~ | ~~Self-host font + preload font utama~~ — **Selesai** (`bersama/font-lokal.css`, `font/*.woff2`; uji `uji-font.py` 74 uji) |
 | P3 | Poster video AVIF/WebP |
-| ~~P3~~ | ~~Onboarding berpanduan untuk pemilik baru~~ — **Selesai** (kartu 4 langkah di tab Warung & Catat; uji `uji-panduan.py` 23 uji) |
-| ~~P3~~ | ~~Kuitansi cetak di aplikasi Pemilik~~ — **Selesai** (tombol kuitansi per catatan; uji `uji-kuitansi.py` 28 uji) |
+| ~~P3~~ | ~~Onboarding berpanduan untuk pemilik baru~~ — **Selesai** (kartu 4 langkah di tab Warung & Catat; uji `uji-panduan.py` 36 uji) |
+| ~~P3~~ | ~~Kuitansi cetak di aplikasi Pemilik~~ — **Selesai** (tombol kuitansi per catatan; uji `uji-kuitansi.py` 49 uji) |
 
 ## 6–12 minggu
 
 | Prioritas | Pekerjaan |
 |---|---|
 | P3 | Peta tertanam dengan pemuatan malas (atau tetap tautan) |
-| ~~P3~~ | ~~Laporan mingguan eksplisit (Senin–Minggu)~~ — **Selesai** (kartu Laporan mingguan di tab Riwayat; uji `uji-mingguan.py` 27 uji) |
+| ~~P3~~ | ~~Laporan mingguan eksplisit (Senin–Minggu)~~ — **Selesai** (kartu Laporan mingguan di tab Riwayat; uji `uji-mingguan.py` 46 uji) |
 | P4 | Tanda tangan digital laporan (deteksi laporan palsu) |
 | P4 | Backend nyata (Supabase/Firebase) bila jumlah mitra >100 |
 
@@ -99,3 +99,16 @@ Sisa yang masih terbuka:
 - ~~Kuitansi cetak~~ — satu jalur cetak untuk struk kasir dan kuitansi harian.
 - ~~Laporan mingguan~~ — Senin–Minggu, 8 minggu terakhir, pembanding minggu
   sebelumnya.
+
+## Selesai sesi 9 (2026-12-18) — QA integrasi `48886cb`
+
+- Empat fitur sesi 5 diaudit ulang: daftar minggu kini dimulai dari minggu
+  berjalan, `hariTercatat` menghitung tanggal unik, pembanding kosong memakai
+  penanda netral, gaya cetak tahan nama panjang, dan `htmlStruk` tahan data
+  lama tanpa `item[]`.
+- Uji diperluas (mingguan 46, panduan 36, kuitansi 49, font 74) dan suite baru
+  `uji-qa-rilis.py` 34/34.
+- Seluruh 45 suite regresi lulus. Laporan:
+  `docs/testing/FINAL_INTEGRATION_QA_48886CB.md`.
+- Sisa terbuka: harga pesanan dari klien (O-1), cetak fisik belum diuji (O-4),
+  CSP belum ada (O-5).

@@ -285,7 +285,11 @@ Arah: hero gelap atmosferik → isi terang krem, berselang-seling terang/gelap.
 - `apk/siapkan.mjs` menyalin `font/` ke `apk/www/` lewat daftar `BAGIAN`.
 - Jangan mengembalikan `<link>` ke `fonts.googleapis.com`: itu permintaan
   pihak ketiga (privasi), gagal saat offline, dan menambah satu koneksi.
-- Dijaga `uji/uji-font.py` (49 uji), termasuk pemuatan offline.
+- Dijaga `uji/uji-font.py` (74 uji): isi WOFF2, MIME bukan HTML, cache inti,
+  pembuangan cache versi lama, penyalinan ke APK, dan keikutsertaan di ZIP.
+  Catatan: `python -m http.server` mengirim WOFF2 sebagai
+  `application/octet-stream`; GitHub Pages mengirim `font/woff2`. Keduanya
+  dimuat Chromium.
 
 ### Terlihat di mesin pencari (SEO)
 
@@ -619,6 +623,10 @@ lewat server (`sinkron/server.mjs`). Endpoint:
 
 `POST /api/pesanan` sengaja **terbuka**: pelanggan tidak memegang kunci apa pun. Yang
 menjaganya adalah validasi bentuk, batas jumlah item, dan batas 400 pesanan tersimpan.
+**Harga item masih berasal dari kiriman pelanggan dan tidak dihitung ulang
+server.** Pemilik wajib membandingkan total dengan menu sebelum menandai lunas.
+Jangan mengaktifkan pembayaran otomatis sebelum server menghitung ulang harga
+dari menu terbit (lihat `docs/testing/FINAL_INTEGRATION_QA_48886CB.md`, O-1).
 Status: `menunggu` → `dibayar-klaim` (pelanggan menekan "saya sudah bayar") → `lunas`
 (pemilik memastikan uang masuk). **Tanpa unggah bukti** — sengaja, agar tidak menyulitkan
 pelanggan (keputusan pemilik produk).
@@ -714,15 +722,24 @@ menyentuh judul bergradasi.
 iPad modern, Android, sudah terpasang), tautan silang, dan anti-geser samping
 7 lebar.
 
-**Huruf lokal** — jalankan `python3 uji/uji-font.py` (**49 uji**). Memastikan
+**Huruf lokal** — jalankan `python3 uji/uji-font.py` (**74 uji**). Memastikan
 tidak ada satu pun rujukan ke Google Fonts, lima WOFF2 latin ada dan sah,
-preload tepat, semua keluarga termuat dari origin sendiri, dan huruf tetap
-tersedia saat offline (cache inti service worker).
+preload tepat, semua keluarga termuat dari origin sendiri, cache inti memuat
+font, cache versi lama dibuang, font ikut ke APK dan ZIP, dan huruf tetap
+tersedia saat offline.
 
-**Fitur aplikasi Pemilik** — `python3 uji/uji-mingguan.py` (27),
-`python3 uji/uji-panduan.py` (23), `python3 uji/uji-kuitansi.py` (28). Menjaga
-batas minggu Senin–Minggu, kemajuan panduan yang dihitung dari data, dan satu
-jalur cetak untuk struk kasir + kuitansi harian.
+**Fitur aplikasi Pemilik** — `python3 uji/uji-mingguan.py` (46),
+`python3 uji/uji-panduan.py` (36), `python3 uji/uji-kuitansi.py` (49). Menjaga
+batas minggu Senin–Minggu (termasuk kabisat, lintas bulan/tahun, tengah malam,
+tanggal ganda), kemajuan panduan yang dihitung dari data dan pulih setelah data
+dihapus, satu jalur cetak untuk struk kasir + kuitansi harian, keamanan XSS, dan
+isolasi kuitansi per outlet.
+
+**QA browser rilis** — `python3 uji/uji-qa-rilis.py` (34 uji). Menjalankan
+landing, Pemilik, dan Pengelola di 1440/768/390/320 px; memeriksa galat konsol,
+respons ≥ 400, overflow, alt/label/nama tombol, tujuh tab Pemilik, kartu
+mingguan, dialog cetak, dan mode offline. Tangkapan layar ke
+`reports/qa-48886cb/`.
 
 **Landing page** — `http://localhost:12000/warung-go-digital/`:
 1. Tidak ada error console / pageerror.
@@ -1435,7 +1452,10 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   `awalMinggu(tgl)`, `akhirMinggu(tgl)`, `ringkasRentang(daftar, a, b)`, dan
   `mingguTerakhir(daftar, n)`. Minggu dihitung **Senin–Minggu** dan `tgl` tetap
   string `YYYY-MM-DD` waktu lokal. Jangan menghitung ulang rentang di tempat
-  lain.
+  lain. Daftar **selalu dimulai dari minggu berjalan** (bukan dari catatan
+  terbaru), supaya pemilik yang lama tidak mencatat tetap melihat minggu ini;
+  catatan bertanggal lebih baru tetap dipakai bila ada. `hariTercatat` dihitung
+  dari **tanggal unik**, bukan jumlah catatan.
 - **Panduan awal** (`htmlPanduan()` di `pemilik/app.js`) punya empat langkah:
   data warung, menu, catatan pertama, laporan terkirim. Kemajuannya dihitung
   dari **data** (bukan dari klik): `warung().nama`, `warung().menu.length`,
@@ -1444,12 +1464,15 @@ atau membuang migrasi tanpa memperbarui `uji/uji-stok.py` dan
   `wgd-pemilik-panduan-v1 = { sembunyi: true }`, dan "Tampilkan panduan" di tab
   Warung mengembalikannya. Bila keempat langkah selesai, kartu hilang sendiri
   (termasuk tombol tampilkan).
-- **Satu jalur cetak**: `cetakDokumen({ judul, subjudul, isi, kaki })` di
-  `pemilik/app.js` membuka jendela kecil, menulis dokumen, lalu memanggil
-  `print()`. Struk kasir (`#cetakStruk`), kuitansi per penjualan
-  (`[data-cetak-jual]`), dan kuitansi harian (`#cetakHarian`) semuanya
-  memakainya. Jangan menambah `window.open` + `document.write` baru; dokumen
-  cetak sengaja tetap terang agar hemat tinta.
+- **Satu jalur cetak**: `bukaCetak(judul, isi)` di `pemilik/app.js` membuka
+  jendela kecil, menulis dokumen, lalu memanggil `print()`. Struk kasir
+  (`#cetakStruk`), kuitansi per penjualan (`[data-cetak-jual]`), dan kuitansi
+  harian (`#cetakHarian`) semuanya memakainya. Jangan menambah `window.open` +
+  `document.write` baru; dokumen cetak sengaja tetap terang agar hemat tinta.
+  Gaya cetak memakai `@page { margin: 6mm }`, `overflow-wrap: anywhere`, dan
+  nominal `white-space: nowrap` agar nama panjang tidak meluber. Nama pelanggan
+  ikut tercetak bila ada; `htmlStruk` harus tahan `sale.item` yang tidak ada
+  (data lama).
 - Tombol kuitansi ada di setiap baris tabel Riwayat (`[data-kuitansi="tgl"]`)
   dan membuka ringkasan hari itu; catatan manual tanpa penjualan kasir tetap
   bisa dicetak sebagai kuitansi harian.

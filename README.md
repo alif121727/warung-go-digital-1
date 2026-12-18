@@ -105,6 +105,7 @@ python3 uji/uji-mingguan.py     # laporan mingguan Senin–Minggu (aplikasi Pemi
 python3 uji/uji-panduan.py      # panduan awal untuk pemilik baru
 python3 uji/uji-kuitansi.py     # kuitansi cetak harian & struk kasir
 python3 uji/uji-font.py         # huruf disajikan sendiri, tanpa Google Fonts
+python3 uji/uji-qa-rilis.py     # QA browser rilis: 3 halaman, 4 lebar, cetak, offline
 python3 uji/uji-sinkron.py      # server sinkron otomatis
 python3 uji/uji-native.py       # perilaku di dalam aplikasi (tombol kembali, unduh berkas)
 python3 uji/uji-playstore.py    # aset & izin untuk Google Play Store

@@ -229,13 +229,26 @@ const Data = (() => {
     return awal ? Inti.geserHari(awal, 6) : null;
   };
 
-  const ringkasRentang = (catatan, mulai, selesai) =>
-    ringkas((catatan || []).filter((c) => c.tgl >= mulai && c.tgl <= selesai));
+  const ringkasRentang = (catatan, mulai, selesai) => {
+    if (!mulai || !selesai) return ringkas([]);
+    const dalam = (catatan || []).filter((c) => c.tgl >= mulai && c.tgl <= selesai);
+    const r = ringkas(dalam);
+    // Satu hari = satu tanggal, walau ada catatan ganda hasil impor.
+    r.hariTercatat = new Set(dalam.map((c) => c.tgl)).size;
+    r.rataOmzet = r.hariTercatat ? r.totalOmzet / r.hariTercatat : 0;
+    return r;
+  };
 
-  // Minggu terakhir yang memuat catatan terbaru, terbaru lebih dulu.
+  // Minggu terakhir, terbaru lebih dulu. Selalu mulai dari minggu berjalan
+  // supaya pemilik yang lama tidak mencatat tetap melihat minggu ini (kosong);
+  // bila ada catatan bertanggal lebih baru, minggu catatan itu yang dipakai.
   const mingguTerakhir = (catatan, jumlah = 8) => {
-    const acuan = (catatan || []).length ? urut(catatan)[0].tgl : Inti.hariIni();
-    let awal = awalMinggu(acuan);
+    const ini = awalMinggu(Inti.hariIni());
+    let awal = ini;
+    if ((catatan || []).length) {
+      const terbaru = awalMinggu(urut(catatan)[0].tgl);
+      if (terbaru && terbaru > awal) awal = terbaru;
+    }
     const hasil = [];
     for (let i = 0; i < jumlah && awal; i++) {
       const selesai = Inti.geserHari(awal, 6);

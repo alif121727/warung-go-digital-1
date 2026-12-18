@@ -135,6 +135,93 @@ with sync_playwright() as p:
     cek("selesai: tidak menawarkan tampilkan lagi", pg.locator("#bukaPanduan").count() == 0)
     cek("selesai: data warung tetap tampil", "Data warung" in pg.inner_text("#view"))
 
+    # ── data dihapus setelah selesai: panduan muncul lagi ──
+    pg.evaluate("""() => {
+      const d = JSON.parse(localStorage.getItem('wgd-pemilik-v1'));
+      d.warung.menu = [];
+      d.warung.alamat = '';
+      d.catatan = [];
+      d.meta.terkirim = null;
+      localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d));
+    }""")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="warung"]')
+    pg.wait_for_timeout(700)
+    teks = pg.inner_text("#panduanAwal")
+    cek("dihapus: panduan kembali 0/4", "0/4" in teks,
+        teks.split("\n")[1] if "\n" in teks else teks)
+
+    # ── klik tombol langkah tidak menaikkan progres ───────
+    for aksi in ("menu", "catat", "kirim", "warung"):
+        pg.locator(f'[data-panduan="{aksi}"]').first.click()
+        pg.wait_for_timeout(450)
+        pg.click('[data-tab="warung"]')
+        pg.wait_for_timeout(550)
+    teks = pg.inner_text("#panduanAwal")
+    cek("progres palsu: tetap 0/4 setelah klik", "0/4" in teks,
+        teks.split("\n")[1] if "\n" in teks else teks)
+
+    # ── nama tanpa alamat belum dianggap lengkap ──────────
+    pg.evaluate("""() => {
+      const d = JSON.parse(localStorage.getItem('wgd-pemilik-v1'));
+      d.warung.nama = 'Warung Tanpa Alamat';
+      d.warung.alamat = '';
+      localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d));
+    }""")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="warung"]')
+    pg.wait_for_timeout(700)
+    teks = pg.inner_text("#panduanAwal")
+    cek("nama saja: langkah 1 belum selesai", "0/4" in teks)
+    cek("nama saja: tombol isi data masih ada",
+        pg.locator('[data-panduan="warung"]').count() == 1)
+
+    # ── sembunyikan lalu hapus data: pemulihan tetap ada ──
+    pg.click("#tutupPanduan")
+    pg.wait_for_timeout(700)
+    cek("tersembunyi: kartu hilang", pg.locator("#panduanAwal").count() == 0)
+    cek("tersembunyi: kartu pemulihan tampil", pg.locator("#bukaPanduan").count() == 1)
+    pg.click("#bukaPanduan")
+    pg.wait_for_timeout(700)
+    cek("tersembunyi: panduan kembali", pg.locator("#panduanAwal").count() == 1)
+
+    # ── kunci panduan terpisah dari data usaha ────────────
+    cadangan = pg.evaluate("() => localStorage.getItem('wgd-pemilik-v1')")
+    cek("kunci panduan tidak ikut data", "panduan" not in cadangan)
+    cek("kunci panduan tersimpan sendiri",
+        pg.evaluate("() => localStorage.getItem('wgd-pemilik-panduan-v1')") is not None)
+
+    # ── isolasi outlet: progres mengikuti outlet aktif ────
+    pg.evaluate("""() => {
+      const d = JSON.parse(localStorage.getItem('wgd-pemilik-v1'));
+      d.warung = { id:'w1', nama:'Pusat', alamat:'Jl. Pusat 1', menu:[] };
+      d.outlets = [{ id:'o2', nama:'Cabang', alamat:'Jl. Cabang 2', menu:[
+        { id:'m2', nama:'Teh', harga:5000, kategori:'Minuman', stok:null }
+      ] }];
+      d.catatan = [{ id:'c2', tgl:Inti.hariIni(), omzet:10000, pengeluaran:0,
+                     jumlahTransaksi:1, item:[], outletId:'o2' }];
+      d.meta.terkirim = null;
+      localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d));
+      localStorage.setItem('wgd-pemilik-outlet-v1', 'o2');
+    }""")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="warung"]')
+    pg.wait_for_timeout(700)
+    teks = pg.inner_text("#panduanAwal")
+    cek("outlet cabang: 3/4", "3/4" in teks,
+        teks.split("\n")[1] if "\n" in teks else teks)
+    pg.evaluate("() => localStorage.setItem('wgd-pemilik-outlet-v1', 'w1')")
+    pg.reload(wait_until="load")
+    pg.wait_for_timeout(1200)
+    pg.click('[data-tab="warung"]')
+    pg.wait_for_timeout(700)
+    teks = pg.inner_text("#panduanAwal")
+    cek("outlet pusat: 1/4", "1/4" in teks,
+        teks.split("\n")[1] if "\n" in teks else teks)
+
     # ── lebar sempit tetap aman ───────────────────────────
     pg.evaluate("() => localStorage.removeItem('wgd-pemilik-panduan-v1')")
     pg.reload(wait_until="load")
@@ -145,6 +232,17 @@ with sync_playwright() as p:
         cek(f"tanpa geser samping {w}px",
             pg.evaluate("() => document.documentElement.scrollWidth <= window.innerWidth"),
             pg.evaluate("() => document.documentElement.scrollWidth"))
+
+    # ── penyimpanan baru (perangkat lain) tidak mewarisi status ──
+    c2 = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    pg2 = c2.new_page()
+    pg2.goto(B + "pemilik/", wait_until="load")
+    pg2.wait_for_timeout(900)
+    bantu.masuk_cepat(pg2, "pemilik")
+    pg2.wait_for_timeout(1200)
+    cek("perangkat baru: panduan tampil lagi", pg2.locator("#panduanAwal").count() == 1)
+    cek("perangkat baru: kemajuan 0/4", "0/4" in pg2.inner_text("#panduanAwal"))
+    c2.close()
 
     cek("tanpa galat JS", not galat, galat[:2])
 

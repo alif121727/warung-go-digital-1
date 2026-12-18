@@ -452,10 +452,13 @@
     if (!win) { Inti.toast('Peramban memblokir jendela cetak', 'err'); return null; }
     win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>${Inti.esc(judul)}</title><style>
       *{box-sizing:border-box}
+      @page{margin:6mm}
       body{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#111;padding:18px;max-width:340px;margin:auto}
-      h1{font-size:15px;margin:0 0 2px;text-align:center}
-      .t{text-align:center}.d{color:#555;font-size:11.5px}
+      h1{font-size:15px;margin:0 0 2px;text-align:center;overflow-wrap:anywhere}
+      .t{text-align:center}.d{color:#555;font-size:11.5px;overflow-wrap:anywhere}
       .b{display:flex;justify-content:space-between;gap:10px;margin:3px 0}
+      .b span{min-width:0;overflow-wrap:anywhere}
+      .b span:last-child{white-space:nowrap;text-align:right}
       .g{border-top:1px dashed #999;margin:9px 0}
       .tot{font-weight:700;font-size:15px}
       .ttd{margin-top:26px;display:flex;justify-content:space-between;gap:20px;font-size:11.5px}
@@ -468,16 +471,18 @@
 
   const htmlStruk = (sale) => {
     const w = warung() || {};
+    const item = Array.isArray(sale.item) ? sale.item : [];
     return `<h1>${Inti.esc(w.nama || 'Warung')}</h1>
       ${w.alamat ? `<div class="t d">${Inti.esc(w.alamat)}</div>` : ''}
       <div class="t d">Kuitansi penjualan · ${Inti.esc(Inti.waktuID(sale.waktu))}</div>
+      ${sale.pelangganNama ? `<div class="t d">Pelanggan: ${Inti.esc(sale.pelangganNama)}</div>` : ''}
       <div class="g"></div>
-      ${sale.item.map((x) => `<div class="b"><span>${x.jumlah}× ${Inti.esc(x.nama)}</span><span>${Inti.rupiah(x.harga * x.jumlah)}</span></div>`).join('')}
+      ${item.map((x) => `<div class="b"><span>${x.jumlah}× ${Inti.esc(x.nama)}</span><span>${Inti.rupiah(x.harga * x.jumlah)}</span></div>`).join('')}
       <div class="g"></div>
       <div class="b"><span>Subtotal</span><span>${Inti.rupiah(sale.subtotal)}</span></div>
       ${sale.diskon ? `<div class="b"><span>Diskon</span><span>−${Inti.rupiah(sale.diskon)}</span></div>` : ''}
       <div class="b tot"><span>Total</span><span>${Inti.rupiah(sale.total)}</span></div>
-      <div class="b"><span>${Inti.esc(sale.metode)}</span><span>${Inti.rupiah(sale.bayar)}</span></div>
+      <div class="b"><span>${Inti.esc(sale.metode || 'Tunai')}</span><span>${Inti.rupiah(sale.bayar)}</span></div>
       ${sale.metode === 'Tunai' ? `<div class="b"><span>Kembalian</span><span>${Inti.rupiah(sale.kembali)}</span></div>` : ''}
       <div class="g"></div>
       <div class="t">Terima kasih sudah berbelanja</div>`;
@@ -1271,7 +1276,7 @@
         const naik = beda >= 0;
         banding = `<span class="${naik ? 'hijau' : 'merah'}">${naik ? '▲' : '▼'} ${Inti.angka(Math.abs(Math.round(beda)))}%</span> <span class="dim kecil">dari minggu sebelumnya (${Inti.rupiah(sebelum.ringkas.totalOmzet)})</span>`;
       } else if (r.totalOmzet > 0) {
-        banding = '<span class="hijau">▲ minggu sebelumnya belum ada pendapatan</span>';
+        banding = '<span class="dim kecil">• minggu sebelumnya belum ada pendapatan</span>';
       }
       kotak.innerHTML = `
         <div class="hero__label">Pendapatan ${Inti.esc(labelMinggu(m))}</div>
