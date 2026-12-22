@@ -25,7 +25,7 @@ LANDING = "http://localhost:12000/warung-go-digital/"
 UNDUH = LANDING + "unduh.html"
 DIR_UJI = os.path.dirname(os.path.abspath(__file__))
 APK = ("https://github.com/alif121727/warung-go-digital-1/releases/download/"
-       "v1.4.5/warung-go-digital.apk")
+       "v1.4.6/warung-go-digital.apk")
 IPA = ("https://github.com/alif121727/warung-go-digital-1/releases/download/"
        "ios-v1.4.5/warung-go-digital.ipa")
 QR_DIHARAP = "https://alif121727.github.io/warung-go-digital-1/unduh.html"

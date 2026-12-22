@@ -170,3 +170,17 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
 - IPA `ios-v1.4.5`: **1.082.045 byte (1,03 MB)**, SHA-256
   `c3957293c4229cdd157a03bb7b71feeab5199e0d736f47d2fd646e0d419200cd`.
 - Cache service worker **wgd-v47**.
+
+
+## 20. Rilis 1.4.6 — target dan aktivitas di Dasbor Pemilik (2026-12-18)
+
+- Kartu **Target bulan ini**: target omzet bisa diatur, progres tampil sebagai
+  bilah dan persentase; disimpan di `warung.targetBulanan` dan tidak mengubah
+  laporan.
+- Panel **Catatan terbaru** menampilkan empat catatan terakhir beserta omzet,
+  jumlah transaksi, dan pengeluaran.
+- Tombol **Cadangkan** dan **Atur sinkron** tersedia di kartu status sistem.
+- APK `v1.4.6`: **4.774.902 byte (4,55 MB)**, SHA-256
+  `3882385583999d6061b22cdfbb47d53e28fb37c9d71ee5acd5d3448e60772615`.
+- iPhone sengaja tidak diubah pada rilis ini; tautan IPA tetap `ios-v1.4.5`.
+- Cache service worker **wgd-v48**.
