@@ -431,7 +431,7 @@ const kirim = (res, kode, isi) => {
   res.writeHead(kode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': ASAL,
-    'Access-Control-Allow-Headers': 'content-type, x-kunci-sinkron, x-kunci-admin',
+    'Access-Control-Allow-Headers': 'content-type, x-kunci-sinkron, x-kunci-admin, x-pesanan-token',
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Cache-Control': 'no-store',
     'X-Content-Type-Options': 'nosniff',
@@ -616,7 +616,7 @@ const server = createServer(async (req, res) => {
         return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak permintaan status. Coba lagi nanti.' });
       }
       const id = String(url.searchParams.get('id') || '');
-      const token = String(url.searchParams.get('token') || '');
+      const token = String(url.searchParams.get('token') || req.headers['x-pesanan-token'] || '');
       const daftar = await muatPesananTenant(t.id);
       const p = daftar.find((x) => x.id === id);
       if (!p || !tokenCocok(token, p.token)) {
@@ -845,7 +845,7 @@ const server = createServer(async (req, res) => {
       return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak permintaan status. Coba lagi nanti.' });
     }
     const id = String(url.searchParams.get('id') || '');
-    const token = String(url.searchParams.get('token') || '');
+    const token = String(url.searchParams.get('token') || req.headers['x-pesanan-token'] || '');
     const p = pesanan.find((x) => x.id === id);
     if (!p || !tokenCocok(token, p.token)) {
       return kirim(res, 404, { ok: false, pesan: 'Pesanan tidak ditemukan.' });

@@ -317,6 +317,12 @@
   }
   .statusbaris__cek:hover { border-color: #3a5044; }
   .statusbaris__cek:disabled { opacity: .6; cursor: wait; }
+  .statusbaris__aksi { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+  .statusbaris__aksi .statusbaris__cek { text-align: center; text-decoration: none; }
+  @media (max-width: 360px) {
+    .statusbaris { align-items: flex-start; }
+    .statusbaris__aksi { flex: none; }
+  }
 
   .keranjangbar {
     position: fixed; left: 14px; right: 14px; z-index: 60;

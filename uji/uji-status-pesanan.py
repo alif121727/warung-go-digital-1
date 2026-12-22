@@ -2,6 +2,7 @@
 """Uji status pesanan pelanggan: token, server, dan tombol Perbarui."""
 import json
 import os
+import socket
 import subprocess
 import sys
 import tempfile
@@ -13,7 +14,15 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-PORT = 8799
+def port_bebas():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    p = s.getsockname()[1]
+    s.close()
+    return p
+
+
+PORT = port_bebas()
 BASE = f"http://127.0.0.1:{PORT}"
 B = "http://localhost:12000/warung-go-digital/"
 lulus = gagal = 0
@@ -132,6 +141,59 @@ def main():
             pg.wait_for_timeout(700)
             cek("pelanggan melihat status lunas", "Lunas" in pg.inner_text("#kartuStatus"), pg.inner_text("#kartuStatus")[:90])
             cek("tanpa galat konsol", not galat, galat[:1])
+            pg.set_viewport_size({"width": 320, "height": 844})
+            pg.wait_for_timeout(150)
+            geser_menu = pg.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            cek("menu status 320px: tanpa geser samping", geser_menu <= 0, geser_menu)
+
+            # ── Tautan status bisa dibuka tanpa data perangkat ──
+            tautan = pg.locator("a[href*='status.html']").first.get_attribute("href")
+            cek("tautan status dibuat", bool(tautan and "#id=" in tautan and "token=" in tautan), (tautan or "")[:80])
+            cek("token ada di hash, bukan query", "token=" not in tautan.split("#")[0], tautan[:60])
+
+            c2 = b.new_context(viewport={"width": 390, "height": 844})
+            pg2 = c2.new_page()
+            pg2.goto(tautan, wait_until="load")
+            pg2.wait_for_selector("#statusBadge", timeout=8000)
+            cek("tautan status terbuka di perangkat lain", "Lunas" in pg2.inner_text("#statusBadge"), pg2.inner_text("#statusBadge"))
+            cek("tautan status menampilkan total", "15.000" in pg2.inner_text("#statusTotal"), pg2.inner_text("#statusTotal"))
+            c2.close()
+
+            c3 = b.new_context(viewport={"width": 390, "height": 844})
+            pg3 = c3.new_page()
+            pg3.goto(tautan.replace(entri["token"], "token-palsu"), wait_until="load")
+            pg3.wait_for_timeout(600)
+            cek("tautan token salah ditolak", "tidak ditemukan" in pg3.inner_text("body").lower(), pg3.inner_text("body")[:80])
+            c3.close()
+
+            # ── Emulasi HP: sentuh, target sentuh, tanpa geser ──
+            for nama in ("iPhone 13", "Pixel 5"):
+                dev = p.devices.get(nama)
+                cek(f"{nama}: profil tersedia", bool(dev))
+                if not dev:
+                    continue
+                c4 = b.new_context(**dev)
+                pg4 = c4.new_page()
+                pg4.add_init_script(
+                    "localStorage.setItem('wgd-menu-server', '%s');"
+                    "localStorage.setItem('wgd-menu-tenant', 'status-a');" % BASE
+                )
+                pg4.goto(B + "app/menu.html?w=status-uji", wait_until="load")
+                pg4.wait_for_selector("#isiMenu .item", timeout=8000)
+                pg4.locator("#isiMenu .item [data-tambah]").first.tap()
+                pg4.wait_for_timeout(150)
+                pg4.locator("#kbBayar").tap()
+                pg4.wait_for_timeout(200)
+                pg4.fill("#namaPelanggan", "HP " + nama)
+                pg4.locator("#btnPesan").tap()
+                pg4.wait_for_timeout(700)
+                cek(f"{nama}: kartu status tampil", pg4.locator("#kartuStatus").count() == 1)
+                cek(f"{nama}: tombol bagikan ada", pg4.locator("[data-tautan]").count() == 1)
+                tinggi = pg4.locator("[data-tautan]").first.bounding_box()["height"]
+                cek(f"{nama}: target sentuh >= 40px", tinggi >= 40, tinggi)
+                geser = pg4.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                cek(f"{nama}: tanpa geser samping", geser <= 0, geser)
+                c4.close()
 
             for lebar in (320, 390, 768):
                 pg.set_viewport_size({"width": lebar, "height": 844})

@@ -8,7 +8,7 @@ Baseline `936d34e`. Status keseluruhan: **PARTIAL**.
 | B. Design system | token baru, aturan komponen, empat berkas gaya | **SEBAGIAN** | token ada; belum satu pustaka lintas aplikasi |
 | C. Landing & navigasi | tautan Jelajahi, CTA direktori, halaman `jelajah.html` | **SEBAGIAN** | `uji-jelajah.py` 29/29; hero landing belum dirombak |
 | D. Panel Mitra/Pemilik | lencana layanan & harga belum diverifikasi di kartu pesanan | **SEBAGIAN** | `uji-harga-pesanan.py` 19/19 |
-| E. Pengalaman pelanggan | cari, saring, keranjang bertahan, checkout, layanan, status pesanan bertoken | **SEBAGIAN** | `uji-shopper.py` 29/29, `uji-status-pesanan.py` 13/13 |
+| E. Pengalaman pelanggan | cari, saring, keranjang bertahan, checkout, layanan, status pesanan bertoken | **SEBAGIAN** | `uji-shopper.py` 29/29, `uji-status-pesanan.py` 29/29 |
 | F. Panel Pengelola/Intelligence | tidak diubah | **BELUM** | — |
 | G. Performa & aksesibilitas | pengukuran sebelum/sesudah, target sentuh, kontras | **SEBAGIAN** | `docs/testing/REDESIGN_QA.md` |
 | H. Pengujian & dokumentasi | 29 suite, 1.330+ asersi, 0 gagal | **SELESAI** | `docs/testing/REDESIGN_QA.md` |

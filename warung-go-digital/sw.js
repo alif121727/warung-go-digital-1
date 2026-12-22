@@ -15,7 +15,7 @@
  * otomatis dibuang saat aktivasi.
  */
 
-const VERSI = 'wgd-v43';
+const VERSI = 'wgd-v44';
 const CACHE_INTI = `${VERSI}-inti`;
 const CACHE_ASET = `${VERSI}-aset`;
 
@@ -39,6 +39,9 @@ const KERANGKA = [
   './app/styles.css',
   './app/menu.html',
   './app/menu.js',
+  './app/status.html',
+  './app/status.css',
+  './app/status.js',
   './app/modul-transaksi.js',
   './app/modul-rating.js',
   './app/modul-katalog.js',

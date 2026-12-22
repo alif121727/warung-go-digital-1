@@ -228,6 +228,19 @@ with sync_playwright() as pw:
     cek("menu pelanggan: tanpa galat JS", not galat, galat[:2])
     ctx.close()
 
+    # ── 4. Halaman status pesanan (tautan tanpa token) ───────
+    ctx = b.new_context(viewport={"width": 412, "height": 900})
+    pg = ctx.new_page()
+    galat = []
+    pg.on("pageerror", lambda e: galat.append(str(e)))
+    pg.goto(B + "app/status.html", wait_until="load")
+    pg.wait_for_timeout(500)
+    periksa(pg, "status pesanan")
+    cek("status pesanan: menjelaskan tautan tidak lengkap",
+        "tidak lengkap" in pg.inner_text("body").lower(), pg.inner_text("body")[:70])
+    cek("status pesanan: tanpa galat JS", not galat, galat[:2])
+    ctx.close()
+
     b.close()
 
 lulus = sum(1 for ok in hasil if ok)

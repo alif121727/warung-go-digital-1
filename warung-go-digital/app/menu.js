@@ -397,22 +397,50 @@
   const kartuStatusPesanan = () => {
     const daftar = Pesanan.daftarSaya(id);
     if (!daftar.length) return '';
+    const namaWarung = (data.warung && data.warung.nama) || '';
     return `
       <div class="kartu" style="margin-top:22px" id="kartuStatus">
         <div class="judul" style="margin-top:0"><h2>Pesanan saya</h2><span>${daftar.length} terakhir</span></div>
-        ${daftar.map((p) => `
+        ${daftar.map((p) => {
+          const tautan = Pesanan.tautanStatus(p, { warungNama: namaWarung });
+          return `
           <div class="statusbaris" data-statusid="${esc(p.id)}">
             <div class="statusbaris__isi">
               <div class="statusbaris__atas"><b>#${esc(String(p.id).slice(-6).toUpperCase())}</b><span>${rupiah(Number(p.total) || 0)}</span></div>
               <div class="statusbaris__sub">${new Date(p.dibuat || Date.now()).toLocaleString('id-ID')}</div>
               <div class="statuslabel statuslabel--${esc(p.status || 'menunggu')}">${esc(labelStatusPesanan(p.status, p.terkirim))}</div>
             </div>
-            <button class="statusbaris__cek" data-cekstatus="${esc(p.id)}" aria-label="Perbarui status pesanan">Perbarui</button>
-          </div>`).join('')}
+            <div class="statusbaris__aksi">
+              <button class="statusbaris__cek" data-cekstatus="${esc(p.id)}" aria-label="Perbarui status pesanan">Perbarui</button>
+              ${tautan ? `<a class="statusbaris__cek" href="${esc(tautan)}" target="_blank" rel="noopener">Buka</a>
+              <button class="statusbaris__cek" data-tautan="${esc(tautan)}" aria-label="Salin tautan status">Salin</button>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
       </div>`;
   };
 
+  const salinTeks = async (teks) => {
+    try { await navigator.clipboard.writeText(teks); return true; }
+    catch (e) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = teks; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy'); ta.remove();
+        return ok;
+      } catch (e2) { return false; }
+    }
+  };
+
   const pasangStatus = () => {
+    elBayar.querySelectorAll('[data-tautan]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const ok = await salinTeks(b.dataset.tautan);
+        elBayar.insertAdjacentHTML('afterbegin', ok
+          ? '<div class="notis notis--hijau" style="margin-top:22px">Tautan status disalin. Siapa pun yang memegang tautan bisa melihat status pesanan ini.</div>'
+          : '<div class="notis notis--kuning" style="margin-top:22px">Tautan tidak bisa disalin otomatis. Tekan Buka lalu salin alamat dari peramban.</div>');
+      }));
     elBayar.querySelectorAll('[data-cekstatus]').forEach((b) =>
       b.addEventListener('click', async () => {
         const idPesanan = b.dataset.cekstatus;

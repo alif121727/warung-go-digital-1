@@ -7,7 +7,7 @@ Baseline: `936d34e` (belum di-push). Perubahan redesign belum di-commit.
 | Kategori | Hasil |
 |---|---|
 | Suite terkait dijalankan ulang | 30 suite |
-| Asersi lulus | 1.350+ (tata letak tanpa hitungan per-uji) |
+| Asersi lulus | 1.365+ (tata letak tanpa hitungan per-uji) |
 | Gagal | 0 |
 | Galat konsol halaman baru | 0 |
 | Geser samping | 0 pada 320/360/390/768/1440 px |
@@ -26,7 +26,7 @@ Baseline: `936d34e` (belum di-push). Perubahan redesign belum di-commit.
 | `uji-google.py` | 57 / 57 |
 | `uji-akar.py` | 13 / 13 |
 | `uji-hp.py` | 190 / 190 |
-| `uji-tema-gelap.py` | 19 / 19 |
+| `uji-tema-gelap.py` | 24 / 24 |
 | `uji-paket.py` | 25 / 25 |
 | `uji-terbit-otomatis.py` | 18 / 18 |
 | `uji-multitenant.py` | 42 / 42 |
@@ -46,7 +46,7 @@ Baseline: `936d34e` (belum di-push). Perubahan redesign belum di-commit.
 | `uji-jelajah.py` (baru) | 29 / 29 |
 | `uji-shopper.py` (baru) | 24 / 24 |
 | `uji-harga-pesanan.py` (baru) | 30 / 30 |
-| `uji-status-pesanan.py` (baru) | 13 / 13 |
+| `uji-status-pesanan.py` (baru) | 29 / 29 |
 
 Suite lain tidak dijalankan ulang pada putaran ini; tidak ada perubahan yang
 menyentuh area tersebut (mis. QR encoder, stok, pemasok, POS).
@@ -122,9 +122,12 @@ Tangkapan layar: `reports/redesign/`.
 - Halaman direktori masih kosong sampai pemilik menerbitkan menu.
 
 
-### `uji-status-pesanan.py` (13)
+### `uji-status-pesanan.py` (29)
 
 Uji ujung-ke-ujung dengan server sungguhan: tenant + menu terbit, pelanggan
 memesan dari halaman menu, pemilik menandai lunas lewat API, lalu pelanggan
 menekan **Perbarui** dan melihat status **Lunas**. Juga memeriksa token tidak
-bocor ke daftar pemilik dan tata letak 320/390/768 tanpa geser samping.
+bocor ke daftar pemilik, tautan status bisa dibuka di konteks peramban baru
+tanpa localStorage, token salah ditolak, dan emulasi iPhone 13 + Pixel 5
+(sentuh, target 40 px, tanpa geser samping). Tata letak 320/390/768 juga
+diperiksa.

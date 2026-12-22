@@ -1528,9 +1528,11 @@ Status: **PARTIAL**, belum di-commit/push.
 - `app/app.js`, `app/terbit.js`: berkas menu membawa `layanan`.
 - `pemilik/app.js`: kartu pesanan menampilkan layanan dan lencana
   "Harga belum diverifikasi server" bila `hargaSumber === 'klien'`.
-- `sw.js` naik ke `wgd-v42`; `jelajah.*` dan `menu/index.json` masuk cache inti.
-- Uji baru: `uji/uji-jelajah.py` 29, `uji/uji-shopper.py` 24,
-  `uji/uji-harga-pesanan.py` 19. 29 suite terkait dijalankan ulang, 0 gagal.
+- `sw.js` naik ke `wgd-v44`; `jelajah.*`, `menu/index.json`, dan halaman
+  status masuk cache inti.
+- Uji baru: `uji/uji-jelajah.py` 29, `uji/uji-shopper.py` 29,
+  `uji/uji-harga-pesanan.py` 30, `uji/uji-status-pesanan.py` 29. Seluruh
+  suite terkait dijalankan ulang, 0 gagal.
 - Token baru `--sp-*`, `--dur-*`, `--z-*` hanya menamai nilai yang sudah ada;
   jangan mengubah nilai lama agar tata letak tidak bergeser.
 - Dokumen: `docs/design/WEBSITE_REDESIGN.md`, `docs/design/REFERENCE_ANALYSIS.md`,
@@ -1547,12 +1549,23 @@ Status: **PARTIAL**, belum di-commit/push.
   mengembalikan token.
 - Endpoint publik: `GET /api/pesanan/status?id=<id>&token=<token>` dan
   `/api/v1/tenant/<tenant>/pesanan/status?id=<id>&token=<token>`.
-  Token salah atau id tak dikenal sama-sama dibalas 404 generik.
+  Token boleh lewat query (kompatibilitas) atau header `x-pesanan-token`
+  (dipakai klien, agar token tidak tercatat di log akses). Token salah atau
+  id tak dikenal sama-sama dibalas 404 generik.
 - Menimpa pesanan dengan id sama wajib membawa token yang cocok. Tanpa
   pemeriksaan ini, siapa pun yang menebak id bisa menimpa pesanan orang lain.
 - Pelanggan menyimpan 10 pesanan terakhir di `wgd-pesanan-saya-v1`
   (`Pesanan.daftarSaya`, `Pesanan.perbaruiSaya`). Tab Bayar menampilkan kartu
   **Pesanan saya** dengan tombol **Perbarui**; status yang dikenal:
   `menunggu`, `dibayar-klaim`, `lunas`, `batal`.
-- Uji: `python3 uji/uji-status-pesanan.py` (13 uji) dan tambahan di
-  `uji/uji-harga-pesanan.py` (30 uji).
+- **Tautan status** (`app/status.html` + `status.css` + `status.js`) bisa
+  dibuka tanpa data perangkat. Id, token, alamat server, tenant, dan nama
+  warung ditaruh di **hash** (`#id=…&token=…&server=…`), bukan query, agar
+  token tidak terkirim ke server halaman. Halaman menyegarkan sendiri tiap
+  30 detik dan punya tombol Perbarui.
+- Kartu **Pesanan saya** punya tombol **Buka** dan **Salin** tautan status.
+  Tautan hanya dibuat bila alamat server diketahui.
+- Uji: `python3 uji/uji-status-pesanan.py` (29 uji) dan tambahan di
+  `uji/uji-harga-pesanan.py` (30 uji). Uji status mencakup tautan yang dibuka
+  di konteks peramban baru (tanpa localStorage), token salah, serta emulasi
+  iPhone 13 dan Pixel 5 (sentuh, target 40 px, tanpa geser samping).

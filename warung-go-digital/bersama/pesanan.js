@@ -245,9 +245,35 @@ const Pesanan = (() => {
   };
 
   /* ── Pelanggan: baca status dari server ───────────────── */
-  const status = async (id, token) => {
-    const isi = await panggil('/api/pesanan/status?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token));
+  const statusDi = async ({ server, tenant: t, id, token }) => {
+    const alamat = String(server || '').replace(/\/+$/, '');
+    if (!alamat) throw new Error('Server belum diatur.');
+    const jalur = (t ? '/api/v1/tenant/' + encodeURIComponent(t) : '/api') +
+      '/pesanan/status?id=' + encodeURIComponent(id);
+    // Token dikirim lewat header, bukan query, agar tidak tercatat di log
+    // akses server/proxy.
+    const res = await fetch(alamat + jalur, { cache: 'no-store', headers: { 'x-pesanan-token': token } });
+    let isi = null;
+    try { isi = await res.json(); } catch (e) { /* biarkan null */ }
+    if (!res.ok) throw new Error((isi && isi.pesan) || 'Pesanan tidak ditemukan (' + res.status + ').');
     return (isi && isi.pesanan) || null;
+  };
+
+  const status = async (id, token) => statusDi({ server: alamatServer(), tenant: tenant(), id, token });
+
+  // Tautan status menaruh id & token di bagian hash, bukan query: hash tidak
+  // ikut terkirim ke server saat halaman dibuka, jadi token tidak masuk log.
+  const tautanStatus = (p, opsi = {}) => {
+    const server = alamatServer();
+    if (!server || !p || !p.id || !p.token) return '';
+    const u = new URL('status.html', location.href);
+    if (p.warungId) u.searchParams.set('w', p.warungId);
+    const h = new URLSearchParams({ id: p.id, token: p.token, server });
+    const t = tenant();
+    if (t) h.set('tenant', t);
+    if (opsi.warungNama) h.set('wn', opsi.warungNama);
+    u.hash = h.toString();
+    return u.toString();
   };
 
   /* ── Pemilik: tarik pesanan ───────────────────────────── */
@@ -271,7 +297,7 @@ const Pesanan = (() => {
   return {
     MENIT_BATAS,
     buat, kirim, kirimAntrean, tandaiDibayarPelanggan,
-    status, daftarSaya, perbaruiSaya,
+    status, statusDi, tautanStatus, daftarSaya, perbaruiSaya,
     tarik, ubahStatus,
     sisaMenit, lewatBatas, labelSisa,
     antrean: bacaAntrean,

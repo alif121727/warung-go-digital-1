@@ -79,7 +79,6 @@ hangat, judul besar, satu CTA, lalu pemilihan yang konkret.
 | Hal | Alasan |
 |---|---|
 | Redesign mendalam panel Pengelola & Intelligence | Belum ada kebutuhan visual baru yang terverifikasi; panel sudah punya rekap, audit, tenant, dan CSV |
-| Halaman status pesanan pelanggan | Butuh endpoint publik baru + token pesanan; belum ada desain kontrak |
 | Checkout marketplace penuh (ongkir, alamat, pembayaran digital) | Butuh backend pembayaran dan keputusan bisnis |
 | Skeleton loading standar | Komponen lama memakai teks “Memuat…”; belum perlu |
 | Denah/meja interaktif seperti referensi | Warung Go Digital tidak punya data meja/denah; membuatnya berarti data palsu |
@@ -87,8 +86,9 @@ hangat, judul besar, satu CTA, lalu pemilihan yang konkret.
 ## Berkas
 
 Baru: `jelajah.html`, `jelajah.css`, `jelajah.js`, `menu/index.json`,
+`app/status.html`, `app/status.css`, `app/status.js`,
 `uji/uji-jelajah.py`, `uji/uji-shopper.py`, `uji/uji-harga-pesanan.py`,
-`scripts/ukur-perf.py`, `scripts/tangkap-redesign.py`.
+`uji/uji-status-pesanan.py`, `scripts/ukur-perf.py`, `scripts/tangkap-redesign.py`.
 
 Diubah: `index.html`, `app/menu.html`, `app/menu.js`, `app/app.js`,
 `app/terbit.js`, `app/styles.css`, `bersama/pesanan.js`, `pemilik/app.js`,
