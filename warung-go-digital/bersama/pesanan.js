@@ -18,9 +18,62 @@ const Pesanan = (() => {
   'use strict';
 
   const KUNCI_ANTREAN = 'wgd-antrean-pesanan-v1';
+  const KUNCI_SAYA = 'wgd-pesanan-saya-v1';
   const MENIT_BATAS = 30;
 
   const uid = () => 'ps-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+
+  // Token acak adalah satu-satunya kunci untuk membaca status pesanan.
+  // Id pesanan dibuat dari waktu sehingga mudah ditebak; token inilah yang
+  // membedakan pemilik pesanan dari orang lain.
+  const tokenAcak = () => {
+    const b = new Uint8Array(18);
+    try { crypto.getRandomValues(b); }
+    catch (e) { for (let i = 0; i < b.length; i++) b[i] = Math.floor(Math.random() * 256); }
+    let s = '';
+    for (const x of b) s += String.fromCharCode(x);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+
+  const bacaSaya = () => {
+    try {
+      const a = JSON.parse(localStorage.getItem(KUNCI_SAYA) || '{}');
+      return a && typeof a === 'object' && !Array.isArray(a) ? a : {};
+    } catch (e) {
+      return {};
+    }
+  };
+
+  const catatSaya = (p, tambahan = {}) => {
+    if (!p || !p.warungId) return;
+    const semua = bacaSaya();
+    const daftar = Array.isArray(semua[p.warungId]) ? semua[p.warungId] : [];
+    const entri = {
+      id: p.id,
+      token: p.token,
+      total: Number(p.total) || 0,
+      dibuat: p.dibuat,
+      layanan: p.layanan,
+      status: p.status || 'menunggu',
+      terkirim: true,
+      ...tambahan,
+    };
+    const tanpa = daftar.filter((x) => x.id !== entri.id);
+    semua[p.warungId] = [entri, ...tanpa].slice(0, 10);
+    try { localStorage.setItem(KUNCI_SAYA, JSON.stringify(semua)); } catch (e) { /* abaikan */ }
+  };
+
+  const daftarSaya = (warungId) => {
+    const a = bacaSaya()[String(warungId || '')];
+    return Array.isArray(a) ? a : [];
+  };
+
+  const perbaruiSaya = (warungId, id, tambahan = {}) => {
+    const semua = bacaSaya();
+    const daftar = Array.isArray(semua[String(warungId || '')]) ? semua[String(warungId || '')] : [];
+    semua[String(warungId || '')] = daftar.map((x) => (x.id === id ? { ...x, ...tambahan } : x));
+    try { localStorage.setItem(KUNCI_SAYA, JSON.stringify(semua)); } catch (e) { /* abaikan */ }
+  };
 
   const bacaAntrean = () => {
     try {
@@ -78,17 +131,19 @@ const Pesanan = (() => {
   };
 
   /* ── Bentuk pesanan ───────────────────────────────────── */
-  const buat = ({ warungId, item, nama, meja, catatan, klaimBayar }) => {
+  const buat = ({ warungId, item, nama, meja, layanan, catatan, klaimBayar }) => {
     const dibuat = new Date();
     return {
       wgd: 3,
       jenis: 'pesanan',
       id: uid(),
+      token: tokenAcak(),
       warungId: String(warungId || ''),
       dibuat: dibuat.toISOString(),
       batas: new Date(dibuat.getTime() + MENIT_BATAS * 60000).toISOString(),
       nama: String(nama || '').slice(0, 40),
       meja: String(meja || '').slice(0, 20),
+      layanan: ['makan', 'bungkus', 'antar'].includes(layanan) ? layanan : 'makan',
       catatan: String(catatan || '').slice(0, 200),
       item: (item || []).map((i) => ({
         nama: String(i.nama || '').slice(0, 80),
@@ -126,17 +181,26 @@ const Pesanan = (() => {
   /* ── Kirim pesanan (pelanggan) ────────────────────────── */
   const kirim = async (p) => {
     try {
-      await panggil('/api/pesanan', {
+      const isi = await panggil('/api/pesanan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(p),
       });
-      return { ok: true, terkirim: true };
+      const hasil = {
+        ok: true, terkirim: true,
+        id: (isi && isi.id) || p.id,
+        token: (isi && isi.token) || p.token,
+        total: isi && Number(isi.total) > 0 ? Number(isi.total) : null,
+        hargaSumber: (isi && isi.hargaSumber) || null,
+      };
+      catatSaya(p, { ...hasil, status: p.status });
+      return hasil;
     } catch (e) {
       const a = bacaAntrean();
       a.push(p);
       tulisAntrean(a);
-      return { ok: true, terkirim: false, pesan: e.message };
+      catatSaya(p, { terkirim: false, status: p.status });
+      return { ok: true, terkirim: false, pesan: e.message, id: p.id, token: p.token };
     }
   };
 
@@ -180,6 +244,12 @@ const Pesanan = (() => {
     }
   };
 
+  /* ── Pelanggan: baca status dari server ───────────────── */
+  const status = async (id, token) => {
+    const isi = await panggil('/api/pesanan/status?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token));
+    return (isi && isi.pesanan) || null;
+  };
+
   /* ── Pemilik: tarik pesanan ───────────────────────────── */
   const tarik = async (warungId, kunci) => {
     const kepala = kunci ? { 'x-kunci-sinkron': kunci } : {};
@@ -201,6 +271,7 @@ const Pesanan = (() => {
   return {
     MENIT_BATAS,
     buat, kirim, kirimAntrean, tandaiDibayarPelanggan,
+    status, daftarSaya, perbaruiSaya,
     tarik, ubahStatus,
     sisaMenit, lewatBatas, labelSisa,
     antrean: bacaAntrean,

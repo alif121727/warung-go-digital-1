@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jelajahi Warung — Warung Go Digital</title>
+<meta name="description" content="Temukan warung dan UMKM sekitar: lihat menu, jam buka, dan cara ambil pesanan sebelum berangkat. Direktori Warung Go Digital.">
+<meta name="theme-color" content="#0b1410">
+<link rel="canonical" href="https://alif121727.github.io/warung-go-digital-1/jelajah.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jelajahi Warung — Warung Go Digital">
+<meta property="og:description" content="Temukan warung dan UMKM sekitar: menu, jam buka, dan cara ambil pesanan.">
+<meta property="og:url" content="https://alif121727.github.io/warung-go-digital-1/jelajah.html">
+<meta property="og:image" content="https://alif121727.github.io/warung-go-digital-1/logo/logo-lambang.svg">
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="font/inter-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="font/bricolage-grotesque-latin.woff2" crossorigin>
+<link rel="stylesheet" href="bersama/font-lokal.css">
+<link rel="stylesheet" href="jelajah.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top__in">
+    <a class="logo" href="index.html" aria-label="Warung Go Digital — beranda">
+      <img src="logo/lambang-oren.svg" alt="" width="30" height="30">
+      <span><b>Warung Go Digital</b><span>Direktori UMKM</span></span>
+    </a>
+    <nav class="top__nav" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="jelajah.html" class="on" aria-current="page">Jelajahi</a>
+      <a href="index.html#layanan">Paket</a>
+      <a href="index.html#tentang">Tentang</a>
+      <a href="app/index.html">Masuk</a>
+      <a class="daftar" href="index.html#kontak">Daftarkan Warung</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="hero__eyebrow"><i aria-hidden="true"></i>Direktori warung &amp; UMKM</p>
+      <h1>Warung lokal, <em>lebih mudah</em> ditemukan.</h1>
+      <p class="lead">Lihat menu, jam buka, dan cara ambil pesanan sebelum berangkat. Semua warung di sini menerbitkan menunya sendiri — tidak ada data contoh yang disamarkan sebagai warung nyata.</p>
+      <div class="hero__aksi">
+        <a class="btn btn--amber" href="#direktori" id="keCari">Cari warung</a>
+        <a class="btn btn--ghost" href="index.html#kontak">Daftarkan warung Anda</a>
+      </div>
+      <div class="hero__meta">
+        <span><b id="jumlahWarung">0</b> warung menerbitkan menu</span>
+        <span>Menu dari pemilik langsung</span>
+        <span>Pesanan dikonfirmasi warung</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="direktori" aria-labelledby="judulDirektori">
+    <div class="wrap">
+      <div class="sec__head">
+        <h2 id="judulDirektori">Pilih warung</h2>
+        <p>Ketik nama, kategori, atau alamat. Kartu hanya muncul bila warung sudah menerbitkan menu.</p>
+        <span class="hitung" id="hitung" aria-live="polite">0 warung</span>
+      </div>
+
+      <div class="cari" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="cari" type="search" placeholder="Cari warung, kategori, atau alamat…" aria-label="Cari warung" autocomplete="off">
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Saring kategori"></div>
+
+      <div class="grid" id="daftar" aria-live="polite"></div>
+      <div id="kosong"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="kaki">
+  <div class="wrap kaki__in">
+    <span>© 2026 Warung Go Digital</span>
+    <a href="index.html#tentang">Tentang</a>
+    <a href="privasi.html">Privasi</a>
+    <a href="index.html#kontak">Kontak</a>
+    <span class="kanan"><a href="index.html#aplikasi">Aplikasi Pemilik</a></span>
+  </div>
+</footer>
+
+<script src="jelajah.js"></script>
+</body>
+</html>

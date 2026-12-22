@@ -1981,6 +1981,10 @@
             <span class="badge badge--${warna}"><span class="dot dot--${warna}"></span>${Inti.esc(label)}</span>
           </div>
           <div class="card__body">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+              ${p.layanan ? `<span class="pill">${{ makan: 'Makan di tempat', bungkus: 'Bawa pulang', antar: 'Antar' }[p.layanan] || Inti.esc(p.layanan)}</span>` : ''}
+              ${p.hargaSumber === 'klien' ? '<span class="badge badge--kuning"><span class="dot dot--kuning"></span>Harga belum diverifikasi server</span>' : ''}
+            </div>
             ${p.item.map((i) => `<div class="kv"><span class="kv__k">${Inti.esc(i.nama)} × ${i.jumlah}</span><span class="kv__v mono">${Inti.rupiah(i.harga * i.jumlah)}</span></div>`).join('')}
             <div class="kv" style="border-top:2px solid var(--line);margin-top:6px;padding-top:9px">
               <span class="kv__k"><b>Total</b></span>

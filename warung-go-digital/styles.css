@@ -55,6 +55,24 @@
   --f-mono:    "JetBrains Mono", ui-monospace, monospace;
 
   --ease: cubic-bezier(.22,.9,.28,1);
+
+  /* Jarak, gerak, dan lapisan. Nilai lama tidak diubah; token ini hanya
+     menamai ukuran yang sudah dipakai agar halaman baru konsisten. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+  --z-nav: 100;
+  --z-drawer: 200;
+  --z-modal: 300;
+  --z-toast: 400;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

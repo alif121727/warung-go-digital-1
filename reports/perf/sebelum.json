@@ -1,0 +1,34 @@
+{
+  "landing": {
+    "dcl": 356,
+    "load": 363,
+    "lcp": 340,
+    "byte": 648382,
+    "req": 22,
+    "byteKB": 633
+  },
+  "pemilik": {
+    "dcl": 75,
+    "load": 84,
+    "lcp": 76,
+    "byte": 325792,
+    "req": 15,
+    "byteKB": 318
+  },
+  "admin": {
+    "dcl": 58,
+    "load": 66,
+    "lcp": 92,
+    "byte": 222526,
+    "req": 12,
+    "byteKB": 217
+  },
+  "panel": {
+    "dcl": 97,
+    "load": 101,
+    "lcp": 140,
+    "byte": 451376,
+    "req": 18,
+    "byteKB": 441
+  }
+}

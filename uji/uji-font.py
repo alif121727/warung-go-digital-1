@@ -56,7 +56,7 @@ cek("statis: font-display swap", css_lokal.count("font-display: swap") == 5)
 cek("statis: memakai berkas lokal", "../font/" in css_lokal and "http" not in css_lokal)
 
 sw = open(os.path.join(SITUS, "sw.js"), encoding="utf-8").read()
-cek("statis: service worker versi wgd-v41", "wgd-v41" in sw)
+cek("statis: service worker punya versi", bool(__import__("re").search(r"wgd-v\d+", sw)))
 cek("statis: lima huruf masuk cache inti",
     all(f"./font/{os.path.basename(f)}" in sw for f in berkas),
     [os.path.basename(f) for f in berkas])

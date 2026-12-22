@@ -210,6 +210,12 @@ const bersihkanBayar = (b) => {
   return (bersih.nomor || bersih.qris || bersih.tautan) ? bersih : null;
 };
 
+const bersihkanLayanan = (l) => {
+  const sah = ['makan', 'bungkus', 'antar'];
+  const isi = Array.isArray(l) ? [...new Set(l.filter((x) => sah.includes(x)))] : [];
+  return isi.length ? isi : ['makan', 'bungkus'];
+};
+
 const rapikanWarung = (w) => ({
   id: String(w.id),
   nama: String(w.nama || 'Warung tanpa nama').slice(0, 60),
@@ -224,6 +230,7 @@ const rapikanWarung = (w) => ({
   ulasan: Number.isFinite(+w.ulasan) ? +w.ulasan : null,
   indukId: w.indukId ? String(w.indukId).slice(0, 40) : null,
   outletId: w.outletId ? String(w.outletId).slice(0, 40) : null,
+  layanan: bersihkanLayanan(w.layanan),
   bayar: bersihkanBayar(w.bayar),
   menu: Array.isArray(w.menu)
     ? w.menu.slice(0, 200).map((m) => ({
@@ -248,6 +255,7 @@ const rapikanMenuPublik = (isi) => ({
   ulasan: Number.isFinite(+isi.warung.ulasan) ? +isi.warung.ulasan : null,
   indukId: isi.warung.indukId ? String(isi.warung.indukId).slice(0, 40) : null,
   outletId: isi.warung.outletId ? String(isi.warung.outletId).slice(0, 40) : null,
+  layanan: bersihkanLayanan(isi.warung.layanan),
   bayar: bersihkanBayar(isi.warung.bayar),
   menu: Array.isArray(isi.menu)
     ? isi.menu.slice(0, 200).map((m) => ({
@@ -278,6 +286,7 @@ const menuPelanggan = (d) => {
       placeId: d.warung.placeId || null, rating: d.warung.rating ?? null,
       ulasan: d.warung.ulasan ?? null,
       indukId: d.warung.indukId || null, outletId: d.warung.outletId || null,
+      layanan: bersihkanLayanan(d.warung.layanan),
       bayar: d.warung.bayar || null,
     },
     menu: Array.isArray(d.warung.menu)
@@ -290,29 +299,78 @@ const menuPelanggan = (d) => {
   };
 };
 
-const buatPesanan = (isi) => {
+// Harga pesanan TIDAK boleh dipercaya dari peramban. Bila daftar menu warung
+// tersedia, harga diambil dari menu dan nama yang tidak ada ditolak. Hanya
+// server lama tanpa menu sama sekali yang memakai harga kiriman klien, dan
+// fakta itu ditandai `hargaSumber` agar pemilik bisa memeriksa manual.
+const petaHargaMenu = (menu) => {
+  const peta = new Map();
+  for (const m of Array.isArray(menu) ? menu : []) {
+    const kunci = String((m && m.nama) || '').trim().toLowerCase();
+    if (kunci) peta.set(kunci, Number(m.harga) || 0);
+  }
+  return peta;
+};
+
+const tokenBersih = (t) => (/^[A-Za-z0-9_-]{8,64}$/.test(String(t || '')) ? String(t) : '');
+const tokenBaru = () => randomBytes(18).toString('base64url');
+const tokenCocok = (dikirim, benar) => {
+  if (!benar) return false;
+  const a = Buffer.from(String(dikirim || ''));
+  const b = Buffer.from(String(benar));
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+};
+
+// Status publik sengaja hanya memuat hal yang dibutuhkan pelanggan untuk
+// mengenali pesanannya. Nama/meja/catatan tidak ikut karena tautan status
+// bisa saja terbuka di layar bersama.
+const statusPublik = (p) => ({
+  id: p.id,
+  warungId: p.warungId,
+  status: p.status,
+  total: p.total,
+  dibuat: p.dibuat,
+  batas: p.batas,
+  layanan: p.layanan,
+  item: (p.item || []).map((i) => ({ nama: i.nama, harga: i.harga, jumlah: i.jumlah })),
+  diubah: p.diubah || null,
+});
+
+const buatPesanan = (isi, menu) => {
   if (!isi || isi.jenis !== 'pesanan' || !isi.warungId || !Array.isArray(isi.item) || !isi.item.length) {
     throw new Error('Ini bukan pesanan yang sah.');
   }
-  const item = isi.item.slice(0, 60).map((i) => ({
-    nama: String((i && i.nama) || '').slice(0, 80),
-    harga: Number(i && i.harga) || 0,
-    jumlah: Math.max(1, Math.min(999, Number(i && i.jumlah) || 1)),
-  })).filter((i) => i.nama);
+  const peta = petaHargaMenu(menu);
+  const pakaiMenu = peta.size > 0;
+  const item = isi.item.slice(0, 60).map((i) => {
+    const nama = String((i && i.nama) || '').slice(0, 80);
+    const jumlah = Math.max(1, Math.min(999, Number(i && i.jumlah) || 1));
+    let harga = Number(i && i.harga) || 0;
+    if (pakaiMenu && nama) {
+      const kunci = nama.trim().toLowerCase();
+      if (!peta.has(kunci)) throw new Error(`Menu "${nama}" tidak ada di daftar warung.`);
+      harga = peta.get(kunci);
+    }
+    return { nama, harga, jumlah };
+  }).filter((i) => i.nama);
   if (!item.length) throw new Error('Pesanan tanpa item.');
   const total = item.reduce((s, i) => s + i.harga * i.jumlah, 0);
   const idPesanan = String(isi.id || '').slice(0, 60) || 'ps-' + Date.now().toString(36);
   const dibuat = isi.dibuat && !Number.isNaN(Date.parse(isi.dibuat)) ? isi.dibuat : new Date().toISOString();
   return {
     id: idPesanan,
+    token: tokenBersih(isi.token) || tokenBaru(),
     warungId: String(isi.warungId).slice(0, 40),
     dibuat,
     batas: new Date(Date.parse(dibuat) + 30 * 60000).toISOString(),
     nama: String(isi.nama || '').slice(0, 40),
     meja: String(isi.meja || '').slice(0, 20),
+    layanan: ['makan', 'bungkus', 'antar'].includes(isi.layanan) ? isi.layanan : 'makan',
     catatan: String(isi.catatan || '').slice(0, 200),
     item,
     total,
+    hargaSumber: pakaiMenu ? 'menu' : 'klien',
     status: ['menunggu', 'dibayar-klaim'].includes(isi.status) ? isi.status : 'menunggu',
     diklaim: isi.diklaim ? String(isi.diklaim).slice(0, 40) : null,
     diterima: new Date().toISOString(),
@@ -322,6 +380,12 @@ const buatPesanan = (isi) => {
 const terapkanPesanan = (daftar, catat) => {
   const lama = daftar.findIndex((p) => p.id === catat.id);
   if (lama >= 0) {
+    // Id pesanan dipakai untuk menimpa pesanan yang sama saat pelanggan
+    // menekan "sudah bayar". Tanpa pemeriksaan token, siapa pun yang bisa
+    // menebak id bisa menimpa pesanan orang lain.
+    if (daftar[lama].token && !tokenCocok(catat.token, daftar[lama].token)) {
+      throw new Error('Pesanan ini bukan milik perangkat Anda.');
+    }
     const akhir = ['lunas', 'batal'].includes(daftar[lama].status);
     daftar[lama] = { ...daftar[lama], ...catat, status: akhir ? daftar[lama].status : catat.status };
   } else {
@@ -547,6 +611,20 @@ const server = createServer(async (req, res) => {
       return kirim(res, 200, { ...menuPelanggan(d), tenant: t.id });
     }
 
+    if (sub === 'pesanan/status' && req.method === 'GET') {
+      if (!batasi(ipDari(req), 'tenant-pesanan-status-' + t.id, 120, 10 * 60_000)) {
+        return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak permintaan status. Coba lagi nanti.' });
+      }
+      const id = String(url.searchParams.get('id') || '');
+      const token = String(url.searchParams.get('token') || '');
+      const daftar = await muatPesananTenant(t.id);
+      const p = daftar.find((x) => x.id === id);
+      if (!p || !tokenCocok(token, p.token)) {
+        return kirim(res, 404, { ok: false, pesan: 'Pesanan tidak ditemukan.' });
+      }
+      return kirim(res, 200, { ok: true, pesanan: statusPublik(p) });
+    }
+
     if (sub === 'pesanan' && req.method === 'POST') {
       if (!batasi(ipDari(req), 'tenant-pesanan-' + t.id, 20, 10 * 60_000)) {
         return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak pesanan dari perangkat ini.' });
@@ -554,11 +632,17 @@ const server = createServer(async (req, res) => {
       let isi;
       try { isi = await bacaBadan(req); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
       let catat;
-      try { catat = buatPesanan(isi); } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
+      try {
+        const petaMenu = await muatMenuTenant(t.id);
+        const entri = petaMenu[String((isi && isi.warungId) || '')];
+        const menu = entri && entri.warung && entri.warung.menu;
+        catat = buatPesanan(isi, menu);
+      } catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
       const daftar = await muatPesananTenant(t.id);
-      terapkanPesanan(daftar, catat);
+      try { terapkanPesanan(daftar, catat); }
+      catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
       await simpanPesananTenant(t.id, daftar);
-      return kirim(res, 200, { ok: true, id: catat.id, total: catat.total });
+      return kirim(res, 200, { ok: true, id: catat.id, token: catat.token, total: catat.total, hargaSumber: catat.hargaSumber });
     }
 
     if (sub === 'pesanan' && req.method === 'GET') {
@@ -569,7 +653,8 @@ const server = createServer(async (req, res) => {
       const daftar = (await muatPesananTenant(t.id))
         .filter((p) => p.warungId === w)
         .filter((p) => (sejak ? String(p.diterima) > String(sejak) : true))
-        .sort((a, b) => (a.diterima < b.diterima ? 1 : -1));
+        .sort((a, b) => (a.diterima < b.diterima ? 1 : -1))
+        .map(({ token, ...sisa }) => sisa);
       return kirim(res, 200, { ok: true, waktu: new Date().toISOString(), jumlah: daftar.length, pesanan: daftar });
     }
 
@@ -753,6 +838,21 @@ const server = createServer(async (req, res) => {
     });
   }
 
+  // Pelanggan memeriksa status pesanannya dengan id + token acak. Tanpa
+  // token, id saja tidak cukup: id pesanan mudah ditebak dari waktu.
+  if (req.method === 'GET' && jalur === '/api/pesanan/status') {
+    if (!batasi(ipDari(req), 'pesanan-status', 120, 10 * 60_000)) {
+      return kirim(res, 429, { ok: false, pesan: 'Terlalu banyak permintaan status. Coba lagi nanti.' });
+    }
+    const id = String(url.searchParams.get('id') || '');
+    const token = String(url.searchParams.get('token') || '');
+    const p = pesanan.find((x) => x.id === id);
+    if (!p || !tokenCocok(token, p.token)) {
+      return kirim(res, 404, { ok: false, pesan: 'Pesanan tidak ditemukan.' });
+    }
+    return kirim(res, 200, { ok: true, pesanan: statusPublik(p) });
+  }
+
   /* ── Pesanan dari pelanggan ──────────────────────────────
      Pelanggan tidak memegang kunci apa pun, jadi POST di sini
      TERBUKA. Yang dijaga: bentuknya harus pesanan yang sah, dan
@@ -765,42 +865,10 @@ const server = createServer(async (req, res) => {
     try { isi = await bacaBadan(req); }
     catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
 
-    if (!isi || isi.jenis !== 'pesanan' || !isi.warungId || !Array.isArray(isi.item) || !isi.item.length) {
-      return kirim(res, 400, { ok: false, pesan: 'Ini bukan pesanan yang sah.' });
-    }
-
-    const item = isi.item.slice(0, 60).map((i) => ({
-      nama: String((i && i.nama) || '').slice(0, 80),
-      harga: Number(i && i.harga) || 0,
-      jumlah: Math.max(1, Math.min(999, Number(i && i.jumlah) || 1)),
-    })).filter((i) => i.nama);
-
-    if (!item.length) return kirim(res, 400, { ok: false, pesan: 'Pesanan tanpa item.' });
-
-    const total = item.reduce((s, i) => s + i.harga * i.jumlah, 0);
-    const idPesanan = String(isi.id || '').slice(0, 60) || 'ps-' + Date.now().toString(36);
-    const dibuat = isi.dibuat && !Number.isNaN(Date.parse(isi.dibuat)) ? isi.dibuat : new Date().toISOString();
-
-    const catat = {
-      id: idPesanan,
-      warungId: String(isi.warungId).slice(0, 40),
-      dibuat,
-      batas: new Date(Date.parse(dibuat) + 30 * 60000).toISOString(),
-      nama: String(isi.nama || '').slice(0, 40),
-      meja: String(isi.meja || '').slice(0, 20),
-      catatan: String(isi.catatan || '').slice(0, 200),
-      item,
-      total,
-      // 'menunggu' = belum bayar; 'dibayar-klaim' = pelanggan bilang sudah bayar;
-      // 'lunas' = pemilik sudah memastikan uangnya masuk.
-      // Endpoint ini TERBUKA untuk pelanggan, jadi pelanggan hanya boleh
-      // menyetel dua status pertama. 'lunas'/'batal' hanya lewat
-      // /api/pesanan-ubah yang memerlukan kunci — kalau tidak, pelanggan bisa
-      // menandai pesanannya lunas sendiri.
-      status: ['menunggu', 'dibayar-klaim'].includes(isi.status) ? isi.status : 'menunggu',
-      diklaim: isi.diklaim ? String(isi.diklaim).slice(0, 40) : null,
-      diterima: new Date().toISOString(),
-    };
+    const d = data.find((x) => x.warung.id === String((isi && isi.warungId) || ''));
+    let catat;
+    try { catat = buatPesanan(isi, d && d.warung && d.warung.menu); }
+    catch (e) { return kirim(res, 400, { ok: false, pesan: e.message }); }
 
     // Pesanan dengan id sama ditimpa — ini yang membuat pelanggan bisa
     // mengubah "menunggu" menjadi "sudah bayar" dengan id yang sama.
@@ -808,6 +876,9 @@ const server = createServer(async (req, res) => {
     // pelanggan: pesanan yang sudah 'lunas'/'batal' tetap begitu.
     const lama = pesanan.findIndex((p) => p.id === catat.id);
     if (lama >= 0) {
+      if (pesanan[lama].token && !tokenCocok(catat.token, pesanan[lama].token)) {
+        return kirim(res, 400, { ok: false, pesan: 'Pesanan ini bukan milik perangkat Anda.' });
+      }
       const akhir = ['lunas', 'batal'].includes(pesanan[lama].status);
       pesanan[lama] = { ...pesanan[lama], ...catat, status: akhir ? pesanan[lama].status : catat.status };
     } else {
@@ -816,7 +887,7 @@ const server = createServer(async (req, res) => {
 
     if (pesanan.length > BATAS_PESANAN) pesanan = pesanan.slice(-BATAS_PESANAN);
     await simpanPesanan();
-    return kirim(res, 200, { ok: true, id: catat.id, total: catat.total });
+    return kirim(res, 200, { ok: true, id: catat.id, token: catat.token, total: catat.total, hargaSumber: catat.hargaSumber });
   }
 
   // Pemilik menarik pesanan warungnya (butuh kunci baca atau tulis).
@@ -830,7 +901,8 @@ const server = createServer(async (req, res) => {
     const daftar = pesanan
       .filter((p) => p.warungId === w)
       .filter((p) => (sejak ? String(p.diterima) > String(sejak) : true))
-      .sort((a, b) => (a.diterima < b.diterima ? 1 : -1));
+      .sort((a, b) => (a.diterima < b.diterima ? 1 : -1))
+      .map(({ token, ...sisa }) => sisa);
     return kirim(res, 200, { ok: true, waktu: new Date().toISOString(), jumlah: daftar.length, pesanan: daftar });
   }
 

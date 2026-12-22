@@ -72,3 +72,59 @@ dan jangan menulis `transform` pada elemen yang sudah memakainya.
 - Teks kecil ≥4,5:1 (diuji `uji-tema-gelap.py`).
 - Label untuk semua input; ikon dekoratif `aria-hidden`.
 - Tabel responsif memakai `data-label` dari `<th>`.
+
+## Token jarak, gerak, dan lapisan (2026-12-18)
+
+Ditambahkan ke `styles.css` dan `app/styles.css` **tanpa mengubah nilai lama**,
+supaya halaman baru bisa konsisten tanpa menggeser tata letak halaman lama:
+
+```css
+--sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+--sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 64px;
+--dur-1: 120ms; --dur-2: 220ms; --dur-3: 420ms;
+--z-nav: 100; --z-drawer: 200; --z-modal: 300; --z-toast: 400;
+```
+
+`jelajah.css` memakai token ini. Halaman lama tidak diubah agar uji tata letak
+tetap identik.
+
+## Empat berkas gaya
+
+| Berkas | Dipakai | Suasana |
+|---|---|---|
+| `styles.css` | landing, unduh, privasi, logo | krem terang |
+| `app/styles.css` | Panel Mitra + `app/menu.html` | gelap |
+| `bersama/gaya.css` | `pemilik/`, `admin/` | gelap |
+| `jelajah.css` | `jelajah.html` | gelap hangat |
+
+Palet dan tipografinya sama; kerapatannya berbeda. Jangan menyatukan berkas
+tanpa menguji ulang seluruh tata letak.
+
+## Komponen bersama
+
+| Komponen | Situs | Aplikasi |
+|---|---|---|
+| Tombol | `.btn` + varian | `.btn`, `.btn--pri`, `.btn--sm` |
+| Kartu | `.plan`, `.bento`, `.glowcard` | `.card`, `.card__head/body/foot` |
+| Modal / toast | — | `UI.modal`, `UI.toast`, `Inti.modal` |
+| Tab | `.tabs` | `.tabbar`, `.tabbtn` |
+| Empty state | `.empty` | `UI.kosong`, `Inti.kosong` |
+| Pencarian | — | `.cari` (direktori), `.cariMenu` (menu publik) |
+| Tabel | — | `UI.tabelResponsif` |
+| Cetak | `@media print` | `bukaCetak()` |
+
+Belum ada: skeleton loading standar dan katalog komponen visual. Jangan
+mengklaim keduanya ada.
+
+## Titik henti yang diuji
+
+320, 360, 390, 414, 600, 768, 900, 1024, 1280, 1440, 1920 px. Target sentuh
+minimal 40 px; input minimal 16 px di perangkat sentuh.
+
+## Aturan tambahan
+
+1. Efek hover dibungkus `@media (hover: none)` agar tidak menempel di HP.
+2. `prefers-reduced-motion: reduce` mematikan gerak, bukan menyembunyikan isi.
+3. Ikon SVG wajib punya `width`/`height`.
+4. Satu atribut `data-*` hanya untuk satu fungsi.
+5. Tabel di layar sempit menjadi kartu, bukan digeser ke samping.

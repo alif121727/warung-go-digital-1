@@ -15,7 +15,7 @@
  * otomatis dibuang saat aktivasi.
  */
 
-const VERSI = 'wgd-v41';
+const VERSI = 'wgd-v43';
 const CACHE_INTI = `${VERSI}-inti`;
 const CACHE_ASET = `${VERSI}-aset`;
 
@@ -25,6 +25,10 @@ const KERANGKA = [
   './',
   './index.html',
   './styles.css',
+  './jelajah.html',
+  './jelajah.css',
+  './jelajah.js',
+  './menu/index.json',
   './app/',
   './app/index.html',
   './app/app.js',

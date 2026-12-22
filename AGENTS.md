@@ -1509,3 +1509,50 @@ aplikasi. Aturannya:
 - `PesananPemilik` dan lencana tab Pesanan menyaring pesanan outlet aktif.
 - Uji: `python3 uji/uji-multi-outlet.py` (26 uji) — isolasi catatan/menu,
   laporan `outletId`/`indukId`, dan dua outlet di server tenant.
+
+## Sesi 10 — direktori publik, pencarian menu, harga server (2026-12-18)
+
+Status: **PARTIAL**, belum di-commit/push.
+
+- Halaman baru `warung-go-digital/jelajah.html` (+ `jelajah.css/js`). Sumbernya
+  `warung-go-digital/menu/index.json`, yang **sengaja kosong**. Jangan menambah
+  warung contoh ke manifest itu; uji menyuntikkan contoh lewat route.
+- `index.html`: tautan **Jelajahi** di nav desktop, menu seluler, dan footer;
+  CTA hero sekunder menjadi "Jelajahi Warung".
+- `app/menu.html` + `app/menu.js`: pencarian menu, chip kategori, keranjang
+  bertahan (`wgd-keranjang-v1`), pilihan layanan, bilah keranjang disembunyikan
+  di tab Bayar. `select` memakai gaya gelap; chip minimal 40 px.
+- `sinkron/server.mjs`: harga pesanan dihitung dari menu server
+  (`petaHargaMenu`). Nama menu tak dikenal ditolak 400; tanpa menu sama sekali
+  pesanan ditandai `hargaSumber: "klien"`. `layanan` disaring dan disimpan.
+- `app/app.js`, `app/terbit.js`: berkas menu membawa `layanan`.
+- `pemilik/app.js`: kartu pesanan menampilkan layanan dan lencana
+  "Harga belum diverifikasi server" bila `hargaSumber === 'klien'`.
+- `sw.js` naik ke `wgd-v42`; `jelajah.*` dan `menu/index.json` masuk cache inti.
+- Uji baru: `uji/uji-jelajah.py` 29, `uji/uji-shopper.py` 24,
+  `uji/uji-harga-pesanan.py` 19. 29 suite terkait dijalankan ulang, 0 gagal.
+- Token baru `--sp-*`, `--dur-*`, `--z-*` hanya menamai nilai yang sudah ada;
+  jangan mengubah nilai lama agar tata letak tidak bergeser.
+- Dokumen: `docs/design/WEBSITE_REDESIGN.md`, `docs/design/REFERENCE_ANALYSIS.md`,
+  `docs/testing/REDESIGN_QA.md`, `docs/roadmap/PHASE_STATUS.md`.
+- Performa sebelum/sesudah: `reports/perf/`; tangkapan layar: `reports/redesign/`.
+
+### Status pesanan pelanggan (token acak)
+
+- Setiap pesanan membawa `token` acak 24 karakter (base64url) dari
+  `Pesanan.buat`. Token inilah kunci status; id pesanan saja **tidak cukup**
+  karena id dibuat dari waktu dan mudah ditebak.
+- Server menyimpan token tetapi **tidak** mengirimkannya pada
+  `GET /api/pesanan` milik pemilik. Hanya respons pembuatan pesanan yang
+  mengembalikan token.
+- Endpoint publik: `GET /api/pesanan/status?id=<id>&token=<token>` dan
+  `/api/v1/tenant/<tenant>/pesanan/status?id=<id>&token=<token>`.
+  Token salah atau id tak dikenal sama-sama dibalas 404 generik.
+- Menimpa pesanan dengan id sama wajib membawa token yang cocok. Tanpa
+  pemeriksaan ini, siapa pun yang menebak id bisa menimpa pesanan orang lain.
+- Pelanggan menyimpan 10 pesanan terakhir di `wgd-pesanan-saya-v1`
+  (`Pesanan.daftarSaya`, `Pesanan.perbaruiSaya`). Tab Bayar menampilkan kartu
+  **Pesanan saya** dengan tombol **Perbarui**; status yang dikenal:
+  `menunggu`, `dibayar-klaim`, `lunas`, `batal`.
+- Uji: `python3 uji/uji-status-pesanan.py` (13 uji) dan tambahan di
+  `uji/uji-harga-pesanan.py` (30 uji).

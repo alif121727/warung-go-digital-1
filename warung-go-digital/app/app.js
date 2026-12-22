@@ -662,6 +662,7 @@ const App = (() => {
         id: w.id, nama: w.nama, pemilik: w.pemilik, wa: w.wa, alamat: w.alamat,
         kategori: w.kategori, placeId: w.placeId,
         rating: w.ratingMaps, ulasan: w.jumlahUlasan,
+        layanan: Array.isArray(w.layanan) && w.layanan.length ? w.layanan : ['makan', 'bungkus'],
         bayar: w.bayar || null,
       },
       menu: w.menu.map((m) => ({

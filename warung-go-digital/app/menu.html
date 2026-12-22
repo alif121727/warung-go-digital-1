@@ -274,9 +274,15 @@
   .total__nilai { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; }
   .bidang { margin-bottom: 13px; }
   .bidang label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 6px; color: var(--t2); }
-  .bidang input, .bidang textarea {
+  .bidang input, .bidang textarea, .bidang select {
     width: 100%; padding: 12px 13px; border: 1px solid var(--line); border-radius: 11px;
-    font: inherit; font-size: 14px; background: var(--card-2); color: var(--t1);
+    font: inherit; font-size: 16px; background: var(--card-2); color: var(--t1);
+  }
+  .bidang select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9bdb0' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; background-size: 18px;
+    padding-right: 38px;
   }
   .bayar__tujuan {
     background: var(--card-2); border: 1px dashed var(--line); border-radius: var(--r);
@@ -286,6 +292,31 @@
   .bayar__tujuan .baris b { font-family: 'JetBrains Mono', monospace; }
   .hitung { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
   .hitung--awas { color: var(--on-merah); }
+
+  .statusbaris {
+    display: flex; align-items: center; gap: 12px; padding: 12px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .statusbaris:last-child { border-bottom: 0; }
+  .statusbaris__isi { flex: 1; min-width: 0; }
+  .statusbaris__atas { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .statusbaris__atas span { font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; }
+  .statusbaris__sub { font-size: 11.5px; color: var(--t3); margin-top: 1px; }
+  .statuslabel {
+    display: inline-block; margin-top: 7px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; border: 1px solid var(--line); color: var(--t2);
+  }
+  .statuslabel--menunggu { color: var(--on-amber); border-color: rgba(245,165,36,.32); background: rgba(245,165,36,.1); }
+  .statuslabel--dibayar-klaim { color: #8fbcff; border-color: rgba(59,130,246,.32); background: rgba(59,130,246,.1); }
+  .statuslabel--lunas { color: var(--on-leaf); border-color: rgba(59,165,93,.32); background: rgba(59,165,93,.1); }
+  .statuslabel--batal { color: var(--on-merah); border-color: rgba(239,68,68,.32); background: rgba(239,68,68,.1); }
+  .statusbaris__cek {
+    min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--card-2); color: var(--t1); font: inherit; font-size: 12px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .statusbaris__cek:hover { border-color: #3a5044; }
+  .statusbaris__cek:disabled { opacity: .6; cursor: wait; }
 
   .keranjangbar {
     position: fixed; left: 14px; right: 14px; z-index: 60;
@@ -328,6 +359,27 @@
     background-image: linear-gradient(180deg, rgba(255,255,255,.03), transparent 46%);
   }
   .item { transition: border-color .16s var(--e), box-shadow .16s var(--e), transform .16s var(--e); }
+
+  /* Pencarian & saringan menu */
+  .cariMenu {
+    display: flex; align-items: center; gap: 10px; margin-top: 18px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 0 14px; min-height: 50px;
+  }
+  .cariMenu svg { width: 18px; height: 18px; color: var(--t2); flex: none; }
+  .cariMenu input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--t1);
+    font: inherit; font-size: 16px; outline: none; padding: 12px 0;
+  }
+  .cariMenu input::placeholder { color: var(--t3); }
+  .saring { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; }
+  .saring button {
+    flex: none; border: 1px solid var(--line); background: var(--card);
+    color: var(--t2); border-radius: 999px; padding: 7px 13px; min-height: 40px;
+    font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .saring button.on { background: var(--amber); border-color: var(--amber); color: var(--ink); }
+  .saring__kosong { color: var(--t2); font-size: 13px; padding: 18px 2px; }
 </style>
 </head>
 <body>
@@ -364,6 +416,11 @@
   </div>
 
   <section id="tabMenu">
+    <div class="cariMenu" role="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="cariMenu" type="search" placeholder="Cari makanan atau minuman…" aria-label="Cari menu" autocomplete="off">
+    </div>
+    <div class="saring" id="saringKategori" role="group" aria-label="Saring kategori"></div>
     <div id="isiMenu"></div>
   </section>
 
