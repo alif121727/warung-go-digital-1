@@ -7,3 +7,7 @@ keystore.properties
 # Rahasia produksi dan cadangan lokal
 .env
 cadangan/
+
+# Berkas runtime lokal (bukan produksi)
+.sinkron.*
+KREDENSIAL-*.md
