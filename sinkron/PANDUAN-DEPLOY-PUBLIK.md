@@ -321,10 +321,13 @@ Ini bagian yang membuat pesanan pelanggan sampai ke server.
 6. Tekan **Uji sambungan**, lalu **Simpan**.
 7. Tekan **Terbitkan menu**.
 
-Berkas menu yang diterbitkan memuat `server` dan `tenant`, sehingga HP
-pelanggan tahu harus mengirim pesanan ke mana. Bila memakai metode GitHub
-(unduh lalu unggah manual), tambahkan sendiri dua bidang itu ke
-`menu-<id>.json`:
+Setelah pengaturan server disimpan, **tautan/QR menu yang dibuat Panel
+Mitra ikut membawa `server` dan `tenant`**. Jadi HP pelanggan otomatis tahu
+harus mengirim pesanan ke mana, tanpa perlu mengatur apa pun. Ini penting
+karena metode **Server sinkron** tidak menulis berkas menu statis.
+
+Bila memakai metode GitHub (unduh lalu unggah manual), berkas menu juga
+boleh memuat dua bidang yang sama sebagai cadangan:
 
 ```json
 {
@@ -333,18 +336,21 @@ pelanggan tahu harus mengirim pesanan ke mana. Bila memakai metode GitHub
 }
 ```
 
-Tanpa dua bidang itu, halaman menu tetap terbuka tetapi pesanan hanya
-tersimpan di HP pelanggan dan tidak sampai ke pemilik.
+Tanpa dua bidang itu (dan tanpa parameter `server` di tautan QR), halaman
+menu tetap terbuka tetapi pesanan hanya tersimpan di HP pelanggan dan tidak
+sampai ke pemilik.
 
 ### 9d. Halaman menu pelanggan
 
 QR harus mengarah ke halaman menu situs, misalnya:
 
 ```text
-https://alif121727.github.io/warung-go-digital-1/app/menu.html?w=<id-warung>
+https://alif121727.github.io/warung-go-digital-1/app/menu.html?w=<id-warung>&server=https%3A%2F%2Fsinkron.domain-anda.id&tenant=<id-tenant>
 ```
 
-Bukan ke alamat server sinkron. Server hanya tempat data pesanan.
+Bukan ke alamat server sinkron. Server hanya tempat data pesanan. Tautan
+lengkap dengan `server` dan `tenant` dibuat otomatis oleh Panel Mitra setelah
+penerbitan server diatur; jangan mengetik ulang kecuali perlu.
 
 ---
 

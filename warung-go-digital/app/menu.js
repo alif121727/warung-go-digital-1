@@ -17,6 +17,20 @@
   const q = new URLSearchParams(location.search);
   const id = q.get('w');
 
+  // QR dari Panel Mitra membawa server/tenant. Simpan lebih dulu supaya
+  // pesanan tetap terkirim meski berkas menu statis tidak memuatnya.
+  try {
+    const alamat = q.get('server');
+    if (alamat) {
+      const u = new URL(alamat);
+      if (u.protocol === 'http:' || u.protocol === 'https:') {
+        localStorage.setItem('wgd-menu-server', alamat.replace(/\/+$/, ''));
+      }
+    }
+    const tenant = q.get('tenant');
+    if (tenant) localStorage.setItem('wgd-menu-tenant', tenant.trim());
+  } catch (e) { /* localStorage/URL tidak tersedia */ }
+
   const elNama = document.getElementById('nama');
   const elMeta = document.getElementById('meta');
   const elBadges = document.getElementById('badges');

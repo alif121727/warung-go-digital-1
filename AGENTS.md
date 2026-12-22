@@ -570,6 +570,13 @@ yang membuat QR bisa dibuka HP pelanggan mana pun — lihat `PANDUAN-MENU-PUBLIK
 `location.origin`: di dalam APK halaman dimuat dari `https://localhost`, sehingga QR
 yang dicetak menunjuk alamat yang tidak bisa dibuka pelanggan. Dijaga `uji/uji-menu-publik.py`.
 
+**QR membawa server/tenant.** Bila penerbitan memakai metode server, `urlMenu()`
+menambahkan `server` dan `tenant` ke tautan QR. `app/menu.js` menyimpan keduanya
+dari query **sebelum** memuat menu. Ini wajib karena metode server tidak menulis
+berkas statis `menu/<id>.json`; tanpa parameter itu, HP pelanggan tidak punya
+cara menemukan alamat server. Hanya `http:`/`https:` yang diterima. Dijaga
+`uji/uji-tautan-server.py` (9 uji).
+
 **Terbitkan menu.** Tombol **Terbitkan menu** di jendela QR mengunduh `menu-<id>.json`
 (hanya data etalase: nama, WA, alamat, daftar menu — tanpa transaksi/catatan). Pemilik
 mengunggahnya ke folder `menu/`. Dijaga `uji/uji-menu-publik.py`.

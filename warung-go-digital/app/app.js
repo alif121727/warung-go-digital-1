@@ -642,7 +642,20 @@ const App = (() => {
     return nilai.endsWith('/') ? nilai : nilai + '/';
   };
 
-  const urlMenu = (w) => situsPublik() + 'app/menu.html?w=' + encodeURIComponent(w.id);
+  const urlMenu = (w) => {
+    let url = situsPublik() + 'app/menu.html?w=' + encodeURIComponent(w.id);
+    // QR membawa alamat server agar HP pelanggan tidak perlu diatur manual.
+    // Tanpa ini, penerbitan mode server hanya menyimpan menu di server, dan
+    // halaman menu tidak punya cara menemukan alamatnya.
+    if (typeof Terbit !== 'undefined') {
+      const s = Terbit.baca();
+      if (s.metode === 'server' && s.server) {
+        url += '&server=' + encodeURIComponent(s.server);
+        if (s.tenant) url += '&tenant=' + encodeURIComponent(s.tenant);
+      }
+    }
+    return url;
+  };
 
   /* Isi berkas menu terbit. Memuat nama, WA, dan menu — tanpa data pribadi
      lain (tanpa transaksi, tanpa catatan harian). */
