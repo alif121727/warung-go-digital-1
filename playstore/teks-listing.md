@@ -174,6 +174,15 @@ wajib diungkapkan sebagai pengumpulan data otomatis.
 
 ## 6. Catatan rilis
 
+### Versi 1.4.6 (versionCode 10406)
+
+- Target omzet bulanan di Dasbor Pemilik: atur target, lihat progres, dan
+  bandingkan dengan pendapatan bulan berjalan.
+- Daftar catatan terbaru di Dasbor, lengkap dengan omzet, transaksi, dan
+  pengeluaran.
+- Tombol Cadangkan dan Atur sinkron langsung dari kartu status sistem.
+- Perbaikan kecil pada tata letak dasbor di layar HP.
+
 ### Versi 1.4.5 (versionCode 10405)
 
 - Dasbor baru di aplikasi Pemilik: omzet dan laba hari ini, tren pendapatan

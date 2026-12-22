@@ -159,7 +159,26 @@ with sync_playwright() as p:
     cek("pemilik: donat pengeluaran tampil", pg.locator(".dash-donut").count() == 1)
     cek("pemilik: menu terlaris tampil", pg.locator(".dash-row").count() >= 2)
     cek("pemilik: status sistem tampil", "Status aplikasi" in pg.inner_text("#view"))
+    cek("pemilik: panel target tampil", "Target bulan ini" in pg.inner_text("#view"))
+    cek("pemilik: catatan terbaru tampil", "Catatan terbaru" in pg.inner_text("#view"))
     cek("pemilik: tanpa NaN/undefined", "NaN" not in pg.inner_text("#view") and "undefined" not in pg.inner_text("#view"))
+
+    pg.click("[data-atur-target]")
+    pg.wait_for_timeout(450)
+    cek("pemilik: modal target terbuka", pg.locator("#targetBulanan").count() == 1)
+    pg.fill("#targetBulanan", "10000000")
+    pg.click("#simpanTarget")
+    pg.wait_for_timeout(600)
+    target = pg.evaluate("() => JSON.parse(localStorage.getItem('wgd-pemilik-v1')).warung.targetBulanan")
+    cek("pemilik: target tersimpan", target == 10000000, target)
+    cek("pemilik: progres target terlihat", "dari Rp 10.000.000" in pg.inner_text("#view"))
+    lebarTarget = pg.get_attribute(".dash-target__bar i", "style") or ""
+    cek("pemilik: bilah target terisi", "width: 0%" not in lebarTarget and "width:0%" not in lebarTarget, lebarTarget)
+
+    with pg.expect_download() as unduhan:
+        pg.click("[data-cadangkan]")
+    berkas = unduhan.value
+    cek("pemilik: cadangan diunduh dari dasbor", berkas.suggested_filename.startswith("cadangan-warung-"), berkas.suggested_filename)
 
     awal = pg.get_attribute(".area__line", "d")
     pg.click('[data-dasbor-hari="7"]')

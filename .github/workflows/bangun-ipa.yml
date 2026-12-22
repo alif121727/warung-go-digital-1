@@ -201,7 +201,7 @@ jobs:
 
             Keduanya berfungsi tanpa internet dan tidak membuka peramban.
 
-            Versi 1.4.5:
+            Versi 1.4.6:
             - Login memakai nama pengguna & kata sandi bebas (1–40 / 1–128
               karakter), tetap di-hash PBKDF2 310.000 putaran dan tidak pernah
               disimpan apa adanya.
@@ -214,6 +214,10 @@ jobs:
               saran usaha dari catatan sendiri.
             - Tab Dasbor di aplikasi Pemilik menampilkan omzet/laba hari ini,
               stok menipis, utang-piutang, menu terlaris, serta status sistem.
+            - Target omzet bulanan bisa diatur langsung dari Dasbor; progresnya
+              tampil sebagai bilah dan persentase.
+            - Daftar catatan terbaru dan tombol Cadangkan/Atur sinkron ada di
+              Dasbor tanpa perlu berpindah tab.
             - Tampilan aplikasi bertema gelap, senada versi web, dengan warna
               aksen asli tetap dipakai untuk tombol dan lencana.
             - Beberapa sentuhan percantik: kilau halus di tepi kartu, semburat

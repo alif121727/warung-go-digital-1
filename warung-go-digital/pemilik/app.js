@@ -2516,6 +2516,9 @@
     const ut = ringkasUtang();
     const menu = daftarMenu();
     const laris = Data.itemTerlaris(daftar, 6);
+    const target = Number(w.targetBulanan) || 0;
+    const capai = target ? Math.min(100, Math.round((rb.totalOmzet / target) * 100)) : 0;
+    const terbaru = [...daftar].sort((a, b) => String(b.tgl).localeCompare(String(a.tgl))).slice(0, 4);
     const maksLaris = Math.max(...laris.map((x) => x.jumlah), 1);
     const jam = new Date().getHours();
     const salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
@@ -2648,6 +2651,23 @@
         <section class="dash-panel">
           <div class="dash-panel__head">
             <div>
+              <div class="dash-eyebrow">TARGET</div>
+              <h3>Target bulan ini</h3>
+            </div>
+            <button class="dash-chip dash-chip--btn" data-atur-target>${Inti.ikon('chart', '', 14)} Atur target</button>
+          </div>
+          <div class="dash-target">
+            <div class="dash-target__bar"><i style="width:${capai}%"></i></div>
+            <div class="dash-target__meta">
+              <b>${target ? Inti.rupiah(rb.totalOmzet) : 'Belum diatur'}</b>
+              <span>${target ? 'dari ' + Inti.rupiah(target) + ' · ' + capai + '%' : 'Tentukan target omzet agar progres terlihat.'}</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
               <div class="dash-eyebrow">PRODUK</div>
               <h3>Menu terlaris</h3>
             </div>
@@ -2661,6 +2681,24 @@
                 <span class="dash-row__meter"><i style="width:${Math.max(4, Math.round((x.jumlah / maksLaris) * 100))}%"></i></span>
                 <span class="dash-row__val"><b>${Inti.angka(x.jumlah)}</b><small>terjual</small></span>
               </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada rincian barang. Catat penjualan lewat kasir cepat atau isi rincian barang.</p>'}
+          </div>
+        </section>
+
+        <section class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
+              <div class="dash-eyebrow">RIWAYAT</div>
+              <h3>Catatan terbaru</h3>
+            </div>
+            <button class="dash-chip dash-chip--btn" data-pindah="riwayat">${Inti.ikon('chart', '', 14)} Lihat semua</button>
+          </div>
+          <div class="dash-list">
+            ${terbaru.length ? terbaru.map((c, i) => `
+              <button class="dash-row" data-pindah="riwayat">
+                <span class="dash-row__rank">${String(i + 1).padStart(2, '0')}</span>
+                <span class="dash-row__label">${Inti.esc(Inti.tglPendek(c.tgl))} · ${Inti.angka(c.jumlahTransaksi || 0)} trx</span>
+                <span class="dash-row__val"><b>${Inti.rupiah(c.omzet)}</b><small>${Number(c.pengeluaran) ? 'keluar ' + Inti.rupiah(c.pengeluaran) : 'tanpa pengeluaran'}</small></span>
+              </button>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada catatan. Mulai dari tombol Catat.</p>'}
           </div>
         </section>
 
@@ -2687,7 +2725,10 @@
               <div class="dash-eyebrow">SISTEM</div>
               <h3>Status aplikasi</h3>
             </div>
-            <span class="badge badge--hijau"><span class="dot"></span> Lokal</span>
+            <div class="dash-hero__tools">
+              <button class="dash-chip dash-chip--btn" data-cadangkan>${Inti.ikon('download', '', 14)} Cadangkan</button>
+              <button class="dash-chip dash-chip--btn" data-pindah="sinkron">${Inti.ikon('refresh', '', 14)} Atur sinkron</button>
+            </div>
           </div>
           <div class="dash-mini-grid">
             <div class="dash-mini"><span>Penyimpanan</span><b class="hijau">Di HP ini</b><small>tanpa server wajib</small></div>
@@ -2705,6 +2746,37 @@
     Inti.qa('[data-dasbor-hari]', root).forEach((b) =>
       b.addEventListener('click', () => { state.dasborHari = Number(b.dataset.dasborHari); render(); })
     );
+    const aturTarget = Inti.q('[data-atur-target]', root);
+    if (aturTarget) aturTarget.addEventListener('click', () => bukaTarget());
+    const cadangkan = Inti.q('[data-cadangkan]', root);
+    if (cadangkan) cadangkan.addEventListener('click', () => {
+      Inti.unduh('cadangan-warung-' + Inti.hariIni() + '.json', JSON.stringify(db(), null, 2), 'application/json');
+      Inti.toast('Cadangan diunduh', 'ok');
+    });
+  };
+
+  const bukaTarget = () => {
+    const w = warung();
+    if (!w) return;
+    const m = Inti.modal({
+      judul: 'Target omzet bulan ini',
+      isi: `<div class="bidang">
+        <label for="targetBulanan">Target pendapatan (Rp)</label>
+        <input id="targetBulanan" inputmode="numeric" value="${formatUang(w.targetBulanan)}" placeholder="mis. 5.000.000">
+        <div class="dim" style="font-size:12px;margin-top:5px">Target hanya pengingat di dasbor. Tidak mengubah catatan atau laporan.</div>
+      </div>`,
+      aksi: '<button class="btn" data-tutup>Batal</button><button class="btn btn--pri" id="simpanTarget">Simpan target</button>',
+    });
+    const inp = Inti.q('#targetBulanan', m);
+    pasangUang(inp);
+    Inti.q('#simpanTarget', m).addEventListener('click', () => {
+      const nilai = bacaUang(inp);
+      simpanWarung({ ...warung(), targetBulanan: nilai });
+      catatAudit('Atur target omzet', Inti.rupiah(nilai));
+      Inti.tutupModal();
+      Inti.toast('Target bulan ini disimpan', 'ok');
+      render();
+    });
   };
 
   const renderSinkron = (root) => {

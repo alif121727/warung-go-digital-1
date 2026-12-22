@@ -19,7 +19,7 @@ python3 uji/uji-sinkron.py        # 23 uji sinkron otomatis (menjalankan server 
 python3 uji/uji-cerita.py         # 40 uji bagian "Cerita Bu Tini" (video + panggung)
 python3 uji/uji-menu-publik.py    # 16 uji halaman menu publik + terbitkan menu
 python3 uji/uji-tautan-server.py   # 9 uji QR membawa server/tenant ke HP pelanggan
-python3 uji/uji-dasbor.py          # 36 uji dasbor Pengelola & Pemilik (kartu, grafik, donat, HP)
+python3 uji/uji-dasbor.py          # 43 uji dasbor Pengelola & Pemilik (kartu, grafik, donat, target, cadangan, HP)
 python3 uji/uji-pesanan.py        # 36 uji QR 3-in-1: pesanan, notifikasi, 30 menit (server asli)
 python3 uji/uji-client-id.py      # 8 uji pembaca Client ID Google
 python3 uji/uji-terbit-otomatis.py # 14 uji penerbitan menu otomatis
