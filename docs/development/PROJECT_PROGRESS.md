@@ -217,8 +217,10 @@ tetap hijau.
 
 - `sinkron/Dockerfile`, `docker-compose.yml`, dan `Caddyfile` menyiapkan
   server + HTTPS otomatis. Data di volume Docker `wgd_data`, bukan di image.
-- `sinkron/PANDUAN-PRODUKSI.md` memuat langkah domain, kunci, tenant pertama,
-  cadangan, pemulihan, dan pembaruan.
+- `sinkron/PANDUAN-DEPLOY-PUBLIK.md` memuat panduan lengkap: DNS, Docker,
+  `.env`, tenant pertama, menghubungkan aplikasi, uji dari HP, firewall,
+  cadangan/pemulihan, pembaruan, alternatif hosting, dan troubleshooting.
+  `sinkron/PANDUAN-PRODUKSI.md` tetap ada sebagai ringkasan cepat.
 - `sinkron/backup.sh` membuat arsip `data-*.tgz` dan menghapus arsip >14 hari.
 - `server.mjs`: `/health`, header keamanan, `TRUST_PROXY` opt-in, batas waktu
   header/permintaan, dan penutupan rapi saat SIGTERM/SIGINT.

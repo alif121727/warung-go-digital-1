@@ -80,6 +80,11 @@ Tiga jalur, semuanya sudah dikonfigurasi:
 
 Rincian tiap jalur ada di [DEPLOY.md](DEPLOY.md).
 
+Server sinkron (pesanan pelanggan, notifikasi, tautan status) adalah aplikasi
+Node terpisah dan **tidak** ikut GitHub Pages/Netlify statis. Panduan
+deploy-nya ada di
+[`sinkron/PANDUAN-DEPLOY-PUBLIK.md`](sinkron/PANDUAN-DEPLOY-PUBLIK.md).
+
 ## Paket siap-pakai
 
 ```bash

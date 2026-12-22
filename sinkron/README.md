@@ -48,10 +48,13 @@ jalankan di HTTPS dan lindungi berkas server. Belum ada klaim siap produksi.
 
 ## Produksi (Docker + HTTPS)
 
-Lihat `PANDUAN-PRODUKSI.md`. Ringkas:
+Panduan lengkap: `PANDUAN-DEPLOY-PUBLIK.md` (DNS, firewall, tenant,
+uji dari HP, cadangan, troubleshooting). Ringkasan cepat: `PANDUAN-PRODUKSI.md`.
+
+Ringkas:
 
 ```bash
-cp .env.contoh .env    # isi domain + kunci acak
+cp .env.contoh .env    # isi domain + 3 kunci acak + ASAL
 docker compose up -d --build
 curl https://domain-anda.id/health
 ```

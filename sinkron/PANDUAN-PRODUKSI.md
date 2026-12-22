@@ -1,4 +1,8 @@
-# Menjalankan Server Sinkron di Produksi
+# Menjalankan Server Sinkron di Produksi (Ringkas)
+
+> **Panduan lengkap ada di [`PANDUAN-DEPLOY-PUBLIK.md`](PANDUAN-DEPLOY-PUBLIK.md).**
+> Berkas ini hanya ringkasan cepat. Untuk langkah DNS, firewall, uji dari HP,
+> cadangan, dan pemecahan masalah, buka panduan lengkap itu.
 
 Panduan ini memakai **Docker Compose + Caddy** agar HTTPS otomatis. Server
 Node tidak perlu dependensi.
@@ -14,7 +18,7 @@ Node tidak perlu dependensi.
 ```bash
 cd sinkron
 cp .env.contoh .env
-openssl rand -hex 24   # jalankan 3x untuk KUNCI_ADMIN/TULIS/BACA
+openssl rand -hex 32   # jalankan 3x untuk KUNCI_ADMIN/TULIS/BACA
 ```
 
 Isi `.env`:
@@ -24,7 +28,7 @@ DOMAIN=sinkron.domain-anda.id
 KUNCI_ADMIN=<hasil acak>
 KUNCI_TULIS=<hasil acak>
 KUNCI_BACA=<hasil acak>
-ASAL=https://situs-anda.id
+ASAL=https://alif121727.github.io
 ```
 
 `.env` berisi rahasia. **Jangan commit**, jangan kirim lewat obrolan.
