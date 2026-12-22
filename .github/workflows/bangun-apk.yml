@@ -196,7 +196,7 @@ jobs:
 
             Keduanya berfungsi tanpa internet dan tidak membuka peramban.
 
-            Versi 1.4.4:
+            Versi 1.4.5:
             - Login memakai nama pengguna & kata sandi bebas (1–40 / 1–128
               karakter), tetap di-hash PBKDF2 310.000 putaran dan tidak pernah
               disimpan apa adanya.
@@ -204,6 +204,11 @@ jobs:
               "Tetap masuk" berlaku 30 hari dan bertahan saat aplikasi dibuka lagi.
             - Percobaan masuk dibatasi, sesi terikat ke akun, dan login Google
               diverifikasi ke server Google (tidak lagi percaya token mentah).
+            - Dasbor baru untuk Pemilik dan Pengelola: kartu analitik, tren
+              pendapatan halus 7/14/30 hari, donat komposisi, peringkat, dan
+              saran usaha dari catatan sendiri.
+            - Tab Dasbor di aplikasi Pemilik menampilkan omzet/laba hari ini,
+              stok menipis, utang-piutang, menu terlaris, serta status sistem.
             - Tampilan aplikasi bertema gelap, senada versi web, dengan warna
               aksen asli tetap dipakai untuk tombol dan lencana.
             - Beberapa sentuhan percantik: kilau halus di tepi kartu, semburat

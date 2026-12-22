@@ -135,7 +135,7 @@ const Inti = (() => {
   const warnaDari = (teks) => {
     let h = 0;
     for (const c of String(teks || '')) h = (h * 31 + c.charCodeAt(0)) % 360;
-    return `hsl(${h} 42% 42%)`;
+    return `hsl(${h} 44% 30%)`;
   };
 
   /* ── Toast ────────────────────────────────────────────── */
@@ -281,6 +281,55 @@ const Inti = (() => {
       </div>`;
   };
 
+  // Grafik area halus untuk dasbor pengelola. Titik: [{ label, nilai, tgl }].
+  // Garis memakai kurva kubik dengan titik kendali horizontal supaya tidak
+  // melewati titik data (overshoot) dan tetap terbaca sebagai tren.
+  let areaSeq = 0;
+  const grafikArea = (titik, { tinggi = 190 } = {}) => {
+    if (!Array.isArray(titik) || !titik.length) return '';
+    const fillId = 'areaFill' + (++areaSeq);
+    const W = 640, H = 210, kiri = 10, kanan = 10, atas = 18, bawah = 26;
+    const maks = Math.max(...titik.map((t) => Number(t.nilai) || 0), 1);
+    const x = (i) => kiri + (i * (W - kiri - kanan)) / Math.max(1, titik.length - 1);
+    const y = (v) => H - bawah - ((Number(v) || 0) / maks) * (H - atas - bawah);
+    const pts = titik.map((t, i) => ({ ...t, x: x(i), y: y(t.nilai) }));
+    const garis = pts.map((t, i) => {
+      if (!i) return `M ${t.x.toFixed(2)} ${t.y.toFixed(2)}`;
+      const px = pts[i - 1];
+      const cx = (px.x + t.x) / 2;
+      return `C ${cx.toFixed(2)} ${px.y.toFixed(2)}, ${cx.toFixed(2)} ${t.y.toFixed(2)}, ${t.x.toFixed(2)} ${t.y.toFixed(2)}`;
+    }).join(' ');
+    const area = `${garis} L ${pts[pts.length - 1].x.toFixed(2)} ${(H - bawah).toFixed(2)} L ${pts[0].x.toFixed(2)} ${(H - bawah).toFixed(2)} Z`;
+    const labelSet = new Set([0, pts.length - 1]);
+    const langkah = Math.max(1, Math.ceil(pts.length / 6));
+    for (let i = 0; i < pts.length; i += langkah) labelSet.add(i);
+    const label = [...labelSet].sort((a, b) => a - b).map((i) => {
+      const t = pts[i];
+      const jangkar = i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle';
+      return `<text x="${t.x.toFixed(2)}" y="${H - 6}" text-anchor="${jangkar}" class="area__lbl">${esc(t.label)}</text>`;
+    }).join('');
+    const kisi = [0.25, 0.5, 0.75].map((p) => {
+      const yy = (H - bawah) - p * (H - atas - bawah);
+      return `<line x1="${kiri}" y1="${yy.toFixed(2)}" x2="${W - kanan}" y2="${yy.toFixed(2)}" class="area__grid"/>`;
+    }).join('');
+    const akhir = pts[pts.length - 1];
+    return `<div class="area" style="height:${tinggi}px">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik tren pendapatan">
+        <defs>
+          <linearGradient id="${fillId}" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--leaf)" stop-opacity=".42"/>
+            <stop offset="100%" stop-color="var(--leaf)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${kisi}
+        <path d="${area}" fill="url(#${fillId})"/>
+        <path d="${garis}" class="area__line"/>
+        <circle cx="${akhir.x.toFixed(2)}" cy="${akhir.y.toFixed(2)}" r="4.2" class="area__dot"/>
+        ${label}
+      </svg>
+    </div>`;
+  };
+
   const tabelResponsif = (akar) => {
     qa('table.tbl', akar).forEach((tb) => {
       const tr = q('thead tr', tb);
@@ -303,7 +352,7 @@ const Inti = (() => {
     hariIni, geserHari, tglID, tglPendek, namaHari, labelHari, waktuID,
     inisial, warnaDari,
     toast, modal, tutupModal, konfirmasi, unduh, salin, bukaWA,
-    kartuStat, kosong, lencana, avatar, grafikBatang, tabelResponsif,
+    kartuStat, kosong, lencana, avatar, grafikBatang, grafikArea, tabelResponsif,
   };
 })();
 

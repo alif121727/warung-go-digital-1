@@ -19,7 +19,8 @@
   let autoKirim = null;
 
   const state = {
-    tab: 'catat',
+    tab: 'dasbor',
+    dasborHari: 14,
     outletId: outletTersimpan(),
     tgl: Inti.hariIni(),
     draf: null,
@@ -2434,6 +2435,7 @@
 
   /* ═══════════════ Kerangka ═══════════════ */
   const TAB = [
+    { id: 'dasbor', label: 'Dasbor', ic: 'dashboard', judul: 'Dasbor Warung', sub: 'Ringkasan usaha hari ini' },
     { id: 'catat', label: 'Catat', ic: 'plus', judul: 'Catat Penjualan', sub: 'Pendapatan harian warung' },
     { id: 'pesanan', label: 'Pesanan', ic: 'cart', judul: 'Pesanan Masuk', sub: 'Pesanan & pembayaran pelanggan' },
     { id: 'menu', label: 'Menu', ic: 'menu', judul: 'Daftar Menu', sub: 'Makanan, harga & cara bayar' },
@@ -2450,6 +2452,259 @@
   const laporanSinkron = () => {
     const w = profilLaporan();
     return w ? Data.buatLaporan(w, catatan()) : null;
+  };
+
+
+  /* ═══════════════ TAB: DASBOR ═══════════════ */
+  const renderDasbor = (root) => {
+    const w = warung();
+    if (!w) {
+      root.innerHTML = `
+        <div class="dasbor">
+          <section class="dash-hero">
+            <span class="dash-hero__orb dash-hero__orb--amber"></span>
+            <span class="dash-hero__orb dash-hero__orb--leaf"></span>
+            <div class="dash-hero__head">
+              <div>
+                <div class="dash-eyebrow">MULAI DI SINI</div>
+                <h2>Halo, <span>${Inti.esc(pelaku())}</span></h2>
+                <p>Lengkapi data warung agar dasbor bisa menampilkan ringkasan usaha.</p>
+              </div>
+            </div>
+            <div class="dash-hero__body">
+              <div>
+                <div class="dash-hero__label">Langkah pertama</div>
+                <div class="dash-hero__val" style="font-size:clamp(22px,5vw,30px)">Isi data warung</div>
+                <div class="dash-hero__sub">Nama dan alamat dipakai di menu QR pelanggan.</div>
+              </div>
+            </div>
+          </section>
+          <section class="dash-panel">
+            ${Inti.kosong({
+              ikon: 'store', judul: 'Warung belum lengkap',
+              pesan: 'Isi nama, alamat, dan nomor WhatsApp warung untuk mulai mencatat penjualan.',
+              aksi: '<button class="btn btn--pri" data-pindah="warung">Isi Data Warung</button>',
+            })}
+          </section>
+        </div>`;
+      Inti.qa('[data-pindah]', root).forEach((b) =>
+        b.addEventListener('click', () => pindah(b.dataset.pindah))
+      );
+      return;
+    }
+
+    const daftar = catatan();
+    const r = Data.ringkas(daftar);
+    const hariIni = Inti.hariIni();
+    const h = cariCatatan(hariIni);
+    const kemarin = cariCatatan(Inti.geserHari(hariIni, -1));
+    const omzetHari = h ? Number(h.omzet) || 0 : 0;
+    const labaHari = h ? omzetHari - (Number(h.pengeluaran) || 0) : 0;
+    const trxHari = h ? Number(h.jumlahTransaksi) || 0 : 0;
+    const bulanIni = hariIni.slice(0, 7);
+    const rb = Data.ringkas(daftar.filter((c) => String(c.tgl).slice(0, 7) === bulanIni));
+    const delta = kemarin && (Number(kemarin.omzet) || 0)
+      ? Math.round(((omzetHari - (Number(kemarin.omzet) || 0)) / (Number(kemarin.omzet) || 1)) * 100)
+      : null;
+    const trend = delta == null ? '' : delta === 0
+      ? '<span class="dash-trend stabil">▬ stabil</span>'
+      : `<span class="dash-trend ${delta >= 0 ? 'naik' : 'turun'}">${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)}%</span>`;
+    const grafik = Data.perHari(daftar, state.dasborHari).map((x) => ({
+      label: String(Number(x.tgl.slice(8, 10))), nilai: x.omzet, tgl: x.tgl,
+    }));
+    const ww = wawasan();
+    const ut = ringkasUtang();
+    const menu = daftarMenu();
+    const laris = Data.itemTerlaris(daftar, 6);
+    const maksLaris = Math.max(...laris.map((x) => x.jumlah), 1);
+    const jam = new Date().getHours();
+    const salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
+    const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    const warnaDonut = ['var(--amber)', 'var(--leaf)', 'var(--biru)'];
+    const kategori = Data.pengeluaranPerKategori(daftar, bulanIni);
+    const totalKategori = kategori.reduce((s, x) => s + x.jumlah, 0);
+    const potongan = kategori.slice(0, 3).map((x, i) => ({ label: x.kategori, nilai: x.jumlah, warna: warnaDonut[i] }));
+    const sisaKategori = Math.max(0, totalKategori - potongan.reduce((s, x) => s + x.nilai, 0));
+    if (sisaKategori > 0) potongan.push({ label: 'Lainnya', nilai: sisaKategori, warna: 'var(--krem)' });
+    let jalan = 0;
+    const gradienDonut = totalKategori
+      ? potongan.map((x) => {
+          const awal = (jalan / totalKategori) * 100;
+          jalan += x.nilai;
+          const akhir = (jalan / totalKategori) * 100;
+          return `${x.warna} ${awal.toFixed(2)}% ${akhir.toFixed(2)}%`;
+        }).join(',')
+      : 'var(--line) 0 100%';
+
+    let sinkron = false;
+    try { sinkron = !!Sinkron.setelan().alamat; } catch (e) { /* blok sinkron opsional */ }
+    const kartu = ({ ikon, warna = 'amber', label, nilai, sub, kaki = '' }) => `
+      <article class="dash-stat dash-stat--${warna}">
+        <div class="dash-stat__top">
+          <span class="dash-stat__ic">${Inti.ikon(ikon, '', 17)}</span>
+          ${kaki}
+        </div>
+        <div class="dash-stat__val">${nilai}</div>
+        <div class="dash-stat__label">${Inti.esc(label)}</div>
+        <div class="dash-stat__sub">${sub}</div>
+      </article>`;
+
+    root.innerHTML = `
+      <div class="dasbor">
+        <section class="dash-hero">
+          <span class="dash-hero__orb dash-hero__orb--amber"></span>
+          <span class="dash-hero__orb dash-hero__orb--leaf"></span>
+          <div class="dash-hero__head">
+            <div>
+              <div class="dash-eyebrow">DASBOR WARUNG · ${Inti.esc(tanggal)}</div>
+              <h2>${salam}, <span>${Inti.esc(w.nama || 'Warung Anda')}</span></h2>
+              <p>Ringkasan usaha hari ini, langsung dari catatan Anda sendiri.</p>
+            </div>
+            <div class="dash-hero__tools">
+              <button class="dash-chip dash-chip--btn" data-pindah="catat">${Inti.ikon('plus', '', 14)} Catat</button>
+              <button class="dash-chip dash-chip--btn" data-pindah="menu">${Inti.ikon('menu', '', 14)} Menu</button>
+              <button class="dash-chip dash-chip--btn" data-pindah="pesanan">${Inti.ikon('cart', '', 14)} Pesanan</button>
+              <button class="dash-chip dash-chip--btn" data-pindah="kirim">${Inti.ikon('send', '', 14)} Kirim</button>
+            </div>
+          </div>
+          <div class="dash-hero__body">
+            <div>
+              <div class="dash-hero__label">Pendapatan hari ini</div>
+              <div class="dash-hero__val">${Inti.rupiah(omzetHari)}</div>
+              <div class="dash-hero__sub">${Inti.angka(trxHari)} transaksi · ${h ? 'catatan hari ini sudah diisi' : 'belum ada catatan hari ini'}</div>
+            </div>
+            ${trend ? `<div class="dash-hero__trend">${trend}<small>vs kemarin</small></div>` : ''}
+          </div>
+          <div class="dash-hero__meta">
+            <div><span>Bulan ini</span><b>${Inti.rupiah(rb.totalOmzet)}</b></div>
+            <div><span>Laba bulan ini</span><b>${Inti.rupiah(rb.laba)}</b></div>
+            <div><span>Hari tercatat</span><b>${Inti.angka(r.hariTercatat)}</b></div>
+          </div>
+        </section>
+
+        <div class="dash-stats">
+          ${kartu({ ikon: 'wallet', warna: 'amber', label: 'Pendapatan hari ini', nilai: Inti.rupiah(omzetHari), sub: `${Inti.angka(trxHari)} transaksi hari ini`, kaki: '<span class="dash-stat__badge">Hari ini</span>' })}
+          ${kartu({ ikon: 'chart', warna: labaHari < 0 ? 'merah' : 'hijau', label: 'Laba hari ini', nilai: Inti.rupiah(labaHari), sub: 'Pendapatan dikurangi pengeluaran', kaki: '<span class="dash-stat__badge dash-stat__badge--hijau">Hari ini</span>' })}
+          ${kartu({ ikon: 'cart', warna: 'biru', label: 'Transaksi hari ini', nilai: Inti.angka(trxHari), sub: 'Jumlah transaksi tercatat', kaki: '<span class="dash-stat__badge dash-stat__badge--biru">Live</span>' })}
+          ${kartu({ ikon: 'wallet', warna: 'ungu', label: 'Pengeluaran bulan ini', nilai: Inti.rupiah(rb.totalPengeluaran), sub: `${Inti.angka(rb.hariTercatat)} hari tercatat`, kaki: '<span class="dash-stat__badge dash-stat__badge--ungu">Bulan ini</span>' })}
+        </div>
+
+        <div class="dash-grid">
+          <section class="dash-panel dash-panel--wide">
+            <div class="dash-panel__head">
+              <div>
+                <div class="dash-eyebrow">ANALITIK</div>
+                <h3>Tren pendapatan</h3>
+                <p class="dash-panel__sub">Pendapatan warung Anda</p>
+              </div>
+              <div class="seg" id="segDasborHari">
+                <button data-dasbor-hari="7" class="${state.dasborHari === 7 ? 'on' : ''}">7 hari</button>
+                <button data-dasbor-hari="14" class="${state.dasborHari === 14 ? 'on' : ''}">14 hari</button>
+                <button data-dasbor-hari="30" class="${state.dasborHari === 30 ? 'on' : ''}">30 hari</button>
+              </div>
+            </div>
+            <div class="dash-chart">${Inti.grafikArea(grafik, { tinggi: 210 })}</div>
+            <div class="dash-chart__foot">
+              <span>${Inti.angka(r.hariTercatat)} hari tercatat · ${Inti.angka(r.totalTransaksi)} transaksi</span>
+              <span>${trend || 'Belum ada pembanding'}</span>
+            </div>
+          </section>
+
+          <section class="dash-panel dash-panel--side">
+            <div class="dash-panel__head">
+              <div>
+                <div class="dash-eyebrow">KOMPOSISI</div>
+                <h3>Pengeluaran bulan ini</h3>
+                <p class="dash-panel__sub">Per kategori belanja</p>
+              </div>
+            </div>
+            <div class="dash-donut-wrap">
+              <div class="dash-donut" style="background:conic-gradient(${gradienDonut})">
+                <div class="dash-donut__hole">
+                  <b>${totalKategori ? Inti.angka(Math.round(totalKategori / 1000)) + 'rb' : '—'}</b>
+                  <span>pengeluaran</span>
+                </div>
+              </div>
+              <div class="dash-legend">
+                ${potongan.length ? potongan.map((x) => `
+                  <div class="dash-legend__row">
+                    <span class="dash-legend__dot" style="background:${x.warna}"></span>
+                    <span class="dash-legend__nama">${Inti.esc(x.label)}</span>
+                    <b>${totalKategori ? Math.round((x.nilai / totalKategori) * 100) : 0}%</b>
+                  </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada pengeluaran bulan ini.</p>'}
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="dash-mini-grid">
+          <div class="dash-mini"><span>Stok menipis</span><b class="${ww.rendah.length ? 'merah' : 'hijau'}">${Inti.angka(ww.rendah.length)}</b><small>barang perlu dicek</small></div>
+          <div class="dash-mini"><span>Utang</span><b>${Inti.rupiah(ut.utang)}</b><small>belum lunas</small></div>
+          <div class="dash-mini"><span>Piutang</span><b>${Inti.rupiah(ut.piutang)}</b><small>belum dibayar pelanggan</small></div>
+          <div class="dash-mini"><span>Menu terdaftar</span><b>${Inti.angka(menu.length)}</b><small>siap dijual</small></div>
+        </div>
+
+        <section class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
+              <div class="dash-eyebrow">PRODUK</div>
+              <h3>Menu terlaris</h3>
+            </div>
+            <button class="dash-chip dash-chip--btn" data-pindah="menu">${Inti.ikon('menu', '', 14)} Kelola menu</button>
+          </div>
+          <div class="dash-list">
+            ${laris.length ? laris.map((x, i) => `
+              <div class="dash-row">
+                <span class="dash-row__rank">${String(i + 1).padStart(2, '0')}</span>
+                <span class="dash-row__label">${Inti.esc(x.nama)}</span>
+                <span class="dash-row__meter"><i style="width:${Math.max(4, Math.round((x.jumlah / maksLaris) * 100))}%"></i></span>
+                <span class="dash-row__val"><b>${Inti.angka(x.jumlah)}</b><small>terjual</small></span>
+              </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada rincian barang. Catat penjualan lewat kasir cepat atau isi rincian barang.</p>'}
+          </div>
+        </section>
+
+        <section class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
+              <div class="dash-eyebrow">SARAN</div>
+              <h3>Saran hari ini</h3>
+            </div>
+            <span class="pill">${ww.saran.length} catatan</span>
+          </div>
+          <div class="dash-feed">
+            ${ww.saran.map((x) => `
+              <div class="dash-feed__item">
+                <span class="dash-feed__dot"></span>
+                <div class="dash-feed__isi"><p>${Inti.ikon(x.ikon, '', 14)} ${Inti.esc(x.teks)}</p></div>
+              </div>`).join('')}
+          </div>
+        </section>
+
+        <section class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
+              <div class="dash-eyebrow">SISTEM</div>
+              <h3>Status aplikasi</h3>
+            </div>
+            <span class="badge badge--hijau"><span class="dot"></span> Lokal</span>
+          </div>
+          <div class="dash-mini-grid">
+            <div class="dash-mini"><span>Penyimpanan</span><b class="hijau">Di HP ini</b><small>tanpa server wajib</small></div>
+            <div class="dash-mini"><span>Sinkron otomatis</span><b class="${sinkron ? 'hijau' : ''}">${sinkron ? 'Aktif' : 'Belum diatur'}</b><small>opsional ke pengelola</small></div>
+            <div class="dash-mini"><span>Cadangan</span><b>${S.adaCadangan() ? 'Tersedia' : 'Belum ada'}</b><small>dari tab Warung</small></div>
+            <div class="dash-mini"><span>Versi data</span><b>v${Inti.angka((db().meta || {}).versi || 4)}</b><small>${Inti.angka(daftarPelanggan().length)} pelanggan</small></div>
+          </div>
+        </section>
+      </div>
+    `;
+
+    Inti.qa('[data-pindah]', root).forEach((b) =>
+      b.addEventListener('click', () => pindah(b.dataset.pindah))
+    );
+    Inti.qa('[data-dasbor-hari]', root).forEach((b) =>
+      b.addEventListener('click', () => { state.dasborHari = Number(b.dataset.dasborHari); render(); })
+    );
   };
 
   const renderSinkron = (root) => {
@@ -2549,7 +2804,7 @@
   };
 
   const pindah = (tab) => {
-    state.tab = TAB.some((t) => t.id === tab) ? tab : 'catat';
+    state.tab = TAB.some((t) => t.id === tab) ? tab : 'dasbor';
     if (state.tab === 'catat' && !state.draf) { muatDraf(state.tgl); state.draf._tgl = state.tgl; }
     render();
   };
@@ -2562,7 +2817,8 @@
     const view = Inti.q('#view');
     view.innerHTML = '';
     try {
-      if (t.id === 'catat') renderCatat(view);
+      if (t.id === 'dasbor') renderDasbor(view);
+      else if (t.id === 'catat') renderCatat(view);
       else if (t.id === 'pesanan') renderPesanan(view);
       else if (t.id === 'menu') renderMenu(view);
       else if (t.id === 'riwayat') renderRiwayat(view);
@@ -2586,6 +2842,7 @@
       judul: 'Cara pakai aplikasi ini',
       isi: `
         <ol class="aturan">
+          <li><b>Dasbor</b> — lihat ringkasan omzet, laba, tren, dan saran hari ini.</li>
           <li><b>Catat</b> — isi pendapatan, pengeluaran, dan jumlah transaksi tiap hari.</li>
           <li><b>Riwayat</b> — lihat rekap dan barang terlaris Anda.</li>
           <li><b>Kirim</b> — unduh berkas laporan lalu kirim ke pengelola lewat WhatsApp.</li>

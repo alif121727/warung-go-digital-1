@@ -174,6 +174,15 @@ wajib diungkapkan sebagai pengumpulan data otomatis.
 
 ## 6. Catatan rilis
 
+### Versi 1.4.5 (versionCode 10405)
+
+- Dasbor baru di aplikasi Pemilik: omzet dan laba hari ini, tren pendapatan
+  7/14/30 hari, donat pengeluaran, menu terlaris, saran usaha, serta status
+  penyimpanan/sinkron/cadangan.
+- Dasbor Panel Pengelola diperbarui: kartu analitik, grafik area, donat
+  kontribusi omzet, peringkat mitra, dan log aktivitas.
+- Tema gelap dengan aksen amber, hijau, dan krem tetap dipertahankan.
+
 ### Versi 1.4.4 (versionCode 10404)
 - Login diperkuat: hash PBKDF2 310.000 putaran, pembatasan percobaan,
   sesi terikat akun, dan verifikasi token Google.

@@ -184,11 +184,33 @@
     const mitra = semua();
     if (!mitra.length) {
       root.innerHTML = `
-        <div class="card"><div class="card__body">${Inti.kosong({
-          ikon: 'upload', judul: 'Belum ada laporan masuk',
-          pesan: 'Minta pemilik warung mengirim laporan dari aplikasi mereka, lalu impor berkasnya di sini.',
-          aksi: '<button class="btn btn--pri" data-pindah="impor">Impor Laporan Pemilik</button>',
-        })}</div></div>`;
+        <div class="dasbor">
+          <section class="dash-hero">
+            <span class="dash-hero__orb dash-hero__orb--amber"></span>
+            <span class="dash-hero__orb dash-hero__orb--leaf"></span>
+            <div class="dash-hero__head">
+              <div>
+                <div class="dash-eyebrow">MULAI DI SINI</div>
+                <h2>Halo, <span>${Inti.esc(pelaku())}</span></h2>
+                <p>Dasbor akan terisi setelah laporan pertama dari mitra masuk.</p>
+              </div>
+            </div>
+            <div class="dash-hero__body">
+              <div>
+                <div class="dash-hero__label">Langkah pertama</div>
+                <div class="dash-hero__val" style="font-size:clamp(22px,5vw,30px)">Impor laporan</div>
+                <div class="dash-hero__sub">Minta pemilik mengirim berkas laporan, lalu impor di sini.</div>
+              </div>
+            </div>
+          </section>
+          <section class="dash-panel card">
+            ${Inti.kosong({
+              ikon: 'upload', judul: 'Belum ada laporan masuk',
+              pesan: 'Minta pemilik warung mengirim laporan dari aplikasi mereka, lalu impor berkasnya di sini.',
+              aksi: '<button class="btn btn--pri" data-pindah="impor">Impor Laporan Pemilik</button>',
+            })}
+          </section>
+        </div>`;
       Inti.qa('[data-pindah]', root).forEach((b) =>
         b.addEventListener('click', () => pindah(b.dataset.pindah))
       );
@@ -198,68 +220,205 @@
     const r = rekapGabungan();
     const grafik = grafikGabungan(state.periode);
     const peringkat = peringkatMitra();
+    const belum = Math.max(0, r.jumlahMitra - r.adaHariIni);
+    const totalCatatan = mitra.reduce((s, m) => s + (m.catatan || []).length, 0);
+    const rata = r.jumlahMitra ? Math.round(r.omzetTotal / r.jumlahMitra) : 0;
+    const aktifHariIni = peringkat.filter((m) => m.adaHariIni).length;
+    const separuh = Math.max(1, Math.floor(grafik.length / 2));
+    const jumlah = (arr) => arr.reduce((s, x) => s + (Number(x.nilai) || 0), 0);
+    const kini = jumlah(grafik.slice(-separuh));
+    const lalu = jumlah(grafik.slice(0, -separuh));
+    const delta = lalu ? Math.round(((kini - lalu) / lalu) * 100) : null;
+    const bulanIni = Inti.hariIni().slice(0, 7);
+    const [tahunIni, angkaBulan] = bulanIni.split('-').map(Number);
+    const laluDate = new Date(tahunIni, angkaBulan - 2, 1);
+    const bulanLalu = `${laluDate.getFullYear()}-${String(laluDate.getMonth() + 1).padStart(2, '0')}`;
+    const omzetBulanLalu = r.semuaCatatan
+      .filter((c) => String(c.tgl).slice(0, 7) === bulanLalu)
+      .reduce((s, c) => s + (Number(c.omzet) || 0), 0);
+    const deltaBulan = omzetBulanLalu ? Math.round(((r.omzetBulanIni - omzetBulanLalu) / omzetBulanLalu) * 100) : null;
+    const trendHTML = (d) => d == null ? '' : d === 0
+      ? '<span class="dash-trend stabil">▬ stabil</span>'
+      : `<span class="dash-trend ${d >= 0 ? 'naik' : 'turun'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d)}%</span>`;
+    const trend = trendHTML(delta);
+    const trendBulan = trendHTML(deltaBulan);
+    const jam = new Date().getHours();
+    const salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
+    const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    const kartu = ({ ikon, warna = 'amber', label, nilai, sub, kaki = '' }) => `
+      <article class="dash-stat dash-stat--${warna}">
+        <div class="dash-stat__top">
+          <span class="dash-stat__ic">${Inti.ikon(ikon, '', 17)}</span>
+          ${kaki}
+        </div>
+        <div class="dash-stat__val">${nilai}</div>
+        <div class="dash-stat__label">${Inti.esc(label)}</div>
+        <div class="dash-stat__sub">${sub}</div>
+      </article>`;
+
+    const warnaDonut = ['var(--amber)', 'var(--leaf)', 'var(--biru)'];
+    const top = peringkat.slice(0, 3);
+    const totalTop = top.reduce((s, m) => s + m.ringkas.totalOmzet, 0);
+    const potongan = top
+      .map((m, i) => ({ label: m.warung.nama, nilai: m.ringkas.totalOmzet, warna: warnaDonut[i] }))
+      .filter((x) => x.nilai > 0);
+    const sisa = Math.max(0, r.omzetTotal - totalTop);
+    if (sisa > 0) potongan.push({ label: 'Mitra lainnya', nilai: sisa, warna: 'var(--krem)' });
+    const totalDonut = potongan.reduce((s, x) => s + x.nilai, 0);
+    let jalan = 0;
+    const gradienDonut = totalDonut
+      ? potongan.map((x) => {
+          const awal = (jalan / totalDonut) * 100;
+          jalan += x.nilai;
+          const akhir = (jalan / totalDonut) * 100;
+          return `${x.warna} ${awal.toFixed(2)}% ${akhir.toFixed(2)}%`;
+        }).join(',')
+      : 'var(--line) 0 100%';
+
+    const maksPeringkat = Math.max(...peringkat.map((m) => m.ringkas.totalOmzet), 1);
+    const audit = (db().audit || []).slice(0, 6);
 
     root.innerHTML = `
-      <div class="hero">
-        <div class="hero__label">Pendapatan hari ini (semua mitra)</div>
-        <div class="hero__val">${Inti.rupiah(r.omzetHariIni)}</div>
-        <div class="hero__sub">${r.adaHariIni} dari ${r.jumlahMitra} mitra sudah mengirim · ${Inti.angka(r.trxHariIni)} transaksi</div>
-        <div class="hero__baris">
-          <div><div class="hero__k">Bulan ini</div><div class="hero__v">${Inti.rupiah(r.omzetBulanIni)}</div></div>
-          <div><div class="hero__k">Total</div><div class="hero__v">${Inti.rupiah(r.omzetTotal)}</div></div>
-        </div>
-      </div>
-
-      <div class="grid grid--2" style="margin-bottom:15px">
-        ${Inti.kartuStat({ ikon: 'store', warna: 'amber', label: 'Mitra terdaftar', nilai: Inti.angka(r.jumlahMitra), sub: 'Warung aktif' })}
-        ${Inti.kartuStat({ ikon: 'clock', warna: r.jumlahMitra - r.adaHariIni > 0 ? 'merah' : 'hijau', label: 'Belum kirim hari ini', nilai: Inti.angka(r.jumlahMitra - r.adaHariIni), sub: 'Perlu diingatkan' })}
-      </div>
-
-      <div class="card">
-        <div class="card__head">
-          <h3>Tren pendapatan gabungan</h3>
-          <div class="card__spacer"></div>
-          <div class="seg" id="segPeriode">
-            <button data-p="7" class="${state.periode === 7 ? 'on' : ''}">7 hari</button>
-            <button data-p="14" class="${state.periode === 14 ? 'on' : ''}">14 hari</button>
-            <button data-p="30" class="${state.periode === 30 ? 'on' : ''}">30 hari</button>
+      <div class="dasbor">
+        <section class="dash-hero">
+          <span class="dash-hero__orb dash-hero__orb--amber"></span>
+          <span class="dash-hero__orb dash-hero__orb--leaf"></span>
+          <div class="dash-hero__head">
+            <div>
+              <div class="dash-eyebrow">RINGKASAN HARI INI · ${Inti.esc(tanggal)}</div>
+              <h2>${salam}, <span>${Inti.esc(pelaku())}</span></h2>
+              <p>Pantau pendapatan, mitra, dan aktivitas warung dari satu tempat.</p>
+            </div>
+            <div class="dash-hero__tools">
+              <span class="dash-chip">${Inti.ikon('clock', '', 14)} ${state.periode} hari</span>
+              <button class="dash-chip dash-chip--btn" id="dashEkspor">${Inti.ikon('download', '', 14)} Ekspor</button>
+            </div>
           </div>
-        </div>
-        <div class="card__body">
-          ${Inti.grafikBatang(grafik, { tinggi: 150, format: (n) => Inti.angka(n / 1000) + 'rb' })}
-        </div>
-      </div>
+          <div class="dash-hero__body">
+            <div>
+              <div class="dash-hero__label">Pendapatan hari ini</div>
+              <div class="dash-hero__val">${Inti.rupiah(r.omzetHariIni)}</div>
+              <div class="dash-hero__sub">${Inti.angka(r.adaHariIni)} dari ${Inti.angka(r.jumlahMitra)} mitra sudah mengirim · ${Inti.angka(r.trxHariIni)} transaksi</div>
+            </div>
+            ${trend ? `<div class="dash-hero__trend">${trend}<small>vs paruh awal</small></div>` : ''}
+          </div>
+          <div class="dash-hero__meta">
+            <div><span>Bulan ini</span><b>${Inti.rupiah(r.omzetBulanIni)}</b></div>
+            <div><span>Total</span><b>${Inti.rupiah(r.omzetTotal)}</b></div>
+            <div><span>Hari tercatat</span><b>${Inti.angka(totalCatatan)}</b></div>
+          </div>
+        </section>
 
-      <div class="sect"><h2>Warung teratas</h2></div>
-      <div class="card">
-        <div class="tablewrap">
-          <table class="tbl">
-            <thead><tr><th>Warung</th><th class="num">Hari ini</th><th class="num">Total</th></tr></thead>
-            <tbody>
-              ${peringkat.slice(0, 8).map((m) => `
-                <tr class="clickable" data-mitra="${Inti.esc(m.warung.id)}">
-                  <td>${Inti.avatar(m.warung.nama, m.warung.alamat || 'Tanpa lokasi')}</td>
-                  <td class="num">${m.adaHariIni ? Inti.rupiah(m.omzetHariIni) : '<span class="dim">belum kirim</span>'}</td>
-                  <td class="num">${Inti.rupiah(m.ringkas.totalOmzet)}</td>
-                </tr>`).join('')}
-            </tbody>
-          </table>
+        <div class="dash-stats">
+          ${kartu({ ikon: 'wallet', warna: 'amber', label: 'Pendapatan hari ini', nilai: Inti.rupiah(r.omzetHariIni), sub: `${Inti.angka(r.trxHariIni)} transaksi hari ini`, kaki: `<span class="dash-stat__badge">Hari ini</span>` })}
+          ${kartu({ ikon: 'chart', warna: 'hijau', label: 'Pendapatan bulan ini', nilai: Inti.rupiah(r.omzetBulanIni), sub: 'Akumulasi laporan bulan berjalan', kaki: trendBulan || '<span class="dash-stat__badge dash-stat__badge--hijau">Bulan ini</span>' })}
+          ${kartu({ ikon: 'cart', warna: 'biru', label: 'Transaksi hari ini', nilai: Inti.angka(r.trxHariIni), sub: 'Dari seluruh mitra yang mengirim', kaki: `<span class="dash-stat__badge dash-stat__badge--biru">Live</span>` })}
+          ${kartu({ ikon: 'store', warna: 'ungu', label: 'Mitra terdaftar', nilai: Inti.angka(r.jumlahMitra), sub: `${Inti.angka(aktifHariIni)} aktif hari ini`, kaki: `<span class="dash-stat__badge dash-stat__badge--merah">${Inti.angka(belum)} belum kirim</span>` })}
         </div>
-      </div>
 
-      <div class="card">
-        <div class="card__head"><h3>Log aktivitas pengelola</h3><div class="card__spacer"></div><span class="pill">${(db().audit || []).length}</span></div>
-        <div class="card__body">
-          ${(db().audit || []).length ? (db().audit || []).slice(0, 10).map((x) => `<div class="kv">
-            <span class="kv__k">${Inti.esc(x.aksi)}<div class="dim" style="font-size:11.5px">${Inti.esc(x.detail || '')}${x.oleh ? ' · ' + Inti.esc(x.oleh) : ''}</div></span>
-            <span class="kv__v dim kecil" style="white-space:nowrap">${new Date(x.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
-          </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada aktivitas. Impor dan hapus mitra akan tercatat di sini.</p>'}
-          <p class="dim kecil" style="margin:9px 0 0">Log lokal panel pengelola. Bukan log server; siapa pun yang memegang perangkat dapat membacanya.</p>
+        <div class="dash-grid">
+          <section class="dash-panel dash-panel--wide">
+            <div class="dash-panel__head">
+              <div>
+                <div class="dash-eyebrow">ANALITIK</div>
+                <h3>Tren pendapatan</h3>
+                <p class="dash-panel__sub">Pendapatan gabungan semua mitra</p>
+              </div>
+              <div class="seg" id="segPeriode">
+                <button data-p="7" class="${state.periode === 7 ? 'on' : ''}">7 hari</button>
+                <button data-p="14" class="${state.periode === 14 ? 'on' : ''}">14 hari</button>
+                <button data-p="30" class="${state.periode === 30 ? 'on' : ''}">30 hari</button>
+              </div>
+            </div>
+            <div class="dash-chart">
+              ${Inti.grafikArea(grafik, { tinggi: 210 })}
+            </div>
+            <div class="dash-chart__foot">
+              <span>${peringkat.length} mitra · ${Inti.angka(totalCatatan)} hari tercatat</span>
+              <span>${trend || 'Belum ada pembanding'}</span>
+            </div>
+          </section>
+
+          <section class="dash-panel dash-panel--side">
+            <div class="dash-panel__head">
+              <div>
+                <div class="dash-eyebrow">KOMPOSISI</div>
+                <h3>Kontribusi omzet</h3>
+                <p class="dash-panel__sub">Tiga mitra teratas</p>
+              </div>
+            </div>
+            <div class="dash-donut-wrap">
+              <div class="dash-donut" style="background:conic-gradient(${gradienDonut})">
+                <div class="dash-donut__hole">
+                  <b>${totalDonut ? Inti.angka(Math.round(totalDonut / 1000)) + 'rb' : '—'}</b>
+                  <span>total omzet</span>
+                </div>
+              </div>
+              <div class="dash-legend">
+                ${potongan.length ? potongan.map((x) => `
+                  <div class="dash-legend__row">
+                    <span class="dash-legend__dot" style="background:${x.warna}"></span>
+                    <span class="dash-legend__nama">${Inti.esc(x.label)}</span>
+                    <b>${totalDonut ? Math.round((x.nilai / totalDonut) * 100) : 0}%</b>
+                  </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada omzet untuk dibandingkan.</p>'}
+              </div>
+            </div>
+          </section>
         </div>
+
+        <div class="dash-mini-grid">
+          <div class="dash-mini"><span>Belum kirim hari ini</span><b class="${belum ? 'merah' : 'hijau'}">${Inti.angka(belum)}</b><small>mitra perlu diingatkan</small></div>
+          <div class="dash-mini"><span>Rata-rata per mitra</span><b>${Inti.rupiah(rata)}</b><small>dari total pendapatan</small></div>
+          <div class="dash-mini"><span>Hari tercatat</span><b>${Inti.angka(totalCatatan)}</b><small>seluruh laporan masuk</small></div>
+          <div class="dash-mini"><span>Mitra aktif hari ini</span><b class="hijau">${Inti.angka(aktifHariIni)}</b><small>dari ${Inti.angka(r.jumlahMitra)} mitra</small></div>
+        </div>
+
+        <section class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
+              <div class="dash-eyebrow">PERINGKAT</div>
+              <h3>Warung teratas</h3>
+            </div>
+            <span class="pill">${peringkat.length} mitra</span>
+          </div>
+          <div class="dash-list">
+            ${peringkat.slice(0, 6).map((m, i) => `
+              <button class="dash-row" data-mitra="${Inti.esc(m.warung.id)}">
+                <span class="dash-row__rank">${String(i + 1).padStart(2, '0')}</span>
+                ${Inti.avatar(m.warung.nama, m.warung.alamat || 'Tanpa lokasi')}
+                <span class="dash-row__meter"><i style="width:${Math.max(4, Math.round((m.ringkas.totalOmzet / maksPeringkat) * 100))}%"></i></span>
+                <span class="dash-row__val"><b>${Inti.rupiah(m.ringkas.totalOmzet)}</b><small>${m.adaHariIni ? 'kirim hari ini' : 'belum kirim'}</small></span>
+              </button>`).join('')}
+          </div>
+        </section>
+
+        <section class="dash-panel">
+          <div class="dash-panel__head">
+            <div>
+              <div class="dash-eyebrow">AKTIVITAS</div>
+              <h3>Log aktivitas pengelola</h3>
+            </div>
+            <span class="pill">${(db().audit || []).length}</span>
+          </div>
+          <div class="dash-feed">
+            ${audit.length ? audit.map((x) => `
+              <div class="dash-feed__item">
+                <span class="dash-feed__dot"></span>
+                <div class="dash-feed__isi">
+                  <b>${Inti.esc(x.aksi)}</b>
+                  <p>${Inti.esc(x.detail || '')}${x.oleh ? ' · ' + Inti.esc(x.oleh) : ''}</p>
+                </div>
+                <time>${new Date(x.waktu).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time>
+              </div>`).join('') : '<p class="dim kecil" style="margin:0">Belum ada aktivitas. Impor dan hapus mitra akan tercatat di sini.</p>'}
+            <p class="dim kecil" style="margin:9px 0 0">Log lokal panel pengelola. Bukan log server; siapa pun yang memegang perangkat dapat membacanya.</p>
+          </div>
+        </section>
       </div>
     `;
-    Inti.tabelResponsif(root);
 
+    const ekspor = Inti.q('#dashEkspor', root);
+    if (ekspor) ekspor.addEventListener('click', eksporRekapMitra);
     Inti.qa('#segPeriode button', root).forEach((b) =>
       b.addEventListener('click', () => { state.periode = Number(b.dataset.p); render(); })
     );

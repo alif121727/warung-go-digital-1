@@ -103,11 +103,11 @@ with sync_playwright() as p:
     pg.evaluate("()=>{document.querySelectorAll('.tabbar__item')[3].click()}")
     pg.wait_for_timeout(400)
     aktif = pg.evaluate("()=>document.querySelector('.tabbar__item.on').dataset.tab")
-    cek("prasyarat: tab bukan tab pertama", aktif != "catat", aktif)
+    cek("prasyarat: tab bukan tab pertama", aktif != "dasbor", aktif)
     pg.evaluate("()=>window.__catatan.backButton({ canGoBack: false })")
     pg.wait_for_timeout(400)
     cek("kembali: berpindah ke tab pertama",
-        pg.evaluate("()=>document.querySelector('.tabbar__item.on').dataset.tab") == "catat")
+        pg.evaluate("()=>document.querySelector('.tabbar__item.on').dataset.tab") == "dasbor")
     cek("kembali: belum keluar dari aplikasi",
         pg.evaluate("()=>window.__catatan.keluar") == 0)
 
