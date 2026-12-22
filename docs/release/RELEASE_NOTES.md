@@ -152,3 +152,21 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
 - Cache service worker **wgd-v39**.
 - **Masih BLOCKED:** akun lintas perangkat dan pemulihan kata sandi lewat
   surel. Keduanya butuh backend akun/layanan surel; jangan diklaim selesai.
+
+
+## 19. Rilis 1.4.5 — dasbor analitik Pemilik & Pengelola (2026-12-18)
+
+- Aplikasi Pemilik mendapat tab **Dasbor**: omzet/laba hari ini, tren
+  pendapatan 7/14/30 hari, donat pengeluaran per kategori, menu terlaris,
+  saran berbasis aturan, serta status penyimpanan/sinkron/cadangan.
+- Dasbor Pengelola (tab Ringkasan) memakai kartu kaca, grafik area halus,
+  donat kontribusi omzet, peringkat mitra, dan feed aktivitas.
+- Tema gelap dan palet hitam-hijau-amber-krem tetap dipakai; kotak QR tetap
+  putih agar dapat dipindai.
+- Tab bawah Pemilik menjadi 8 (Dasbor, Catat, Pesanan, Menu, Riwayat, Kirim,
+  Warung, Sinkron); tab Catat dan kasir tidak dihapus.
+- APK `v1.4.5`: **4.773.762 byte (4,55 MB)**, SHA-256
+  `3bb8e7f4825506d5acf9cda8f87ba5b8b81403acf01ca1a2df180f6989ebfb9b`.
+- IPA `ios-v1.4.5`: **1.082.045 byte (1,03 MB)**, SHA-256
+  `c3957293c4229cdd157a03bb7b71feeab5199e0d736f47d2fd646e0d419200cd`.
+- Cache service worker **wgd-v47**.
