@@ -217,3 +217,60 @@ if (keAtas) {
     window.scrollTo({ top: 0, behavior: kurangi ? "auto" : "smooth" });
   });
 }
+
+/* ── Pencarian & sidebar situs (desktop) ───────────────── */
+const cariSitus = document.getElementById("cariSitus");
+const hasilSitus = document.getElementById("hasilSitus");
+const navSitus = [...document.querySelectorAll(".situs-side__nav a")];
+
+if (cariSitus && hasilSitus && navSitus.length) {
+  const tutupHasil = () => { hasilSitus.hidden = true; hasilSitus.innerHTML = ""; };
+
+  cariSitus.addEventListener("input", () => {
+    const q = cariSitus.value.trim().toLowerCase();
+    if (!q) return tutupHasil();
+    const cocok = navSitus.filter((a) => a.textContent.toLowerCase().includes(q)).slice(0, 6);
+    hasilSitus.innerHTML = cocok.length
+      ? cocok.map((a) => {
+          const label = a.querySelector("span:last-child")?.textContent || a.textContent;
+          return `<a href="${a.getAttribute("href")}"><span>${label.slice(0, 1)}</span>${label}</a>`;
+        }).join("")
+      : `<div style="padding:9px;font-size:12px;color:#6b7d73">Bagian tidak ditemukan.</div>`;
+    hasilSitus.hidden = false;
+  });
+
+  cariSitus.addEventListener("focus", () => {
+    if (cariSitus.value.trim()) cariSitus.dispatchEvent(new Event("input"));
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".topbar__cari")) tutupHasil();
+  });
+  hasilSitus.addEventListener("click", (e) => {
+    if (e.target.closest("a")) { cariSitus.value = ""; tutupHasil(); }
+  });
+  cariSitus.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { cariSitus.value = ""; tutupHasil(); cariSitus.blur(); }
+  });
+
+  const bagian = navSitus
+    .map((a) => {
+      const id = a.getAttribute("href").slice(1);
+      const el = document.getElementById(id);
+      return el ? { a, el } : null;
+    })
+    .filter(Boolean);
+  let minta = false;
+  const tandai = () => {
+    minta = false;
+    let aktif = bagian[0];
+    for (const b of bagian) {
+      const r = b.el.getBoundingClientRect();
+      if (r.top <= 150 && r.bottom > 150) aktif = b;
+    }
+    navSitus.forEach((a) => a.classList.toggle("on", a === aktif.a));
+  };
+  window.addEventListener("scroll", () => {
+    if (!minta) { minta = true; requestAnimationFrame(tandai); }
+  }, { passive: true });
+  tandai();
+}

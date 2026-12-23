@@ -124,6 +124,34 @@ with sync_playwright() as p:
              return i.getBoundingClientRect().width > 40;}"""
     )
     cek("maskot tampil di desktop", tampil, "lebar <= 40px")
+
+    # ── Kerangka dasbor: sidebar, pencarian, kartu dasbor ──
+    rangka = pg.evaluate(
+        """()=>({
+             side: getComputedStyle(document.querySelector('.situs-side')).display,
+             cari: getComputedStyle(document.querySelector('.topbar__cari')).display,
+             logo: getComputedStyle(document.querySelector('.topbar .logo')).display,
+             nav: document.querySelectorAll('.situs-side__nav a').length,
+             dasbor: !!document.querySelector('.dashmock__side'),
+             kartu: !!document.querySelector('.glowcard .glowcard__banner'),
+             metrik: document.querySelectorAll('.dashmock__metric').length
+           })"""
+    )
+    cek("sidebar desktop tampil", rangka["side"] == "flex", rangka["side"])
+    cek("pencarian topbar tampil", rangka["cari"] == "flex", rangka["cari"])
+    cek("logo topbar disembunyikan di desktop", rangka["logo"] == "none", rangka["logo"])
+    cek("sidebar punya 10 tautan", rangka["nav"] == 10, str(rangka["nav"]))
+    cek("kartu hero berupa dasbor", rangka["dasbor"] and rangka["kartu"], str(rangka))
+    cek("kartu dasbor punya 3 metrik", rangka["metrik"] == 3, str(rangka["metrik"]))
+
+    pg.fill("#cariSitus", "paket")
+    pg.wait_for_timeout(250)
+    cari = pg.evaluate(
+        """()=>({tampil:!document.getElementById('hasilSitus').hidden,
+                 hasil:document.querySelectorAll('#hasilSitus a').length})"""
+    )
+    cek("pencarian situs menampilkan hasil", cari["tampil"] and cari["hasil"] >= 1, str(cari))
+    pg.fill("#cariSitus", "")
     pg.close()
 
     # ── Halaman unduh ──────────────────────────────────────

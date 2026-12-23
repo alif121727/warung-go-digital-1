@@ -2555,6 +2555,7 @@
 
     root.innerHTML = `
       <div class="dasbor">
+        ${htmlPanduan()}
         <section class="dash-hero">
           <span class="dash-hero__orb dash-hero__orb--amber"></span>
           <span class="dash-hero__orb dash-hero__orb--leaf"></span>

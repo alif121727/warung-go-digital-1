@@ -100,7 +100,30 @@ Rp 22.000) adalah contoh daftar menu warung, **bukan** harga layanan — jangan 
 
 ## Desain
 
-Arah: hero gelap atmosferik → isi terang krem, berselang-seling terang/gelap.
+Arah: **situs publik mengikuti panel admin acuan video** — sidebar kiri gelap,
+bilah atas gelap dengan pencarian, kanvas putih-hijau, kartu kaca, dan kartu
+dasbor di hero. Hanya sidebar dan footer yang tetap gelap; isi situs terang.
+
+- **Kerangka dasbor di landing** (≥1080px): `.situs-side` (sidebar 252px,
+  10 tautan, akun, CTA), `#cariSitus` + `#hasilSitus` di bilah atas, dan
+  `body { padding-left: 252px }`. Di bawah 1080px sidebar dan pencarian
+  disembunyikan; topbar lama (logo + burger + panel menu) tetap dipakai.
+  Jangan menampilkan sidebar di HP: ruangnya habis untuk isi.
+- **Kartu hero = jendela dasbor**, bukan ponsel: `.glowcard` berisi
+  `.dashmock__side` (sidebar mini), `.dashmock__main`, metrik, dan grafik SVG.
+  Kelas lama `.glowcard__banner`, `.glowcard__items`, `.glowcard__head`,
+  `.glowcard__foot` dipertahankan karena `animasi.js` memakai kelas itu untuk
+  kedalaman 3D. Jangan mengganti nama kelasnya tanpa memperbarui uji.
+- **`#inovasi`, `#maskot`, `#target` memakai `.sec--dark`**, tetapi di landing
+  di-override menjadi kanvas terang di akhir `styles.css`. Yang tetap gelap
+  hanya sidebar, footer, dan kartu "Warung Go" di `#aplikasi` (aksen).
+- **`cerita.css` dimuat SETELAH `styles.css`.** Aturan tema terang cerita
+  harus ditulis di `bersama/cerita.css`; menaruhnya di `styles.css` akan kalah
+  oleh aturan gelap di `cerita.css` (pernah terjadi: teks putih di latar putih).
+- Pencarian sidebar memakai `#cariSitus` + `#hasilSitus` di `app.js`; tautan
+  aktif ditandai dari posisi `getBoundingClientRect()` tiap bagian. Jangan
+  kembali memakai `offsetTop` — bagian cerita yang lengket membuat offset-nya
+  menunjuk ke bagian yang salah.
 
 - Font: **Bricolage Grotesque** (display), **Instrument Serif** (aksen italic),
   **JetBrains Mono** (label). Disajikan dari `font/` sendiri (lihat bagian
@@ -711,8 +734,9 @@ percobaan, peran Pemilik & Pengelola terpisah, dan keadaan tanpa
 Temuan lengkap ada di `docs/audit/AUTH_AUDIT.md`.
 
 **Landing page + halaman unduh** — jalankan `python3 uji/uji-landing.py`
-(server di `http://localhost:12000/warung-go-digital/`). Mencakup anti-geser
-samping 9 lebar, maskot termuat, tautan unduh tepat, dan QR terdekode.
+(**55 uji**; server di `http://localhost:12000/warung-go-digital/`). Mencakup
+anti-geser samping 9 lebar, maskot termuat, tautan unduh tepat, QR terdekode,
+sidebar desktop, pencarian situs, dan kartu dasbor di hero.
 
 **Lapisan gerak** — jalankan `python3 uji/uji-animasi.py`. Menjaga sepuluh
 aturan di atas: halaman terbaca tanpa JavaScript, kurangi-gerak tidak

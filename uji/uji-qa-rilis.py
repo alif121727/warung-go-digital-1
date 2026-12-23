@@ -139,12 +139,20 @@ with sync_playwright() as p:
     pg.screenshot(path=os.path.join(GAMBAR, "pemilik-panduan.png"))
 
     tab = ["catat", "pesanan", "menu", "riwayat", "kirim", "warung", "sinkron"]
+
+    def pilih_tab(t):
+        # Di layar lebar tabbar bawah disembunyikan; sidebar memakai data-side-tab.
+        if pg.locator(f'[data-side-tab="{t}"]').is_visible():
+            pg.click(f'[data-side-tab="{t}"]')
+        else:
+            pg.click(f'[data-tab="{t}"]')
+
     for t in tab:
-        pg.click(f'[data-tab="{t}"]')
+        pilih_tab(t)
         pg.wait_for_timeout(450)
         cek(f"pemilik: tab {t} terbuka", pg.locator("#view").count() == 1)
 
-    pg.click('[data-tab="riwayat"]')
+    pilih_tab("riwayat")
     pg.wait_for_timeout(700)
     cek("pemilik: kartu laporan mingguan tampil", pg.locator("#kartuMinggu").count() == 1)
     cek("pemilik: minggu ini bertanda", "minggu ini" in

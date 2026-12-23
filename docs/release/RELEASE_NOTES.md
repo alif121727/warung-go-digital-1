@@ -197,3 +197,19 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
 - Cache service worker dinaikkan ke `wgd-v49`.
 - `uji-dasbor.py` diperluas menjadi **53 uji** (sidebar, pencarian, tabbar
   tersembunyi di desktop).
+
+## 22. Tampilan situs publik — kerangka dasbor (2026-12-18)
+
+- Landing `warung-go-digital/index.html` kini memakai kerangka dasbor seperti
+  panel admin acuan: sidebar kiri gelap (10 tautan, akun, CTA), bilah atas gelap
+  dengan pencarian bagian situs, kanvas putih-hijau, dan kartu kaca.
+- Hero memakai jendela dasbor (sidebar mini, metrik, grafik) menggantikan mockup
+  ponsel; metrik mobile tetap tiga kolom.
+- Bagian `#inovasi`, `#maskot`, `#target`, dan `#cerita` mengikuti kanvas terang;
+  yang tetap gelap hanya sidebar, footer, dan kartu aksen "Warung Go".
+- Sidebar dan pencarian hanya muncul >=1080 px. Di bawah itu topbar lama
+  (logo + burger + panel menu) tetap dipakai, tanpa geser samping.
+- Hero ditumpuk pada 1080–1280 px agar dasbor tidak terjepit oleh sidebar.
+- `uji-landing.py` diperluas menjadi **55 uji** (sidebar, pencarian, kartu
+  dasbor). Cache service worker dinaikkan ke `wgd-v50`.
+- APK/IPA tidak berubah pada rilis tampilan ini.

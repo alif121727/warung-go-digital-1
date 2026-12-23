@@ -217,6 +217,36 @@
 
 <a class="skip" href="#layanan">Lewati ke daftar paket</a>
 
+<!-- ── Sidebar desktop (gaya panel admin acuan) ───────────── -->
+<aside class="situs-side" id="situsSide" aria-label="Navigasi situs">
+  <a class="situs-side__brand" href="#top">
+    <span class="situs-side__mark" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l3.5 5.5h-21z"/><path d="M4 9.5v10h16v-10"/><path d="M8.5 19.5V15h7v4.5"/></svg>
+    </span>
+    <span><b>Warung Go</b><small>Digital</small></span>
+  </a>
+  <p class="situs-side__label">Menu</p>
+  <nav class="situs-side__nav">
+    <a class="on" href="#top"><span class="situs-side__ic">⌂</span><span>Beranda</span></a>
+    <a href="#layanan"><span class="situs-side__ic">▤</span><span>Paket</span></a>
+    <a href="#cerita"><span class="situs-side__ic">▶</span><span>Cerita</span></a>
+    <a href="#fitur"><span class="situs-side__ic">✓</span><span>Fitur</span></a>
+    <a href="#cara"><span class="situs-side__ic">↗</span><span>Cara Kerja</span></a>
+    <a href="#maskot"><span class="situs-side__ic">✦</span><span>Maskot</span></a>
+    <a href="#target"><span class="situs-side__ic">◎</span><span>Target</span></a>
+    <a href="#aplikasi"><span class="situs-side__ic">▣</span><span>Aplikasi</span></a>
+    <a href="#unduh-apk"><span class="situs-side__ic">↓</span><span>Unduh APK</span></a>
+    <a href="#kontak"><span class="situs-side__ic">✉</span><span>Kontak</span></a>
+  </nav>
+  <div class="situs-side__bawah">
+    <a class="situs-side__akun" href="pemilik/">
+      <span class="situs-side__avatar">W</span>
+      <span><b>Aplikasi Warung</b><small>Buka panel pemilik</small></span>
+    </a>
+    <a class="btn btn--amber btn--full" href="#kontak">Daftar Mitra</a>
+  </div>
+</aside>
+
 <!-- ── Header ───────────────────────────────────────────── -->
 <header class="topbar" id="topbar">
   <div class="topbar__inner">
@@ -226,6 +256,17 @@
       </span>
       <span class="logo__word">Warung<b>Go</b>Digital</span>
     </a>
+
+    <div class="topbar__situs">
+      <b>Warung Go Digital</b>
+      <small>Etalase digital untuk warung</small>
+    </div>
+
+    <label class="topbar__cari" for="cariSitus">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.2-4.2"/></svg>
+      <input id="cariSitus" type="search" placeholder="Cari bagian situs..." autocomplete="off" aria-label="Cari bagian situs" />
+      <div class="topbar__hasil" id="hasilSitus" hidden></div>
+    </label>
 
     <nav class="menu" aria-label="Navigasi utama">
       <a href="jelajah.html">Jelajahi</a>
@@ -312,22 +353,49 @@
     <div class="hero__visual">
       <img class="hero__maskot" src="ilustrasi/si-qr.svg" alt="" aria-hidden="true" style="left:-6px;bottom:6px" />
       <div class="glowcard fx-hud">
-        <div class="glowcard__head">
-          <span class="glowcard__name">Warung Bu Sari</span>
-          <span class="glowcard__live ax-pulse"><i></i>Buka</span>
-        </div>
-        <div class="glowcard__banner">
-          <small>Menu Digital</small>
-          <b>Pesan lewat WhatsApp</b>
-        </div>
-        <ul class="glowcard__items">
-          <li><span class="swatch swatch--a"></span><b>Nasi Goreng Spesial</b><i>Rp 15.000</i></li>
-          <li><span class="swatch swatch--b"></span><b>Es Teh Manis</b><i>Rp 5.000</i></li>
-          <li><span class="swatch swatch--c"></span><b>Ayam Bakar Madu</b><i>Rp 22.000</i></li>
-        </ul>
-        <div class="glowcard__foot">
-          <span class="tag-wa">Pesan Sekarang</span>
-          <span class="tag-qris">QRIS</span>
+        <aside class="dashmock__side" aria-hidden="true">
+          <div class="dashmock__brand"><span class="dashmock__mark">W</span><b>Warung Go</b></div>
+          <p class="dashmock__label">Menu</p>
+          <span class="dashmock__nav on">Dasbor</span>
+          <span class="dashmock__nav">Catat</span>
+          <span class="dashmock__nav">Pesanan</span>
+          <span class="dashmock__nav">Menu</span>
+          <span class="dashmock__nav">Riwayat</span>
+          <div class="dashmock__sidefoot"><span class="dashmock__avatar">BS</span><span><b>Akun saya</b><small>Pemilik warung</small></span></div>
+        </aside>
+        <div class="dashmock__main">
+          <div class="glowcard__head">
+            <div class="dashmock__title"><b class="glowcard__name">Dasbor Warung</b><small>Ringkasan usaha hari ini</small></div>
+            <span class="glowcard__live ax-pulse"><i></i>Live</span>
+          </div>
+          <div class="glowcard__banner">
+            <div><small>Pendapatan hari ini</small><b>Rp 240.000</b></div>
+            <span class="dashmock__delta">▲ 16%</span>
+          </div>
+          <div class="glowcard__items">
+            <div class="dashmock__metric"><span>Laba</span><b>Rp 182.400</b><i>+12%</i></div>
+            <div class="dashmock__metric"><span>Transaksi</span><b>9</b><i>hari ini</i></div>
+            <div class="dashmock__metric"><span>Pengeluaran</span><b>Rp 1,69 jt</b><i>bulan ini</i></div>
+          </div>
+          <div class="dashmock__chart">
+            <div class="dashmock__chart-head"><b>Tren pendapatan</b><span>14 hari</span></div>
+            <svg viewBox="0 0 400 96" role="img" aria-label="Contoh grafik tren pendapatan warung">
+              <defs>
+                <linearGradient id="heroArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3ba55d" stop-opacity=".34"/>
+                  <stop offset="1" stop-color="#3ba55d" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <g stroke="#d7e8e2" stroke-width="1" stroke-dasharray="3 5">
+                <path d="M0 24H400M0 48H400M0 72H400"/>
+              </g>
+              <path d="M0 70 C30 66 40 42 70 44 S110 66 138 58 S178 22 210 28 S248 66 278 58 S322 20 350 26 S382 40 400 36 V96 H0Z" fill="url(#heroArea)"/>
+              <path d="M0 70 C30 66 40 42 70 44 S110 66 138 58 S178 22 210 28 S248 66 278 58 S322 20 350 26 S382 40 400 36" fill="none" stroke="#23834b" stroke-width="2.4" stroke-linecap="round"/>
+              <circle cx="350" cy="26" r="4" fill="#f5a524" stroke="#fff" stroke-width="2"/>
+            </svg>
+            <div class="dashmock__axis"><span>10</span><span>13</span><span>16</span><span>19</span><span>22</span><span>23</span></div>
+          </div>
+          <div class="glowcard__foot"><span class="tag-wa">QR menu aktif</span><span class="tag-qris">QRIS</span></div>
         </div>
       </div>
 
