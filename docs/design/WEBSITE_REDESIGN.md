@@ -70,7 +70,7 @@ hangat, judul besar, satu CTA, lalu pemilihan yang konkret.
   Pemilik, Pengelola, menu publik, sinkron, APK.
 - Harga paket Rp 10.000 / 45.000 / 90.000, isi paket, dan nomor WhatsApp.
 - Laporan mingguan, panduan 4 langkah, kuitansi/struk, font lokal.
-- Logo, maskot, video cerita/pembuka, dan lapisan gerak `ax-`/`fx-`.
+- Logo, maskot, video cerita, dan lapisan gerak `ax-`/`fx-`.
 - Aturan keamanan: kunci baca tidak menulis, isolasi tenant, status pesanan
   hanya pemilik, `localStorage` bukan sumber kebenaran lintas perangkat.
 

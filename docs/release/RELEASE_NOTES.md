@@ -213,3 +213,16 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
 - `uji-landing.py` diperluas menjadi **55 uji** (sidebar, pencarian, kartu
   dasbor). Cache service worker dinaikkan ke `wgd-v50`.
 - APK/IPA tidak berubah pada rilis tampilan ini.
+
+## 23. Video pembuka dihapus (2026-12-18)
+
+- Lapisan video intro di beranda dihapus; pengunjung langsung melihat hero.
+- Berkas `bersama/pembuka.css`, `bersama/pembuka.js`, `video/pembuka.mp4`,
+  `video/pembuka-hd.mp4`, `video/pembuka.jpg`, `video-sumber-pembuka.mp4`,
+  `buat-video-pembuka.py`, dan `uji/uji-pembuka.py` dihapus.
+- Penahanan video cerita selama intro di `bersama/cerita.js` ikut dihapus;
+  video cerita kembali diputar hanya saat adegannya terlihat.
+- Cache service worker dinaikkan ke `wgd-v51`; daftar cache inti tidak lagi
+  memuat aset pembuka.
+- `uji/uji-animasi.py`, `uji/uji-cerita.py`, dan `uji/uji-gerak-ringan.py`
+  disesuaikan karena tidak ada lagi lapisan yang perlu dilewati.

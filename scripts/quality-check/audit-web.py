@@ -37,8 +37,6 @@ LEBAR = [320, 360, 390, 768, 1024, 1440, 1920]
 def audit_halaman(b, nama, jalur):
     url = urljoin(BASE, jalur)
     pg = b.new_page(viewport={"width": 1440, "height": 900})
-    # Lewati pembuka agar pengukuran tidak terganggu lapisan penuh layar.
-    pg.add_init_script("try{sessionStorage.setItem('wgd-pembuka','1')}catch(e){}")
     galat, gagal, byte = [], [], {"total": 0}
 
     pg.on("pageerror", lambda e: galat.append(str(e)))

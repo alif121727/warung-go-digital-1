@@ -66,18 +66,12 @@ BUKAN_PROPERTI = {"offset", "computedOffset", "easing", "composite"}
 DIBENARKAN = {"ax-sheen"}
 
 
-def buka(p, lewati_pembuka=True):
+def buka(p):
     b = p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
     ctx = b.new_context(
         viewport={"width": 390, "height": 844},
         device_scale_factor=2, is_mobile=True, has_touch=True,
     )
-    if lewati_pembuka:
-        # Pengunjung yang sudah menutup video pembuka. Tanpa ini seluruh
-        # animasi dibekukan oleh `.pembuka-aktif`, sehingga yang terukur
-        # justru videonya, bukan animasinya.
-        ctx.add_init_script(
-            "try{sessionStorage.setItem('wgd-pembuka','1')}catch(e){}")
     pg = ctx.new_page()
     pg.goto(BERANDA, wait_until="load")
     pg.wait_for_timeout(2500)
@@ -201,8 +195,6 @@ def main():
             device_scale_factor=2, is_mobile=True, has_touch=True,
             reduced_motion="reduce",
         )
-        ctx2.add_init_script(
-            "try{sessionStorage.setItem('wgd-pembuka','1')}catch(e){}")
         pg2 = ctx2.new_page()
         pg2.goto(BERANDA, wait_until="load")
         pg2.wait_for_timeout(2000)

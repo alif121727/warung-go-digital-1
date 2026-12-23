@@ -15,7 +15,7 @@
  * otomatis dibuang saat aktivasi.
  */
 
-const VERSI = 'wgd-v50';
+const VERSI = 'wgd-v51';
 const CACHE_INTI = `${VERSI}-inti`;
 const CACHE_ASET = `${VERSI}-aset`;
 
@@ -97,7 +97,7 @@ const KERANGKA = [
   './ikon/ikon-maskable-512.png',
   './ikon/apple-touch-icon.png',
 
-  // Maskot (ilustrasi) — dipakai laman pembuka
+  // Maskot (ilustrasi) — dipakai beranda
   './ilustrasi/pak-warung.svg',
   './ilustrasi/si-qr.svg',
   './ilustrasi/es-teh.svg',
@@ -110,12 +110,6 @@ const KERANGKA = [
   './video/cerita-5.jpg',
   './video/cerita-6.jpg',
 
-  // Poster pembuka. Video pembuka (mp4) sengaja TIDAK masuk cache inti —
-  // ukurannya besar dan hanya dipakai sekali per sesi; ia tertangkap cache
-  // aset saat benar-benar diputar.
-  './bersama/pembuka.css',
-  './bersama/pembuka.js',
-  './video/pembuka.jpg',
 ];
 
 self.addEventListener('install', (peristiwa) => {

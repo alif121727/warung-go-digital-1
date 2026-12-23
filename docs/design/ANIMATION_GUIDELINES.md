@@ -75,4 +75,5 @@ direproduksi persis. Prinsipnya:
 ## Uji
 
 `uji/uji-animasi.py` (197 uji) menjaga aturan di atas. `uji/uji-cerita.py`
-menjaga pemotongan video cerita. `uji/uji-pembuka.py` menjaga lapisan pembuka.
+menjaga pemotongan video cerita. Video pembuka beranda sudah dihapus, jadi
+tidak ada lapisan intro yang perlu dilewati.
