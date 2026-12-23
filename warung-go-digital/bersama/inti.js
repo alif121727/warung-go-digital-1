@@ -346,13 +346,50 @@ const Inti = (() => {
     });
   };
 
+  const cariCepat = (daftar, pilih) => {
+    const inp = q('#cariCepat');
+    if (!inp || inp.dataset.cariSiap === '1') return;
+    const wrap = inp.closest('.topbar__cari');
+    if (!wrap) return;
+    inp.dataset.cariSiap = '1';
+    const kotak = document.createElement('div');
+    kotak.className = 'topbar__hasil';
+    kotak.hidden = true;
+    wrap.appendChild(kotak);
+    const tutup = () => { kotak.hidden = true; };
+    const gambar = () => {
+      const kata = inp.value.trim().toLowerCase();
+      if (!kata) return tutup();
+      const hasil = daftar.filter((t) => `${t.label} ${t.judul} ${t.sub}`.toLowerCase().includes(kata));
+      kotak.innerHTML = hasil.length
+        ? hasil.map((t) => `<button type="button" data-cari-tab="${t.id}">${ikon(t.ic, '', 16)}<span><b>${esc(t.label)}</b><small>${esc(t.sub)}</small></span></button>`).join('')
+        : '<div class="topbar__kosong">Tidak ada halaman yang cocok.</div>';
+      kotak.hidden = false;
+      qa('[data-cari-tab]', kotak).forEach((b) => b.addEventListener('click', () => {
+        inp.value = '';
+        tutup();
+        pilih(b.dataset.cariTab);
+      }));
+    };
+    inp.addEventListener('input', gambar);
+    inp.addEventListener('focus', gambar);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { inp.value = ''; tutup(); inp.blur(); }
+      if (e.key === 'Enter') {
+        const pertama = q('[data-cari-tab]', kotak);
+        if (pertama) pertama.click();
+      }
+    });
+    document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) tutup(); });
+  };
+
   return {
     q, qa, esc, el, ikon, IKON,
     rupiah, angka, BULAN, BULAN_P, HARI,
     hariIni, geserHari, tglID, tglPendek, namaHari, labelHari, waktuID,
     inisial, warnaDari,
     toast, modal, tutupModal, konfirmasi, unduh, salin, bukaWA,
-    kartuStat, kosong, lencana, avatar, grafikBatang, grafikArea, tabelResponsif,
+    kartuStat, kosong, lencana, avatar, grafikBatang, grafikArea, tabelResponsif, cariCepat,
   };
 })();
 

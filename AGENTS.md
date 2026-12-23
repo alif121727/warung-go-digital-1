@@ -962,7 +962,7 @@ feed aktivitas. Semua warna memakai token merek; jangan menggantinya dengan
 tema putih seperti video acuan. Di layar <=900 px panel ditumpuk, <=720 px
 kartu menjadi 2 kolom, dan <=360 px 1 kolom. Avatar `Inti.warnaDari` sengaja
 dibuat 30% gelap agar huruf putih lolos kontras. Dijaga
-`uji/uji-dasbor.py` (43 uji).
+`uji/uji-dasbor.py` (53 uji).
 
 Aplikasi Pemilik kini punya tab **Dasbor** (tab pertama, 8 tab total): omzet/laba
 hari ini, tren 7/14/30 hari, donat pengeluaran, menu terlaris, target omzet
@@ -971,6 +971,14 @@ catatan terbaru, saran berbasis aturan, dan kartu status sistem (penyimpanan,
 sinkron, cadangan, versi data). Tombol **Cadangkan** di kartu sistem mengunduh
 cadangan JSON tanpa berpindah tab. Jangan menghapus tab Catat; kasir dan
 formulir manual tetap di sana.
+
+**Tampilan web desktop (>=1080 px) meniru panel admin acuan:** sidebar kiri
+gelap, bilah atas dengan pencarian cepat, kanvas biru-hijau, dan kartu kaca
+terang. HP dan APK tetap memakai tema gelap + tabbar bawah. Sidebar memakai
+`data-side-tab`, **bukan** `data-tab`, agar tidak bentrok dengan tabbar dan uji
+lama. Pencarian cepat ada di `Inti.cariCepat(TAB, pindah)`; hasilnya hanya
+berpindah tab, bukan pencarian isi data. Jangan menampilkan sidebar di layar
+sempit atau menghapus tabbar bawah.
 
 ### Kategori pengeluaran
 

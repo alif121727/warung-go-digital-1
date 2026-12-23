@@ -1048,6 +1048,16 @@
     Inti.qa('[data-tab]', tb).forEach((b) =>
       b.addEventListener('click', () => pindah(b.dataset.tab))
     );
+    const sb = Inti.q('#sidebarNav');
+    if (sb) {
+      sb.innerHTML = TAB.map((t) => `
+        <button class="sidebar__item ${state.tab === t.id ? 'on' : ''}" data-side-tab="${t.id}">
+          ${Inti.ikon(t.ic, '', 18)}<span>${t.label}</span>
+        </button>`).join('');
+      Inti.qa('[data-side-tab]', sb).forEach((b) =>
+        b.addEventListener('click', () => pindah(b.dataset.sideTab))
+      );
+    }
   };
 
   const pindah = (tab) => {
@@ -1087,6 +1097,8 @@
     const tombolAkun = Inti.q('#btnAkun');
     tombolAkun.innerHTML = Inti.ikon('users', '', 16);
     tombolAkun.addEventListener('click', () => Masuk.panelAkun('pengelola'));
+    const sidebarAkun = Inti.q('#sidebarAkun');
+    if (sidebarAkun) sidebarAkun.addEventListener('click', () => Masuk.panelAkun('pengelola'));
 
     const inp = Inti.q('#fileImpor');
     Inti.q('#btnImpor').addEventListener('click', () => inp.click());
@@ -1120,6 +1132,7 @@
       render();
     });
 
+    Inti.cariCepat(TAB, pindah);
     render();
 
     // Sinkron otomatis: tarik laporan dari server secara berkala (bila alamat diisi).

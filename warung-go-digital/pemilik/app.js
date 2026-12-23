@@ -2873,6 +2873,17 @@
     Inti.qa('[data-tab]', tb).forEach((b) =>
       b.addEventListener('click', () => pindah(b.dataset.tab))
     );
+    const sb = Inti.q('#sidebarNav');
+    if (sb) {
+      sb.innerHTML = TAB.map((t) => `
+        <button class="sidebar__item ${state.tab === t.id ? 'on' : ''}" data-side-tab="${t.id}">
+          ${Inti.ikon(t.ic, '', 18)}<span>${t.label}</span>
+          ${t.id === 'pesanan' && perlu ? `<span class="sidebar__badge">${perlu > 99 ? '99+' : perlu}</span>` : ''}
+        </button>`).join('');
+      Inti.qa('[data-side-tab]', sb).forEach((b) =>
+        b.addEventListener('click', () => pindah(b.dataset.sideTab))
+      );
+    }
   };
 
   const pindah = (tab) => {
@@ -2938,12 +2949,15 @@
     const tombolAkun = Inti.q('#btnAkun');
     tombolAkun.innerHTML = Inti.ikon('users', '', 16);
     tombolAkun.addEventListener('click', () => Masuk.panelAkun('pemilik'));
+    const sidebarAkun = Inti.q('#sidebarAkun');
+    if (sidebarAkun) sidebarAkun.addEventListener('click', () => Masuk.panelAkun('pemilik'));
     const pemilihOutlet = Inti.q('#outletAktif');
     if (pemilihOutlet) pemilihOutlet.addEventListener('change', () => pindahOutlet(pemilihOutlet.value));
     muatDraf(state.tgl);
     state.draf._tgl = state.tgl;
     // Kunjungan pertama: arahkan ke pengisian data warung.
     if (!warung()) state.tab = 'warung';
+    Inti.cariCepat(TAB, pindah);
     render();
 
     // Kirim otomatis ke server sinkron (bila pengelola memberi alamat).

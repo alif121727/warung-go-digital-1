@@ -130,6 +130,19 @@ with sync_playwright() as p:
         geser = pg.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
         cek(f"dasbor {lebar}px: tanpa geser samping", geser <= 0, geser)
 
+    pg.evaluate("() => { if (window.Inti) Inti.tutupModal(); }")
+    pg.set_viewport_size({"width": 1440, "height": 900})
+    pg.wait_for_timeout(350)
+    cek("dasbor web pengelola: sidebar kiri tampil", pg.locator("#sidebar").is_visible())
+    cek("dasbor web pengelola: sidebar berisi 6 menu", pg.locator(".sidebar__item").count() == 6)
+    cek("dasbor web pengelola: tabbar bawah disembunyikan", not pg.locator("#tabbar").is_visible())
+    pg.fill("#cariCepat", "mitra")
+    pg.wait_for_timeout(300)
+    cek("dasbor web pengelola: pencarian cepat menemukan Mitra", pg.locator('[data-cari-tab="mitra"]').count() == 1)
+    pg.locator('[data-cari-tab="mitra"]').click()
+    pg.wait_for_timeout(500)
+    cek("dasbor web pengelola: klik hasil pindah tab", pg.inner_text("#judul") == "Daftar Mitra")
+
     pg.set_viewport_size({"width": 390, "height": 844})
     pg.wait_for_timeout(250)
     tinggi = pg.evaluate("() => document.querySelector('.topbar__judul h1').getBoundingClientRect().height")
@@ -151,7 +164,7 @@ with sync_playwright() as p:
     pg.reload(wait_until="load")
     pg.wait_for_timeout(1200)
 
-    cek("pemilik: tab Dasbor ditambahkan", pg.locator('[data-tab="dasbor"]').count() == 1)
+    cek("pemilik: tab Dasbor ditambahkan", pg.locator('.tabbar__item[data-tab="dasbor"]').count() == 1)
     cek("pemilik: tab bawah menjadi 8", pg.locator(".tabbar__item").count() == 8)
     cek("pemilik: dasbor tampil", pg.locator(".dasbor").count() == 1)
     cek("pemilik: empat kartu analitik", pg.locator(".dash-stat").count() == 4)
@@ -189,6 +202,18 @@ with sync_playwright() as p:
     pg.click('[data-pindah="catat"]')
     pg.wait_for_timeout(700)
     cek("pemilik: aksi cepat membuka Catat", pg.locator("#omzet").count() == 1)
+
+    pg.set_viewport_size({"width": 1440, "height": 900})
+    pg.wait_for_timeout(350)
+    cek("dasbor web pemilik: sidebar kiri tampil", pg.locator("#sidebar").is_visible())
+    cek("dasbor web pemilik: sidebar berisi 8 menu", pg.locator(".sidebar__item").count() == 8)
+    cek("dasbor web pemilik: tabbar bawah disembunyikan", not pg.locator("#tabbar").is_visible())
+    pg.fill("#cariCepat", "laporan")
+    pg.wait_for_timeout(300)
+    cek("dasbor web pemilik: pencarian cepat menemukan Kirim", pg.locator('[data-cari-tab="kirim"]').count() == 1)
+    pg.locator('[data-cari-tab="kirim"]').click()
+    pg.wait_for_timeout(500)
+    cek("dasbor web pemilik: klik hasil pindah tab", pg.inner_text("#judul") == "Kirim Laporan")
 
     for lebar in (320, 390, 768):
         pg.set_viewport_size({"width": lebar, "height": 900})

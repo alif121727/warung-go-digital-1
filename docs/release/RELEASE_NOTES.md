@@ -184,3 +184,16 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
   `3882385583999d6061b22cdfbb47d53e28fb37c9d71ee5acd5d3448e60772615`.
 - iPhone sengaja tidak diubah pada rilis ini; tautan IPA tetap `ios-v1.4.5`.
 - Cache service worker **wgd-v48**.
+
+## 21. Tampilan web desktop — sidebar dan kartu kaca (2026-12-18)
+
+- Layar >=1080 px pada `pemilik/` dan `admin/` memakai sidebar kiri, bilah atas
+  dengan pencarian cepat, kanvas biru-hijau, dan kartu kaca terang seperti
+  panel admin acuan.
+- HP dan APK tetap memakai tema gelap dan tabbar bawah; tidak ada perubahan
+  perilaku di layar sempit.
+- Sidebar memakai `data-side-tab` agar tidak bentrok dengan `data-tab` milik
+  tabbar. Pencarian cepat memakai `Inti.cariCepat(TAB, pindah)`.
+- Cache service worker dinaikkan ke `wgd-v49`.
+- `uji-dasbor.py` diperluas menjadi **53 uji** (sidebar, pencarian, tabbar
+  tersembunyi di desktop).
