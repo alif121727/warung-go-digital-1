@@ -295,7 +295,7 @@
   const svgPoster = (p, w, tema) => {
     const warna = {
       hijau: ['#14512c', '#58b877'], amber: ['#b3730a', '#ffcf70'],
-      tinta: ['#0d1a12', '#356247'], merah: ['#8c1f22', '#f07277'],
+      tinta: ['#0b1f1c', '#356247'], merah: ['#8c1f22', '#f07277'],
     }[tema] || ['#14512c', '#58b877'];
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800">
@@ -307,9 +307,9 @@
   <text x="48" y="150" font-family="sans-serif" font-size="42" font-weight="800" fill="#ffffff">${UI.esc(w.nama)}</text>
   <text x="48" y="186" font-family="sans-serif" font-size="17" fill="#ffffff" opacity="0.85">${UI.esc(w.alamat)}</text>
   ${p.diskon
-    ? `<text x="48" y="420" font-family="sans-serif" font-size="150" font-weight="800" fill="#f5a524">${p.diskon}%</text>
+    ? `<text x="48" y="420" font-family="sans-serif" font-size="150" font-weight="800" fill="#b8863f">${p.diskon}%</text>
        <text x="48" y="470" font-family="sans-serif" font-size="30" font-weight="700" fill="#ffffff">${UI.esc(p.nama)}</text>`
-    : `<text x="48" y="400" font-family="sans-serif" font-size="44" font-weight="800" fill="#f5a524">${UI.esc(p.nama)}</text>`}
+    : `<text x="48" y="400" font-family="sans-serif" font-size="44" font-weight="800" fill="#b8863f">${UI.esc(p.nama)}</text>`}
   <line x1="48" y1="640" x2="552" y2="640" stroke="#ffffff" opacity="0.3"/>
   <text x="48" y="680" font-family="sans-serif" font-size="19" font-weight="600" fill="#ffffff">Berlaku ${UI.esc(Store.tglID(p.mulai))} — ${UI.esc(Store.tglID(p.selesai))}</text>
   <text x="48" y="726" font-family="monospace" font-size="15" fill="#ffffff" opacity="0.8">Pesan: wa.me/${UI.esc(w.wa)}</text>
@@ -321,7 +321,7 @@
     if (!win) return UI.toast('Popup diblokir browser', 'err');
     const warna = {
       hijau: ['#14512c', '#58b877'], amber: ['#b3730a', '#ffcf70'],
-      tinta: ['#0d1a12', '#356247'], merah: ['#8c1f22', '#f07277'],
+      tinta: ['#0b1f1c', '#356247'], merah: ['#8c1f22', '#f07277'],
     }[tema] || ['#14512c', '#58b877'];
 
     win.document.write(`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Poster — ${UI.esc(p.nama)}</title>
@@ -332,7 +332,7 @@
         .brand { font-size: 11pt; letter-spacing: .2em; text-transform: uppercase; opacity: .85; }
         h1 { font-size: 40pt; margin: 8mm 0 2mm; letter-spacing: -.03em; line-height: 1; }
         .alamat { font-size: 13pt; opacity: .85; }
-        .big { font-size: 110pt; font-weight: 800; color: #f5a524; line-height: 1; letter-spacing: -.05em; }
+        .big { font-size: 110pt; font-weight: 800; color: #b8863f; line-height: 1; letter-spacing: -.05em; }
         .nama { font-size: 26pt; font-weight: 700; margin-top: 4mm; }
         .garis { height: 1px; background: rgba(255,255,255,.3); margin-bottom: 6mm; }
         .masa { font-size: 15pt; font-weight: 600; }

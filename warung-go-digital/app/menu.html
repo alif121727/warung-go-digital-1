@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Menu Digital — Warung Go Digital</title>
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d1a12">
+<meta name="theme-color" content="#0b1f1c">
 <!-- Alamat server sinkron (opsional). Bila diisi, menu dibaca dari
      /api/menu?id=<id> server itu sehingga terbuka di HP mana pun. Kosongkan
      bila tidak memakai server sinkron. -->
@@ -24,8 +24,8 @@
 <style>
   * { box-sizing: border-box; }
   :root {
-    --ink: #0d1a12; --amber: #f5a524; --krem: #f6f0e2;
-    --wa: #25d366; --leaf: #3ba55d;
+    --ink: #0b1f1c; --amber: #d2a35c; --krem: #f3f6f0;
+    --wa: #22c47a; --leaf: #2f8f6b;
     /* Tema gelap: permukaan berundak + teks terang. Versi terang tiap aksen
        dipakai untuk TEKS, karena warna mentahnya gagal kontras 4,5:1. */
     --t1: #eef4ef; --t2: #a9bdb0; --t3: #82978a;
@@ -47,7 +47,7 @@
 
   /* ── Kepala warung ── */
   .hero {
-    background: linear-gradient(150deg, #1f3a28 0%, #0d1a12 100%);
+    background: linear-gradient(150deg, #173a34 0%, #0b1f1c 100%);
     border-bottom: 1px solid rgba(245,165,36,.18);
     color: #fff; padding: 30px 24px 66px;
     padding-top: calc(30px + env(safe-area-inset-top, 0px));
@@ -92,7 +92,7 @@
   }
   .btn:hover { transform: translateY(-1px); border-color: #3a5044; background: var(--card-2); }
   .btn--wa { background: var(--wa); border-color: var(--wa); color: #06301a; }
-  .btn--ink { background: var(--krem); border-color: var(--krem); color: #0d1a12; }
+  .btn--ink { background: var(--krem); border-color: var(--krem); color: #0b1f1c; }
   .btn svg { width: 17px; height: 17px; }
 
   /* ── Menu ── */
@@ -194,12 +194,12 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     min-height: 42px; transition: all .16s var(--e);
   }
-  .tabbtn.on { background: var(--krem); color: #0d1a12; }
+  .tabbtn.on { background: var(--krem); color: #0b1f1c; }
   .tabbtn__n {
     background: var(--amber); color: var(--ink); border-radius: 999px;
     font-size: 11px; font-weight: 800; padding: 1px 7px; min-width: 19px;
   }
-  .tabbtn.on .tabbtn__n { background: #0d1a12; color: var(--krem); }
+  .tabbtn.on .tabbtn__n { background: #0b1f1c; color: var(--krem); }
   [hidden] { display: none !important; }
 
   /* ── Rekomendasi terlaris ── */
@@ -231,7 +231,7 @@
 
   /* ── Tombol tambah & pengatur jumlah ── */
   .tambah {
-    border: 1px solid var(--krem); background: var(--krem); color: #0d1a12; border-radius: 10px;
+    border: 1px solid var(--krem); background: var(--krem); color: #0b1f1c; border-radius: 10px;
     width: 40px; height: 40px; font-size: 20px; font-weight: 700; line-height: 1;
     cursor: pointer; display: grid; place-items: center; flex: none;
   }
@@ -327,7 +327,7 @@
   .keranjangbar {
     position: fixed; left: 14px; right: 14px; z-index: 60;
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(150deg, #1f3a28, #0d1a12); color: #fff;
+    background: linear-gradient(150deg, #173a34, #0b1f1c); color: #fff;
     border: 1px solid rgba(245,165,36,.28);
     border-radius: 16px; padding: 12px 14px;
     display: flex; align-items: center; gap: 12px;

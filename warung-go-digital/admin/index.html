@@ -6,7 +6,7 @@
 <title>Warung Go — Panel Pengelola</title>
 <meta name="description" content="Panel pengelola Warung Go Digital: lihat rekap penjualan, pendapatan, dan lokasi seluruh warung mitra.">
 <meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0d1a12">
+<meta name="theme-color" content="#0b1f1c">
 <meta name="robots" content="noindex, nofollow">
 <!-- Client ID Google untuk masuk. Ambil dari Google Cloud Console
      (APIs & Services -> Credentials -> OAuth client ID -> Web application).
@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="../bersama/font-lokal.css">
 <link rel="stylesheet" href="../bersama/gaya.css">
 <link rel="stylesheet" href="../bersama/masuk.css">
+<link rel="stylesheet" href="../bersama/tutorial.css">
 <link rel="apple-touch-icon" href="../ikon/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -59,6 +60,7 @@
       <input id="cariCepat" type="search" placeholder="Cari halaman atau fitur…" autocomplete="off" aria-label="Cari halaman atau fitur">
     </div>
     <div class="topbar__spacer"></div>
+    <button class="btn btn--sm btn--icon" id="btnBantuan" title="Bantuan" aria-label="Bantuan"></button>
     <button class="btn btn--sm btn--icon btn-akun" id="btnAkun" title="Akun saya" aria-label="Akun saya"></button>
     <button class="btn btn--sm btn--pri" id="btnImpor" title="Impor laporan pemilik">
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 13l5-5 5 5"/><path d="M4 4h16"/></svg>
@@ -80,6 +82,7 @@
 <script src="../bersama/masuk.js"></script>
 <script src="../bersama/sinkron.js"></script>
 <script src="../bersama/native.js"></script>
+<script src="../bersama/tutorial.js"></script>
 <script src="app.js"></script>
 <script src="../bersama/sw-daftar.js"></script>
 </body>

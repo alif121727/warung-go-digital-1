@@ -370,7 +370,7 @@ const QR = (() => {
   const draw = (canvas, text, opts = {}) => {
     const ecc = opts.ecc || 'M';
     const quiet = opts.quiet ?? 4;
-    const dark = opts.dark || '#0d1a12';
+    const dark = opts.dark || '#0b1f1c';
     const light = opts.light || '#ffffff';
 
     const matrix = encode(text, ecc);

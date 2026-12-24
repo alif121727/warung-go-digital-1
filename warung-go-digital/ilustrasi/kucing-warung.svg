@@ -1,69 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Kucing warung duduk tenang sambil memakai syal">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Si Meong, kucing warung lucu memakai syal dan kalung QR, melambaikan kaki">
   <defs>
-    <radialGradient id="kwGlow" cx="50%" cy="50%" r="60%">
-      <stop offset="0%" stop-color="#3ba55d" stop-opacity=".22"/>
-      <stop offset="100%" stop-color="#3ba55d" stop-opacity="0"/>
+    <radialGradient id="kwGlow" cx="50%" cy="48%" r="62%">
+      <stop offset="0%" stop-color="#2f8f6b" stop-opacity=".26"/>
+      <stop offset="100%" stop-color="#2f8f6b" stop-opacity="0"/>
     </radialGradient>
-      <radialGradient id="__PLATE" cx="38%" cy="28%" r="86%">
-      <stop offset="0%" stop-color="#24503a"/>
+    <radialGradient id="kwPlate" cx="36%" cy="24%" r="88%">
+      <stop offset="0%" stop-color="#2a5b42"/>
       <stop offset="58%" stop-color="#16301f"/>
-      <stop offset="100%" stop-color="#0d1a12"/>
+      <stop offset="100%" stop-color="#0b1f1c"/>
     </radialGradient>
-    <linearGradient id="__RIM" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f5a524"/>
-      <stop offset="55%" stop-color="#e06b3c"/>
-      <stop offset="100%" stop-color="#3ba55d"/>
+    <linearGradient id="kwRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e7c68f"/>
+      <stop offset="48%" stop-color="#b8863f"/>
+      <stop offset="100%" stop-color="#2f8f6b"/>
+    </linearGradient>
+    <linearGradient id="kwFur" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fffdf7"/>
+      <stop offset="65%" stop-color="#f1eadb"/>
+      <stop offset="100%" stop-color="#dfd3bf"/>
+    </linearGradient>
+    <linearGradient id="kwPatch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d2a35c"/>
+      <stop offset="100%" stop-color="#9a6528"/>
+    </linearGradient>
+    <linearGradient id="kwScarf" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2f8f6b"/>
+      <stop offset="100%" stop-color="#1d5f49"/>
     </linearGradient>
   </defs>
 
-  <circle cx="120" cy="120" r="113" fill="url(#__PLATE)" stroke="url(#__RIM)" stroke-width="3"/>
-  <circle cx="120" cy="120" r="103" fill="none" stroke="#0d1a12" stroke-opacity=".10" stroke-width="1.6"/>
+  <circle cx="120" cy="120" r="113" fill="url(#kwPlate)" stroke="url(#kwRim)" stroke-width="3"/>
+  <circle cx="120" cy="120" r="103" fill="none" stroke="#0b1f1c" stroke-opacity=".18" stroke-width="1.6"/>
+  <circle cx="120" cy="120" r="96" fill="url(#kwGlow)" opacity=".85"/>
 
-  <circle cx="120" cy="120" r="96" fill="url(#kwGlow)" opacity=".55"/>
+  <circle cx="45" cy="68" r="3" fill="#d2a35c" opacity=".8"/>
+  <circle cx="197" cy="72" r="2.4" fill="#2f8f6b" opacity=".8"/>
+  <circle cx="194" cy="174" r="2" fill="#e7c68f" opacity=".5"/>
+  <circle cx="47" cy="164" r="2.6" fill="#e7c68f" opacity=".4"/>
 
-  <!-- Tokoh digeser agar terpusat di lingkarannya -->
-  <g transform="translate(-18 -6)">
+  <ellipse cx="120" cy="211" rx="55" ry="8.5" fill="#061816" opacity=".42"/>
 
-  <!-- ekor -->
-  <path d="M172 196c22 2 34-10 33-27" stroke="#0d1a12" stroke-width="13" stroke-linecap="round"/>
-  <path d="M172 196c22 2 34-10 33-27" stroke="#f6f0e2" stroke-width="6" stroke-linecap="round"/>
+  <!-- Ekor -->
+  <path d="M143 192c22 7 38-2 41-20 2-12-5-22-15-24" stroke="#0b1f1c" stroke-width="15" stroke-linecap="round"/>
+  <path d="M143 192c22 7 38-2 41-20 2-12-5-22-15-24" stroke="url(#kwFur)" stroke-width="10" stroke-linecap="round"/>
+  <path d="M169 150c5 1 8 5 8 10" stroke="#d2a35c" stroke-width="10" stroke-linecap="round"/>
+  <path d="M169 150c5 1 8 5 8 10" stroke="#0b1f1c" stroke-width="2" stroke-linecap="round" opacity=".25"/>
 
-  <!-- badan -->
-  <path d="M120 132c30 0 52 20 52 48v14a10 10 0 0 1-10 10H78a10 10 0 0 1-10-10v-14c0-28 22-48 52-48Z" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.4"/>
+  <!-- Badan -->
+  <path d="M92 148c6-10 16-16 28-16s22 6 28 16l8 40c2 10-5 18-15 18H99c-10 0-17-8-15-18Z" fill="url(#kwFur)" stroke="#0b1f1c" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M94 168c8 4 17 6 26 6s18-2 26-6" stroke="#dfd3bf" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
 
-  <!-- cakar -->
-  <ellipse cx="96" cy="200" rx="12" ry="8" fill="#fffdf7" stroke="#0d1a12" stroke-width="3"/>
-  <ellipse cx="144" cy="200" rx="12" ry="8" fill="#fffdf7" stroke="#0d1a12" stroke-width="3"/>
+  <!-- Syal -->
+  <path d="M96 150c7 7 15 10 24 10s17-3 24-10l3 12c-8 8-17 12-27 12s-19-4-27-12Z" fill="url(#kwScarf)" stroke="#0b1f1c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M144 160l13 24-10 4-9-20Z" fill="url(#kwScarf)" stroke="#0b1f1c" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M146 166l8 16" stroke="#7ac7a7" stroke-width="2" stroke-linecap="round" opacity=".7"/>
 
-  <!-- syal -->
-  <path d="M74 150c14 10 30 14 46 14s32-4 46-14" stroke="#e06b3c" stroke-width="12" stroke-linecap="round"/>
-  <path d="M150 158l10 30-14-4Z" fill="#e06b3c" stroke="#0d1a12" stroke-width="3"/>
+  <!-- Kalung QR -->
+  <path d="M120 160v9" stroke="#0b1f1c" stroke-width="2.2"/>
+  <rect x="108" y="168" width="24" height="24" rx="4" fill="#fbfdf9" stroke="#0b1f1c" stroke-width="2.6"/>
+  <g fill="#0b1f1c">
+    <rect x="112" y="172" width="6" height="6" rx="1"/>
+    <rect x="122" y="172" width="6" height="6" rx="1"/>
+    <rect x="112" y="182" width="6" height="6" rx="1"/>
+    <rect x="122" y="182" width="4" height="4" rx=".8" fill="#b8863f"/>
+  </g>
 
-  <!-- kepala -->
-  <circle cx="120" cy="98" r="42" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.4"/>
+  <!-- Kaki depan -->
+  <path d="M104 190c-2 8 0 15 5 18 4 3 9 2 10-2v-16Z" fill="url(#kwFur)" stroke="#0b1f1c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M136 190c2 8 0 15-5 18-4 3-9 2-10-2v-16Z" fill="url(#kwFur)" stroke="#0b1f1c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M107 204v3M112 204v3M128 204v3M133 204v3" stroke="#0b1f1c" stroke-width="1.6" stroke-linecap="round"/>
 
-  <!-- telinga -->
-  <path d="M88 74l-8-28 26 12Z" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.4" stroke-linejoin="round"/>
-  <path d="M152 74l8-28-26 12Z" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.4" stroke-linejoin="round"/>
-  <path d="M90 68l-4-14 13 6Z" fill="#f5a524"/>
-  <path d="M150 68l4-14-13 6Z" fill="#f5a524"/>
+  <!-- Kaki melambai -->
+  <path d="M95 155c-11-2-18-9-20-19" stroke="#0b1f1c" stroke-width="13" stroke-linecap="round"/>
+  <path d="M95 155c-11-2-18-9-20-19" stroke="url(#kwFur)" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="73" cy="130" r="9.5" fill="url(#kwFur)" stroke="#0b1f1c" stroke-width="3"/>
+  <path d="M66 126c-1-4 0-6 2-8M71 124c0-4 1-6 3-7M76 125c1-4 2-6 4-6" stroke="#0b1f1c" stroke-width="2" stroke-linecap="round"/>
 
-  <!-- belang dahi -->
-  <path d="M112 62c2 8 2 14 0 20M128 62c-2 8-2 14 0 20" stroke="#e0d5bd" stroke-width="3" stroke-linecap="round"/>
+  <!-- Kepala -->
+  <path d="M85 82c-4-16-2-27 4-30 6-3 16 3 25 13M155 82c4-16 2-27-4-30-6-3-16 3-25 13" fill="url(#kwFur)" stroke="#0b1f1c" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M91 72c-1-8 0-13 3-15 3-1 8 2 13 8M149 72c1-8 0-13-3-15-3-1-8 2-13 8" fill="#e8b7a5" opacity=".75"/>
+  <circle cx="120" cy="104" r="40" fill="url(#kwFur)" stroke="#0b1f1c" stroke-width="3.6"/>
 
-  <!-- mata: satu sipit, satu bulat -->
-  <path d="M100 96c3 4 9 4 12 0" stroke="#0d1a12" stroke-width="3.4" stroke-linecap="round"/>
-  <circle cx="137" cy="96" r="5.4" fill="#0d1a12"/>
-  <circle cx="138.8" cy="94.2" r="1.8" fill="#fffdf7"/>
+  <!-- Bercak bulu -->
+  <path d="M88 91c-3 6-4 12-3 18 3 9 9 14 16 16l4-23Z" fill="url(#kwPatch)" opacity=".95"/>
+  <path d="M145 79c7 4 11 11 12 19l-10 8-9-19Z" fill="url(#kwPatch)" opacity=".9"/>
+  <path d="M96 132c4 4 8 6 12 7M135 133c-3 3-6 5-9 6" stroke="#dfd3bf" stroke-width="2" stroke-linecap="round" opacity=".8"/>
 
-  <!-- hidung + mulut -->
-  <path d="M118 106l4 4 4-4" fill="#e06b3c"/>
-  <path d="M122 110v4M122 114c-3 3-7 2-8-1M122 114c3 3 7 2 8-1" stroke="#0d1a12" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Mata -->
+  <ellipse cx="105" cy="101" rx="10" ry="12" fill="#fbfdf9" stroke="#0b1f1c" stroke-width="2.4"/>
+  <ellipse cx="135" cy="101" rx="10" ry="12" fill="#fbfdf9" stroke="#0b1f1c" stroke-width="2.4"/>
+  <ellipse cx="106" cy="102" rx="6" ry="8" fill="#2f8f6b"/>
+  <ellipse cx="136" cy="102" rx="6" ry="8" fill="#2f8f6b"/>
+  <ellipse cx="106" cy="103" rx="2.8" ry="5.2" fill="#0b1f1c"/>
+  <ellipse cx="136" cy="103" rx="2.8" ry="5.2" fill="#0b1f1c"/>
+  <circle cx="108" cy="98" r="2.2" fill="#fbfdf9"/>
+  <circle cx="138" cy="98" r="2.2" fill="#fbfdf9"/>
+  <path d="M96 89c3-3 7-3 10-1M134 88c3-2 7-2 10 1" stroke="#0b1f1c" stroke-width="2.4" stroke-linecap="round"/>
 
-  <!-- kumis -->
-  <path d="M96 104h-16M96 110l-15 5M144 104h16M144 110l15 5" stroke="#0d1a12" stroke-width="2.6" stroke-linecap="round"/></g>
+  <!-- Hidung, mulut, kumis -->
+  <path d="M116 112c2-2 6-2 8 0l-4 5Z" fill="#d98a86" stroke="#0b1f1c" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M120 117v4M120 121c-4 4-9 3-11-1M120 121c4 4 9 3 11-1" stroke="#0b1f1c" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M99 111l-18-4M99 116l-19 2M141 111l18-4M141 116l19 2" stroke="#0b1f1c" stroke-width="1.8" stroke-linecap="round" opacity=".75"/>
+  <circle cx="94" cy="116" r="5" fill="#c9542a" opacity=".15"/>
+  <circle cx="146" cy="116" r="5" fill="#c9542a" opacity=".15"/>
 
-
-  <path d="M186 66l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#f5a524"/>
-  <circle cx="52" cy="88" r="4" fill="#3ba55d"/>
+  <!-- Kilau -->
+  <path d="M193 86l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5 2.5-7Z" fill="#d2a35c"/>
+  <path d="M48 92l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#e7c68f" opacity=".8"/>
+  <circle cx="204" cy="126" r="2.6" fill="#2f8f6b"/>
+  <circle cx="37" cy="132" r="2" fill="#d2a35c" opacity=".7"/>
 </svg>

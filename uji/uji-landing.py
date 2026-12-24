@@ -140,7 +140,7 @@ with sync_playwright() as p:
     cek("sidebar desktop tampil", rangka["side"] == "flex", rangka["side"])
     cek("pencarian topbar tampil", rangka["cari"] == "flex", rangka["cari"])
     cek("logo topbar disembunyikan di desktop", rangka["logo"] == "none", rangka["logo"])
-    cek("sidebar punya 10 tautan", rangka["nav"] == 10, str(rangka["nav"]))
+    cek("sidebar punya 11 tautan", rangka["nav"] == 11, str(rangka["nav"]))
     cek("kartu hero berupa dasbor", rangka["dasbor"] and rangka["kartu"], str(rangka))
     cek("kartu dasbor punya 3 metrik", rangka["metrik"] == 3, str(rangka["metrik"]))
 

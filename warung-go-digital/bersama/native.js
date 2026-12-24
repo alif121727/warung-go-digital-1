@@ -77,7 +77,7 @@
 
   /* ── 3. Bilah status mengikuti warna merek ── */
   if (StatusBar) {
-    StatusBar.setBackgroundColor({ color: '#0d1a12' }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: '#0b1f1c' }).catch(() => {});
     StatusBar.setStyle({ style: 'DARK' }).catch(() => {});
   }
 })();

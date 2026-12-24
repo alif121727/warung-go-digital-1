@@ -130,7 +130,7 @@ function drawQR(canvas, seed = 20260210) {
       if (!reserved(x, y) && !grid[y][x]) grid[y][x] = rng() > 0.52;
 
   ctx.clearRect(0, 0, size, size);
-  ctx.fillStyle = "#0d1a12";
+  ctx.fillStyle = "#0b1f1c";
   for (let y = 0; y < modules; y++)
     for (let x = 0; x < modules; x++)
       if (grid[y][x]) ctx.fillRect(Math.round(x * m), Math.round(y * m), Math.ceil(m), Math.ceil(m));

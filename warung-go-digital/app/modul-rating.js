@@ -173,7 +173,7 @@
           <div><div class="stat__label">Rating terkini</div><div style="font-family:var(--f-display);font-size:24px;font-weight:700">${titik[titik.length - 1].v.toFixed(2)}</div></div>
           <div><div class="stat__label">Jumlah ulasan</div><div style="font-family:var(--f-display);font-size:24px;font-weight:700">${Store.angka(riwayat[riwayat.length - 1].jumlahUlasan)}</div></div>
         </div>
-        ${UI.grafikGaris(titik, { warna: '#f5a524', format: (v) => v.toFixed(1), tinggi: 170 })}
+        ${UI.grafikGaris(titik, { warna: '#b8863f', format: (v) => v.toFixed(1), tinggi: 170 })}
         <p class="dim" style="font-size:11.5px;margin:8px 0 0">${Store.tglID(titik[0].tgl)} — ${Store.tglID(titik[titik.length - 1].tgl)} · ${titik.length} titik pantauan</p>`;
     };
 
@@ -319,15 +319,15 @@
       <style>
         @page { size: A5; margin: 10mm; }
         body { font-family: system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; background: #fff; }
-        .kartu { width: 100%; max-width: 400px; border: 3px solid #0d1a12; border-radius: 24px; overflow: hidden; text-align: center; }
-        .atas { background: #0d1a12; color: #fff; padding: 22px 24px 26px; position: relative; }
+        .kartu { width: 100%; max-width: 400px; border: 3px solid #0b1f1c; border-radius: 24px; overflow: hidden; text-align: center; }
+        .atas { background: #0b1f1c; color: #fff; padding: 22px 24px 26px; position: relative; }
         .atas::after { content:''; position:absolute; inset:0; background: radial-gradient(240px 140px at 50% 0%, rgba(245,165,36,.3), transparent 70%); }
-        .brand { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #f5a524; font-weight: 700; position: relative; }
+        .brand { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #b8863f; font-weight: 700; position: relative; }
         h1 { font-size: 23px; margin: 8px 0 5px; position: relative; letter-spacing: -.02em; }
         .ket { font-size: 12.5px; color: #b6c6bc; position: relative; }
         .bawah { padding: 24px; }
         img { width: 215px; height: 215px; }
-        .bintang { font-size: 27px; color: #f5a524; letter-spacing: 3px; margin: 14px 0 4px; }
+        .bintang { font-size: 27px; color: #b8863f; letter-spacing: 3px; margin: 14px 0 4px; }
         .ajak { font-size: 15.5px; font-weight: 700; }
         .kecil { font-size: 11.5px; color: #666; margin-top: 5px; }
         .foot { margin-top: 16px; padding-top: 12px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #888; }

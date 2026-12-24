@@ -1,85 +1,129 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Karakter QR code tersenyum dan melambaikan tangan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Si QR, karakter kode QR lucu dengan antena, mata besar, dan kartu menu">
   <defs>
-    <radialGradient id="qrGlow" cx="50%" cy="48%" r="62%">
-      <stop offset="0%" stop-color="#3ba55d" stop-opacity=".28"/>
-      <stop offset="64%" stop-color="#f5a524" stop-opacity=".08"/>
-      <stop offset="100%" stop-color="#f5a524" stop-opacity="0"/>
+    <radialGradient id="qrGlow" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#2f8f6b" stop-opacity=".30"/>
+      <stop offset="64%" stop-color="#d2a35c" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#d2a35c" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="qrBody" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1b3324"/>
-      <stop offset="100%" stop-color="#0d1a12"/>
-    </linearGradient>
-      <radialGradient id="__PLATE" cx="38%" cy="28%" r="86%">
-      <stop offset="0%" stop-color="#24503a"/>
+    <radialGradient id="qrPlate" cx="36%" cy="24%" r="88%">
+      <stop offset="0%" stop-color="#2a5b42"/>
       <stop offset="58%" stop-color="#16301f"/>
-      <stop offset="100%" stop-color="#0d1a12"/>
+      <stop offset="100%" stop-color="#0b1f1c"/>
     </radialGradient>
-    <linearGradient id="__RIM" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f5a524"/>
-      <stop offset="55%" stop-color="#e06b3c"/>
-      <stop offset="100%" stop-color="#3ba55d"/>
+    <linearGradient id="qrRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e7c68f"/>
+      <stop offset="48%" stop-color="#b8863f"/>
+      <stop offset="100%" stop-color="#2f8f6b"/>
+    </linearGradient>
+    <linearGradient id="qrBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1d4a38"/>
+      <stop offset="55%" stop-color="#123b2c"/>
+      <stop offset="100%" stop-color="#082019"/>
+    </linearGradient>
+    <linearGradient id="qrCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e8f1e9"/>
     </linearGradient>
   </defs>
 
-  <circle cx="120" cy="120" r="113" fill="url(#__PLATE)" stroke="url(#__RIM)" stroke-width="3"/>
-  <circle cx="120" cy="120" r="103" fill="none" stroke="#0d1a12" stroke-opacity=".10" stroke-width="1.6"/>
+  <circle cx="120" cy="120" r="113" fill="url(#qrPlate)" stroke="url(#qrRim)" stroke-width="3"/>
+  <circle cx="120" cy="120" r="103" fill="none" stroke="#0b1f1c" stroke-opacity=".18" stroke-width="1.6"/>
+  <circle cx="120" cy="120" r="96" fill="url(#qrGlow)" opacity=".85"/>
 
-  <circle cx="120" cy="120" r="96" fill="url(#qrGlow)" opacity=".55"/>
+  <circle cx="45" cy="70" r="3" fill="#d2a35c" opacity=".8"/>
+  <circle cx="198" cy="66" r="2.4" fill="#2f8f6b" opacity=".8"/>
+  <circle cx="194" cy="170" r="2.2" fill="#e7c68f" opacity=".5"/>
+  <circle cx="48" cy="166" r="2.6" fill="#e7c68f" opacity=".4"/>
 
-  <!-- Tokoh digeser agar terpusat di lingkarannya -->
-  <g transform="translate(0 -6)">
+  <ellipse cx="120" cy="209" rx="55" ry="8.5" fill="#061816" opacity=".42"/>
 
-  <rect x="93" y="204" width="20" height="20" rx="9" fill="#132419"/>
-  <rect x="127" y="204" width="20" height="20" rx="9" fill="#132419"/>
+  <!-- Kaki -->
+  <rect x="90" y="168" width="16" height="29" rx="7" fill="#143a2b" stroke="#0b1f1c" stroke-width="3"/>
+  <rect x="134" y="168" width="16" height="29" rx="7" fill="#143a2b" stroke="#0b1f1c" stroke-width="3"/>
+  <path d="M87 193h21a7 7 0 0 1 7 7v3H87z" fill="#0b1f1c"/>
+  <path d="M125 193h21v10h-28v-3a7 7 0 0 1 7-7Z" fill="#0b1f1c"/>
+  <path d="M92 197h11M133 197h11" stroke="#2f8f6b" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
 
-  <!-- antena -->
-  <path d="M120 60V44" stroke="#0d1a12" stroke-width="3.4" stroke-linecap="round"/>
-  <circle cx="120" cy="38" r="8" fill="#f5a524" stroke="#0d1a12" stroke-width="3.2"/>
+  <!-- Antena -->
+  <path d="M120 62V44" stroke="#0b1f1c" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="120" cy="40" r="6" fill="#d2a35c" stroke="#0b1f1c" stroke-width="3"/>
+  <circle cx="118" cy="38" r="2" fill="#fbfdf9" opacity=".8"/>
+  <path d="M103 60c2-7 8-12 17-13M137 60c-2-7-8-12-17-13" stroke="#2f8f6b" stroke-width="2" stroke-linecap="round" opacity=".5"/>
 
-  <!-- badan QR -->
-  <rect x="70" y="60" width="100" height="100" rx="22" fill="url(#qrBody)" stroke="#0d1a12" stroke-width="3.6"/>
+  <!-- Badan QR -->
+  <rect x="68" y="60" width="104" height="112" rx="29" fill="url(#qrBody)" stroke="#0b1f1c" stroke-width="3.6"/>
+  <rect x="77" y="69" width="86" height="94" rx="22" fill="#0e2f24" stroke="#2f8f6b" stroke-width="2" opacity=".65"/>
 
-  <!-- pola QR -->
-  <g fill="#f6f0e2">
-    <rect x="82" y="72" width="18" height="18" rx="4"/>
-    <rect x="140" y="72" width="18" height="18" rx="4"/>
-    <rect x="82" y="130" width="18" height="18" rx="4"/>
+  <!-- Pola QR di badan -->
+  <g fill="#d2a35c">
+    <rect x="78" y="72" width="15" height="15" rx="3"/>
+    <rect x="147" y="72" width="15" height="15" rx="3"/>
+    <rect x="78" y="145" width="15" height="15" rx="3"/>
+    <rect x="147" y="145" width="15" height="15" rx="3"/>
+    <rect x="98" y="70" width="5" height="5" rx="1"/>
+    <rect x="108" y="70" width="5" height="5" rx="1"/>
+    <rect x="128" y="70" width="5" height="5" rx="1"/>
+    <rect x="138" y="70" width="4" height="4" rx=".8"/>
+    <rect x="78" y="91" width="5" height="5" rx="1"/>
+    <rect x="78" y="101" width="5" height="5" rx="1"/>
+    <rect x="78" y="111" width="5" height="5" rx="1"/>
+    <rect x="78" y="121" width="5" height="5" rx="1"/>
+    <rect x="78" y="131" width="5" height="5" rx="1"/>
+    <rect x="157" y="91" width="5" height="5" rx="1"/>
+    <rect x="157" y="101" width="5" height="5" rx="1"/>
+    <rect x="157" y="111" width="5" height="5" rx="1"/>
+    <rect x="157" y="121" width="5" height="5" rx="1"/>
+    <rect x="157" y="131" width="5" height="5" rx="1"/>
+    <rect x="98" y="155" width="5" height="5" rx="1"/>
+    <rect x="108" y="155" width="5" height="5" rx="1"/>
+    <rect x="128" y="155" width="5" height="5" rx="1"/>
+    <rect x="138" y="155" width="5" height="5" rx="1"/>
   </g>
-  <g fill="#f5a524">
-    <rect x="88" y="78" width="6" height="6" rx="1.6"/>
-    <rect x="146" y="78" width="6" height="6" rx="1.6"/>
-    <rect x="88" y="136" width="6" height="6" rx="1.6"/>
+  <g fill="#fbfdf9">
+    <rect x="81" y="75" width="5" height="5" rx="1"/>
+    <rect x="150" y="75" width="5" height="5" rx="1"/>
+    <rect x="81" y="148" width="5" height="5" rx="1"/>
   </g>
-  <g fill="#f6f0e2">
-    <rect x="108" y="72" width="8" height="8" rx="2"/>
-    <rect x="122" y="72" width="8" height="8" rx="2"/>
-    <rect x="108" y="86" width="8" height="8" rx="2"/>
-    <rect x="136" y="98" width="8" height="8" rx="2"/>
-    <rect x="122" y="98" width="8" height="8" rx="2"/>
-    <rect x="108" y="130" width="8" height="8" rx="2"/>
-    <rect x="122" y="130" width="8" height="8" rx="2"/>
-    <rect x="136" y="130" width="8" height="8" rx="2"/>
-    <rect x="150" y="116" width="8" height="8" rx="2"/>
-    <rect x="136" y="144" width="8" height="8" rx="2"/>
-    <rect x="122" y="144" width="8" height="8" rx="2"/>
+  <g fill="#2f8f6b">
+    <rect x="151" y="148" width="7" height="7" rx="1.4"/>
+    <rect x="88" y="155" width="5" height="5" rx="1"/>
+    <rect x="118" y="70" width="5" height="5" rx="1"/>
   </g>
 
-  <!-- mata -->
-  <circle cx="100" cy="104" r="5" fill="#f6f0e2"/>
-  <circle cx="101.6" cy="102.4" r="1.8" fill="#0d1a12"/>
-  <circle cx="140" cy="104" r="5" fill="#f6f0e2"/>
-  <circle cx="141.6" cy="102.4" r="1.8" fill="#0d1a12"/>
+  <!-- Layar wajah -->
+  <rect x="84" y="88" width="72" height="58" rx="17" fill="#fbfdf9" stroke="#0b1f1c" stroke-width="3"/>
+  <path d="M84 106h72" stroke="#d2a35c" stroke-width="2" opacity=".45"/>
+  <ellipse cx="104" cy="109" rx="8.5" ry="10" fill="#0b1f1c"/>
+  <ellipse cx="136" cy="109" rx="8.5" ry="10" fill="#0b1f1c"/>
+  <circle cx="107" cy="106" r="2.6" fill="#fbfdf9"/>
+  <circle cx="139" cy="106" r="2.6" fill="#fbfdf9"/>
+  <path d="M94 96c4-3 8-3 11 0M127 96c4-3 8-3 11 0" stroke="#0b1f1c" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M111 124c5 5 13 5 18 0" stroke="#0b1f1c" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="96" cy="121" r="5" fill="#c9542a" opacity=".16"/>
+  <circle cx="144" cy="121" r="5" fill="#c9542a" opacity=".16"/>
 
-  <!-- senyum -->
-  <path d="M104 116c5 6 12 6 17 0" stroke="#f5a524" stroke-width="3.4" stroke-linecap="round"/>
+  <!-- Lengan kiri melambai -->
+  <path d="M70 120c-11-2-19-9-23-18" stroke="#0b1f1c" stroke-width="13" stroke-linecap="round"/>
+  <path d="M70 120c-11-2-19-9-23-18" stroke="#2f8f6b" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="47" cy="96" r="9.5" fill="#d2a35c" stroke="#0b1f1c" stroke-width="3"/>
+  <path d="M40 91c-1-4 0-6 2-8M45 89c0-4 1-6 3-7M50 90c1-4 2-6 4-6" stroke="#0b1f1c" stroke-width="2" stroke-linecap="round"/>
 
-  <!-- tangan melambai -->
-  <path d="M70 132c-10 4-16 12-17 22" stroke="#0d1a12" stroke-width="11" stroke-linecap="round"/>
-  <circle cx="52" cy="158" r="10" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.2"/>
-  <path d="M170 132c10 4 16 12 17 22" stroke="#0d1a12" stroke-width="11" stroke-linecap="round"/>
-  <circle cx="188" cy="158" r="10" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.2"/></g>
+  <!-- Lengan kanan memegang kartu menu -->
+  <path d="M170 118c12 2 19 8 22 16" stroke="#0b1f1c" stroke-width="13" stroke-linecap="round"/>
+  <path d="M170 118c12 2 19 8 22 16" stroke="#2f8f6b" stroke-width="8" stroke-linecap="round"/>
+  <g transform="rotate(-8 190 143)">
+    <rect x="174" y="126" width="30" height="40" rx="5" fill="url(#qrCard)" stroke="#0b1f1c" stroke-width="2.6"/>
+    <rect x="179" y="132" width="20" height="4" rx="2" fill="#b8863f"/>
+    <rect x="179" y="140" width="15" height="3" rx="1.5" fill="#cbd8cc"/>
+    <rect x="179" y="147" width="18" height="3" rx="1.5" fill="#cbd8cc"/>
+    <rect x="179" y="154" width="9" height="8" rx="1.5" fill="#0b1f1c"/>
+    <rect x="190" y="154" width="4" height="4" rx="1" fill="#b8863f"/>
+  </g>
+  <circle cx="191" cy="167" r="8.5" fill="#d2a35c" stroke="#0b1f1c" stroke-width="2.8"/>
 
-
-  <path d="M62 96l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#f5a524"/>
-  <circle cx="186" cy="86" r="4" fill="#3ba55d"/>
+  <!-- Kilau -->
+  <path d="M194 88l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5 2.5-7Z" fill="#d2a35c"/>
+  <path d="M48 70l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#e7c68f" opacity=".8"/>
+  <circle cx="201" cy="126" r="2.6" fill="#2f8f6b"/>
+  <circle cx="39" cy="130" r="2" fill="#d2a35c" opacity=".7"/>
 </svg>

@@ -6,22 +6,22 @@
    ══════════════════════════════════════════════════════════ */
 
 :root {
-  --ink:      #0d1a12;
-  --ink-2:    #132419;
-  --ink-3:    #1b3324;
-  --cream:    #f6f0e2;
-  --paper:    #fffdf7;
-  --amber:    #f5a524;
-  --amber-2:  #ffc65c;
-  --leaf:     #3ba55d;
-  --wa:       #25d366;
-  --clay:     #e06b3c;
-  --line:     #ded2ba;
-  --t-strong: #0d1a12;
-  --t-body:   #3a4b3f;
-  --t-muted:  #6c7d6e;
-  --t-onDark: #dbe5dc;
-  --t-onDark-2: #9fb2a3;
+  --ink:      #0b1f1c;
+  --ink-2:    #102b27;
+  --ink-3:    #173a34;
+  --cream:    #f3f6f0;
+  --paper:    #fbfdf9;
+  --amber:    #d2a35c;
+  --amber-2:  #e7c68f;
+  --leaf:     #2f8f6b;
+  --wa:       #22c47a;
+  --clay:     #b56a4a;
+  --line:     #d8e1da;
+  --t-strong: #0b1f1c;
+  --t-body:   #384a44;
+  --t-muted:  #5f746d;
+  --t-onDark: #dce9e2;
+  --t-onDark-2: #9fb6ad;
   --r-sm: 10px; --r: 16px; --r-lg: 24px; --r-xl: 32px;
   --wrap: 940px;
   --gutter: clamp(1.15rem, 4vw, 2.2rem);
@@ -32,7 +32,7 @@
   --f-mono: "JetBrains Mono", ui-monospace, monospace;
   --ease: cubic-bezier(.22,.9,.28,1);
   --glass-line: rgba(255,255,255,.16);
-  --fx-glow: 0 0 42px -10px rgba(245,165,36,.55);
+  --fx-glow: 0 0 42px -10px rgba(210,163,92,.55);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,7 +67,7 @@ h3 { font-size: 1.08rem; }
 em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
 
 .fx-grad {
-  background: linear-gradient(96deg, #f5a524 0%, #e06b3c 42%, #3ba55d 100%);
+  background: linear-gradient(96deg, #d2a35c 0%, #b56a4a 42%, #2f8f6b 100%);
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
 }
@@ -82,8 +82,8 @@ em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
   position: absolute; inset: -30% -10% auto; height: 160%; z-index: 0;
   pointer-events: none; opacity: .6; filter: blur(46px);
   background:
-    radial-gradient(40% 48% at 20% 30%, rgba(245,165,36,.42), transparent 70%),
-    radial-gradient(34% 40% at 76% 26%, rgba(59,165,93,.32), transparent 72%);
+    radial-gradient(40% 48% at 20% 30%, rgba(210,163,92,.42), transparent 70%),
+    radial-gradient(34% 40% at 76% 26%, rgba(47,143,107,.32), transparent 72%);
 }
 .kepala__isi { position: relative; z-index: 1; }
 .kepala .logo { display: inline-flex; flex-direction: column; align-items: center; gap: .3rem; font-weight: 700;
@@ -114,7 +114,7 @@ em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
   transition: transform .2s var(--ease), background .2s, color .2s, box-shadow .2s, border-color .2s;
 }
 .btn svg { width: 19px; height: 19px; flex-shrink: 0; }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(13,26,18,.6); }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -18px rgba(11,31,28,.6); }
 .btn:active { transform: translateY(0); }
 .btn--amber { --bg: var(--amber); --fg: var(--ink); --bd: var(--amber); }
 .btn--amber:hover { --bg: var(--amber-2); --bd: var(--amber-2); }
@@ -137,7 +137,7 @@ em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
   padding: 1.7rem 1.5rem; display: flex; flex-direction: column;
   transition: transform .3s var(--ease), box-shadow .3s, border-color .3s;
 }
-.kartu:hover { transform: translateY(-5px); box-shadow: 0 22px 44px -30px rgba(13,26,18,.5); border-color: var(--amber); }
+.kartu:hover { transform: translateY(-5px); box-shadow: 0 22px 44px -30px rgba(11,31,28,.5); border-color: var(--amber); }
 /* Kartu yang cocok dengan perangkat pengunjung (diisi oleh unduh.js) */
 .kartu--utama { border-color: var(--amber); box-shadow: var(--fx-glow); }
 .kartu h3 .chip { vertical-align: middle; margin-left: .3rem; }
@@ -150,10 +150,10 @@ em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
 .kartu__meta { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 1rem; }
 .chip {
   font-family: var(--f-mono); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase;
-  background: rgba(13,26,18,.06); border: 1px solid rgba(13,26,18,.1);
+  background: rgba(11,31,28,.06); border: 1px solid rgba(11,31,28,.1);
   border-radius: 999px; padding: .28rem .6rem; color: var(--t-muted);
 }
-.chip--ok { background: rgba(59,165,93,.13); border-color: rgba(59,165,93,.3); color: #1f6b3b; }
+.chip--ok { background: rgba(47,143,107,.13); border-color: rgba(47,143,107,.3); color: #1f6b3b; }
 .kartu__catatan { font-size: .84rem; color: var(--t-muted); margin-top: .9rem; }
 .kartu .btn { margin-top: auto; }
 
@@ -201,13 +201,13 @@ em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
 .rincian tr + tr { border-top: 1px solid var(--line); }
 .rincian code {
   font-family: var(--f-mono); font-size: .8rem;
-  background: rgba(13,26,18,.06); border-radius: 6px; padding: .15rem .4rem;
+  background: rgba(11,31,28,.06); border-radius: 6px; padding: .15rem .4rem;
   word-break: break-all;
 }
 
 /* ── Catatan penting ──────────────────────────────────── */
 .catatan {
-  border-left: 3px solid var(--clay); background: rgba(224,107,60,.07);
+  border-left: 3px solid var(--clay); background: rgba(181,106,74,.07);
   border-radius: 0 var(--r) var(--r) 0; padding: 1rem 1.2rem; font-size: .89rem;
 }
 .catatan b { color: var(--t-strong); }
@@ -232,11 +232,11 @@ em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
 /* ── Panduan pasang iOS (pasang-ios.html) ─────────────── */
 .blok__aksi { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.3rem; }
 
-.catatan--ok { border-left-color: var(--leaf); background: rgba(59,165,93,.08); }
+.catatan--ok { border-left-color: var(--leaf); background: rgba(47,143,107,.08); }
 .catatan__cara { display: block; margin-top: .5rem; }
 .catatan code {
   font-family: var(--f-mono); font-size: .78rem; word-break: break-all;
-  background: rgba(13,26,18,.07); border-radius: 6px; padding: .2rem .45rem;
+  background: rgba(11,31,28,.07); border-radius: 6px; padding: .2rem .45rem;
 }
 
 .panduan { display: flex; flex-direction: column; gap: .9rem; margin-top: 1.2rem; }
@@ -247,11 +247,11 @@ em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
   transition: border-color .3s, box-shadow .3s, transform .3s var(--ease);
 }
 .panduan__langkah:hover {
-  border-color: var(--amber); box-shadow: 0 18px 38px -26px rgba(13,26,18,.5);
+  border-color: var(--amber); box-shadow: 0 18px 38px -26px rgba(11,31,28,.5);
   transform: translateY(-3px);
 }
 /* Langkah paling sering terlewat: menonjolkan supaya tidak dicari lama */
-.panduan__langkah--kunci { border-color: var(--amber); background: #fffaf0; }
+.panduan__langkah--kunci { border-color: var(--amber); background: #fbfdf9; }
 .panduan__nomor {
   flex: 0 0 auto; width: 2.3rem; height: 2.3rem; border-radius: 50%;
   background: var(--ink); color: var(--amber);
@@ -264,7 +264,7 @@ em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
 .panduan__isi p { font-size: .92rem; color: var(--t-body); }
 .panduan__isi code {
   font-family: var(--f-mono); font-size: .82em;
-  background: rgba(13,26,18,.07); border-radius: 5px; padding: .1rem .35rem;
+  background: rgba(11,31,28,.07); border-radius: 5px; padding: .1rem .35rem;
 }
 .panduan__gambar {
   flex: 0 0 auto; width: 3.1rem; height: 3.1rem; border-radius: var(--r);

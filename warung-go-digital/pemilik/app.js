@@ -2754,6 +2754,7 @@
       Inti.unduh('cadangan-warung-' + Inti.hariIni() + '.json', JSON.stringify(db(), null, 2), 'application/json');
       Inti.toast('Cadangan diunduh', 'ok');
     });
+    pasangPanduan(root);
   };
 
   const bukaTarget = () => {
@@ -2922,21 +2923,7 @@
   };
 
   const bantuan = () => {
-    const m = Inti.modal({
-      judul: 'Cara pakai aplikasi ini',
-      isi: `
-        <ol class="aturan">
-          <li><b>Dasbor</b> — lihat ringkasan omzet, laba, tren, dan saran hari ini.</li>
-          <li><b>Catat</b> — isi pendapatan, pengeluaran, dan jumlah transaksi tiap hari.</li>
-          <li><b>Riwayat</b> — lihat rekap dan barang terlaris Anda.</li>
-          <li><b>Kirim</b> — unduh berkas laporan lalu kirim ke pengelola lewat WhatsApp.</li>
-          <li><b>Warung</b> — lengkapi nama dan lokasi warung Anda.</li>
-        </ol>
-        <div class="notis notis--biru" style="margin-top:14px">${Inti.ikon('info', '', 18)}<span>Catatan Anda tersimpan di HP ini saja. Pengelola hanya menerima laporan yang Anda kirim, dan tidak dapat membuka catatan Anda yang lain.</span></div>
-        <div class="notis notis--kuning">${Inti.ikon('alert', '', 18)}<span>Ingat mencadangkan data secara berkala lewat tab Warung, agar aman bila berganti HP.</span></div>`,
-      aksi: '<button class="btn btn--pri" data-tutup>Mengerti</button>',
-    });
-    Inti.qa('[data-tutup]', m).forEach((b) => b.addEventListener('click', Inti.tutupModal));
+    if (typeof Tutorial !== 'undefined') Tutorial.bantuan('pemilik');
   };
 
   // Dipanggil hanya setelah pengguna berhasil masuk.
@@ -2960,6 +2947,14 @@
     if (!warung()) state.tab = 'warung';
     Inti.cariCepat(TAB, pindah);
     render();
+
+    // Tutorial pertama kali hanya di aplikasi (APK/PWA), bukan di peramban web.
+    document.addEventListener('wgd-tutorial-pindah', (e) => {
+      if (e.detail && e.detail.peran === 'pemilik' && e.detail.tab) pindah(e.detail.tab);
+    });
+    if (typeof Tutorial !== 'undefined' && Tutorial.modeAplikasi()) {
+      setTimeout(() => Tutorial.mulai({ peran: 'pemilik' }), 650);
+    }
 
     // Kirim otomatis ke server sinkron (bila pengelola memberi alamat).
     Sinkron.aturPeran('pemilik');

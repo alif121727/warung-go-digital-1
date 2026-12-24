@@ -1,66 +1,110 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Segelas es teh manis tersenyum dengan sedotan">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Mbak Es Teh, gelas es teh manis lucu dengan sedotan, es batu, dan irisan lemon">
   <defs>
-    <radialGradient id="etGlow" cx="50%" cy="52%" r="60%">
-      <stop offset="0%" stop-color="#f5a524" stop-opacity=".26"/>
-      <stop offset="100%" stop-color="#f5a524" stop-opacity="0"/>
+    <radialGradient id="etGlow" cx="50%" cy="50%" r="62%">
+      <stop offset="0%" stop-color="#d2a35c" stop-opacity=".30"/>
+      <stop offset="100%" stop-color="#d2a35c" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="etTea" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#e06b3c"/>
-      <stop offset="100%" stop-color="#c9542a"/>
-    </linearGradient>
-      <radialGradient id="__PLATE" cx="38%" cy="28%" r="86%">
-      <stop offset="0%" stop-color="#24503a"/>
+    <radialGradient id="etPlate" cx="36%" cy="24%" r="88%">
+      <stop offset="0%" stop-color="#2a5b42"/>
       <stop offset="58%" stop-color="#16301f"/>
-      <stop offset="100%" stop-color="#0d1a12"/>
+      <stop offset="100%" stop-color="#0b1f1c"/>
     </radialGradient>
-    <linearGradient id="__RIM" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f5a524"/>
-      <stop offset="55%" stop-color="#e06b3c"/>
-      <stop offset="100%" stop-color="#3ba55d"/>
+    <linearGradient id="etRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e7c68f"/>
+      <stop offset="48%" stop-color="#b8863f"/>
+      <stop offset="100%" stop-color="#2f8f6b"/>
+    </linearGradient>
+    <linearGradient id="etTea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c97a3f"/>
+      <stop offset="55%" stop-color="#b65a2d"/>
+      <stop offset="100%" stop-color="#8f3f1e"/>
+    </linearGradient>
+    <linearGradient id="etCup" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+      <stop offset="48%" stop-color="#e9f4ee" stop-opacity=".82"/>
+      <stop offset="100%" stop-color="#cfe3d8" stop-opacity=".72"/>
+    </linearGradient>
+    <linearGradient id="etStraw" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e7c68f"/>
+      <stop offset="48%" stop-color="#d2a35c"/>
+      <stop offset="100%" stop-color="#b8863f"/>
     </linearGradient>
   </defs>
 
-  <circle cx="120" cy="120" r="113" fill="url(#__PLATE)" stroke="url(#__RIM)" stroke-width="3"/>
-  <circle cx="120" cy="120" r="103" fill="none" stroke="#0d1a12" stroke-opacity=".10" stroke-width="1.6"/>
+  <circle cx="120" cy="120" r="113" fill="url(#etPlate)" stroke="url(#etRim)" stroke-width="3"/>
+  <circle cx="120" cy="120" r="103" fill="none" stroke="#0b1f1c" stroke-opacity=".18" stroke-width="1.6"/>
+  <circle cx="120" cy="120" r="96" fill="url(#etGlow)" opacity=".8"/>
 
-  <circle cx="120" cy="120" r="96" fill="url(#etGlow)" opacity=".55"/>
+  <circle cx="44" cy="66" r="3" fill="#d2a35c" opacity=".8"/>
+  <circle cx="198" cy="78" r="2.4" fill="#2f8f6b" opacity=".8"/>
+  <circle cx="194" cy="174" r="2" fill="#e7c68f" opacity=".5"/>
+  <circle cx="48" cy="168" r="2.6" fill="#e7c68f" opacity=".4"/>
 
-  <!-- Tokoh digeser agar terpusat di lingkarannya -->
-  <g transform="translate(0 -4)">
+  <ellipse cx="120" cy="207" rx="48" ry="8" fill="#061816" opacity=".42"/>
 
-  <!-- sedotan -->
-  <path d="M150 44l-14 66" stroke="#0d1a12" stroke-width="7" stroke-linecap="round"/>
-  <path d="M150 44l-14 66" stroke="#f5a524" stroke-width="3.4" stroke-linecap="round"/>
+  <!-- Sedotan -->
+  <path d="M139 70l10-30c1-4 4-6 8-5l4 1c4 1 6 4 5 8l-9 28" fill="url(#etStraw)" stroke="#0b1f1c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M146 66l7-22M153 64l6-19" stroke="#fbfdf9" stroke-width="3" stroke-linecap="round" opacity=".75"/>
 
-  <!-- gelas -->
-  <path d="M78 78h84l-9 118a12 12 0 0 1-12 11H99a12 12 0 0 1-12-11L78 78Z" fill="#fffdf7" stroke="#0d1a12" stroke-width="3.6"/>
+  <!-- Gelas dan teh -->
+  <path d="M86 76h68l-8 104c-1 8-7 14-15 14h-22c-8 0-14-6-15-14Z" fill="url(#etCup)" stroke="#0b1f1c" stroke-width="3.6" stroke-linejoin="round"/>
+  <path d="M90 108h60l-6 72c-.6 6-5 10-11 10h-26c-6 0-10.4-4-11-10Z" fill="url(#etTea)" opacity=".92"/>
+  <path d="M94 112h52" stroke="#e7c68f" stroke-width="2" opacity=".55"/>
+  <path d="M95 84c-1 28-1 62 0 92" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
 
-  <!-- teh -->
-  <path d="M84 116h72l-6 80a12 12 0 0 1-12 11H102a12 12 0 0 1-12-11l-6-80Z" fill="url(#etTea)"/>
+  <!-- Es batu -->
+  <g stroke="#0b1f1c" stroke-width="2" stroke-linejoin="round">
+    <rect x="96" y="91" width="21" height="21" rx="6" fill="#e8f7f0" opacity=".82" transform="rotate(-10 106 101)"/>
+    <rect x="127" y="88" width="19" height="19" rx="6" fill="#dff2e8" opacity=".78" transform="rotate(12 136 97)"/>
+    <rect x="112" y="111" width="16" height="16" rx="5" fill="#eef9f3" opacity=".65" transform="rotate(-18 120 119)"/>
+    <rect x="137" y="117" width="14" height="14" rx="4" fill="#e8f7f0" opacity=".55" transform="rotate(8 144 124)"/>
+  </g>
+  <circle cx="101" cy="143" r="2" fill="#fbfdf9" opacity=".55"/>
+  <circle cx="137" cy="151" r="1.7" fill="#fbfdf9" opacity=".5"/>
+  <circle cx="117" cy="166" r="2.2" fill="#fbfdf9" opacity=".42"/>
 
-  <!-- es batu -->
-  <rect x="94" y="92" width="24" height="24" rx="6" fill="#fffdf7" opacity=".82"/>
-  <rect x="122" y="98" width="22" height="22" rx="6" fill="#fffdf7" opacity=".68"/>
-  <rect x="104" y="124" width="20" height="20" rx="5" fill="#fffdf7" opacity=".5"/>
+  <!-- Label wajah -->
+  <ellipse cx="120" cy="139" rx="31" ry="27" fill="#fbfdf9" stroke="#0b1f1c" stroke-width="2.6" opacity=".97"/>
+  <ellipse cx="105" cy="136" rx="6" ry="7" fill="#0b1f1c"/>
+  <ellipse cx="135" cy="136" rx="6" ry="7" fill="#0b1f1c"/>
+  <circle cx="107" cy="134" r="1.8" fill="#fbfdf9"/>
+  <circle cx="137" cy="134" r="1.8" fill="#fbfdf9"/>
+  <path d="M99 127c3-3 7-3 10 0M131 127c3-3 7-3 10 0" stroke="#0b1f1c" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M112 147c4 4 12 4 16 0" stroke="#0b1f1c" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="98" cy="145" r="4.2" fill="#c9542a" opacity=".17"/>
+  <circle cx="142" cy="145" r="4.2" fill="#c9542a" opacity=".17"/>
 
-  <!-- mata di badan gelas -->
-  <circle cx="104" cy="150" r="4.6" fill="#fffdf7"/>
-  <circle cx="136" cy="150" r="4.6" fill="#fffdf7"/>
-  <circle cx="105.4" cy="148.6" r="1.7" fill="#0d1a12"/>
-  <circle cx="137.4" cy="148.6" r="1.7" fill="#0d1a12"/>
+  <!-- Tutup gelas -->
+  <path d="M81 69h78a5 5 0 0 1 5 5v6a5 5 0 0 1-5 5H81a5 5 0 0 1-5-5v-6a5 5 0 0 1 5-5Z" fill="#fbfdf9" stroke="#0b1f1c" stroke-width="3.2"/>
+  <path d="M80 76h80" stroke="#d2a35c" stroke-width="3" opacity=".8"/>
+  <path d="M96 72h20" stroke="#e7eee6" stroke-width="2.4" stroke-linecap="round"/>
 
-  <!-- pipi -->
-  <ellipse cx="92" cy="158" rx="6" ry="4" fill="#f5a524" opacity=".55"/>
-  <ellipse cx="148" cy="158" rx="6" ry="4" fill="#f5a524" opacity=".55"/>
+  <!-- Lemon di bibir gelas -->
+  <g transform="rotate(18 160 78)">
+    <circle cx="160" cy="78" r="14" fill="#e7c68f" stroke="#0b1f1c" stroke-width="2.8"/>
+    <circle cx="160" cy="78" r="9" fill="#f6dd9f" stroke="#b8863f" stroke-width="1.6"/>
+    <path d="M160 69v18M151 78h18M154 72l12 12M166 72l-12 12" stroke="#d2a35c" stroke-width="1.4"/>
+  </g>
 
-  <!-- senyum -->
-  <path d="M110 160c4 5 12 5 16 0" stroke="#0d1a12" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- Lengan kiri melambai -->
+  <path d="M87 126c-10 0-18-4-24-11" stroke="#0b1f1c" stroke-width="12" stroke-linecap="round"/>
+  <path d="M87 126c-10 0-18-4-24-11" stroke="#e8f4ee" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="59" cy="111" r="9.5" fill="#f6dd9f" stroke="#0b1f1c" stroke-width="2.8"/>
+  <path d="M52 106c-1-4 0-6 2-8M57 104c0-4 1-6 3-7M62 105c1-4 2-6 4-6" stroke="#0b1f1c" stroke-width="2" stroke-linecap="round"/>
 
-  <!-- tutup gelas -->
-  <path d="M72 70h96l-4 12H76l-4-12Z" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.4"/>
-  <path d="M120 70V58" stroke="#0d1a12" stroke-width="3.4" stroke-linecap="round"/></g>
+  <!-- Lengan kanan memegang irisan lemon -->
+  <path d="M153 127c10 1 17 6 20 13" stroke="#0b1f1c" stroke-width="12" stroke-linecap="round"/>
+  <path d="M153 127c10 1 17 6 20 13" stroke="#e8f4ee" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="176" cy="145" r="8.5" fill="#f6dd9f" stroke="#0b1f1c" stroke-width="2.8"/>
+  <g transform="rotate(-15 188 153)">
+    <path d="M176 153a12 12 0 0 1 24 0Z" fill="#e7c68f" stroke="#0b1f1c" stroke-width="2.4" stroke-linejoin="round"/>
+    <path d="M188 153v-9M181 151l5-5M195 151l-5-5" stroke="#b8863f" stroke-width="1.4"/>
+  </g>
 
-
-  <path d="M52 92l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#f5a524"/>
-  <circle cx="192" cy="104" r="4" fill="#3ba55d"/>
+  <!-- Percikan dan kilau -->
+  <path d="M70 78c-5-1-9-4-11-8M64 70c-3 2-7 3-10 2M177 96c5-2 8-5 9-9" stroke="#d2a35c" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+  <circle cx="66" cy="60" r="2.4" fill="#e7c68f" opacity=".8"/>
+  <circle cx="184" cy="84" r="2" fill="#2f8f6b" opacity=".8"/>
+  <path d="M193 108l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5 2.5-7Z" fill="#d2a35c"/>
+  <path d="M48 130l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#e7c68f" opacity=".8"/>
 </svg>

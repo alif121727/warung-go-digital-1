@@ -1,79 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Pemilik warung memegang ponsel berisi QR menu">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none" role="img" aria-label="Pak Warung tersenyum, memakai peci dan celemek, melambaikan tangan sambil memegang ponsel berisi QR menu">
   <defs>
-    <radialGradient id="pwGlow" cx="50%" cy="46%" r="60%">
-      <stop offset="0%" stop-color="#f5a524" stop-opacity=".30"/>
-      <stop offset="62%" stop-color="#f5a524" stop-opacity=".07"/>
-      <stop offset="100%" stop-color="#f5a524" stop-opacity="0"/>
+    <radialGradient id="pwGlow" cx="50%" cy="44%" r="62%">
+      <stop offset="0%" stop-color="#d2a35c" stop-opacity=".32"/>
+      <stop offset="62%" stop-color="#d2a35c" stop-opacity=".07"/>
+      <stop offset="100%" stop-color="#d2a35c" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="pwPlate" cx="36%" cy="24%" r="88%">
+      <stop offset="0%" stop-color="#2a5b42"/>
+      <stop offset="58%" stop-color="#16301f"/>
+      <stop offset="100%" stop-color="#0b1f1c"/>
+    </radialGradient>
+    <linearGradient id="pwRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e7c68f"/>
+      <stop offset="48%" stop-color="#b8863f"/>
+      <stop offset="100%" stop-color="#2f8f6b"/>
+    </linearGradient>
+    <linearGradient id="pwShirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#e7eee6"/>
+    </linearGradient>
+    <linearGradient id="pwApron" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d2a35c"/>
+      <stop offset="100%" stop-color="#9a6528"/>
+    </linearGradient>
     <linearGradient id="pwPhone" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#1b3324"/>
-      <stop offset="100%" stop-color="#0d1a12"/>
+      <stop offset="100%" stop-color="#061816"/>
     </linearGradient>
-      <radialGradient id="__PLATE" cx="38%" cy="28%" r="86%">
-      <stop offset="0%" stop-color="#24503a"/>
-      <stop offset="58%" stop-color="#16301f"/>
-      <stop offset="100%" stop-color="#0d1a12"/>
+    <radialGradient id="pwSkin" cx="38%" cy="28%" r="80%">
+      <stop offset="0%" stop-color="#ffe3c7"/>
+      <stop offset="100%" stop-color="#e8b98f"/>
     </radialGradient>
-    <linearGradient id="__RIM" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f5a524"/>
-      <stop offset="55%" stop-color="#e06b3c"/>
-      <stop offset="100%" stop-color="#3ba55d"/>
-    </linearGradient>
   </defs>
 
-  <circle cx="120" cy="120" r="113" fill="url(#__PLATE)" stroke="url(#__RIM)" stroke-width="3"/>
-  <circle cx="120" cy="120" r="103" fill="none" stroke="#0d1a12" stroke-opacity=".10" stroke-width="1.6"/>
+  <circle cx="120" cy="120" r="113" fill="url(#pwPlate)" stroke="url(#pwRim)" stroke-width="3"/>
+  <circle cx="120" cy="120" r="103" fill="none" stroke="#0b1f1c" stroke-opacity=".18" stroke-width="1.6"/>
+  <circle cx="120" cy="120" r="96" fill="url(#pwGlow)" opacity=".8"/>
 
-  <circle cx="120" cy="120" r="96" fill="url(#pwGlow)" opacity=".55"/>
+  <circle cx="46" cy="62" r="3.2" fill="#d2a35c" opacity=".7"/>
+  <circle cx="196" cy="76" r="2.4" fill="#2f8f6b" opacity=".8"/>
+  <circle cx="190" cy="176" r="2" fill="#e7c68f" opacity=".55"/>
+  <circle cx="54" cy="174" r="2.6" fill="#e7c68f" opacity=".4"/>
 
-  <!-- Tokoh digeser agar terpusat di lingkarannya -->
-  <g transform="translate(-18 -24)">
+  <ellipse cx="120" cy="211" rx="58" ry="9" fill="#061816" opacity=".42"/>
 
-  <rect x="92" y="206" width="22" height="20" rx="9" fill="#132419"/>
-  <rect x="124" y="206" width="22" height="20" rx="9" fill="#132419"/>
+  <rect x="98" y="186" width="18" height="26" rx="8" fill="#143a2b" stroke="#0b1f1c" stroke-width="3"/>
+  <rect x="125" y="186" width="18" height="26" rx="8" fill="#143a2b" stroke="#0b1f1c" stroke-width="3"/>
+  <path d="M95 207h25a8 8 0 0 1 8 8v2H95z" fill="#0b1f1c"/>
+  <path d="M122 207h25v10h-33v-2a8 8 0 0 1 8-8Z" fill="#0b1f1c"/>
+  <path d="M99 210h15M128 210h15" stroke="#2f8f6b" stroke-width="2" stroke-linecap="round" opacity=".7"/>
 
-  <path d="M119 144c25 0 43 16 43 39v19a8 8 0 0 1-8 8H84a8 8 0 0 1-8-8v-19c0-23 18-39 43-39Z" fill="#fffdf7" stroke="#0d1a12" stroke-width="3.4"/>
-  <path d="M119 144c12 0 21 4 27 11l-11 9v42H103v-42l-11-9c6-7 15-11 27-11Z" fill="#f6f0e2" stroke="#0d1a12" stroke-width="2.8"/>
-  <path d="M112 150v50M126 150v50" stroke="#e0d5bd" stroke-width="2.4" stroke-linecap="round"/>
-  <circle cx="97" cy="152" r="3.4" fill="#f5a524"/>
-  <circle cx="141" cy="152" r="3.4" fill="#f5a524"/>
+  <path d="M91 153c7-8 17-12 29-12s22 4 29 12l5 45c1 8-5 14-13 14H99c-8 0-14-6-13-14Z" fill="url(#pwShirt)" stroke="#0b1f1c" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M111 142c3 5 6 8 9 8s6-3 9-8" stroke="#0b1f1c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M119 150v18" stroke="#cbd8cc" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="119" cy="172" r="2" fill="#9a6528"/>
+  <circle cx="119" cy="181" r="2" fill="#9a6528"/>
 
-  <path d="M84 170c-9 6-14 15-13 25" stroke="#0d1a12" stroke-width="13" stroke-linecap="round"/>
-  <circle cx="72" cy="197" r="9.5" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.2"/>
-
-  <path d="M152 168c12 2 21-3 27-12" stroke="#0d1a12" stroke-width="13" stroke-linecap="round"/>
-
-  <g transform="rotate(9 190 122)">
-    <rect x="171" y="94" width="40" height="62" rx="10" fill="url(#pwPhone)" stroke="#0d1a12" stroke-width="3.2"/>
-    <rect x="177" y="101" width="28" height="48" rx="5" fill="#fffdf7"/>
-    <g fill="#0d1a12">
-      <rect x="181" y="105" width="9" height="9" rx="2"/>
-      <rect x="192" y="105" width="9" height="9" rx="2"/>
-      <rect x="181" y="116" width="9" height="9" rx="2"/>
-      <rect x="192" y="127" width="9" height="9" rx="2"/>
-      <rect x="181" y="138" width="9" height="9" rx="2"/>
-    </g>
-    <rect x="192" y="116" width="9" height="9" rx="2" fill="#f5a524"/>
+  <path d="M105 157h29l7 43c1 6-4 11-10 11h-23c-6 0-11-5-10-11Z" fill="url(#pwApron)" stroke="#0b1f1c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M108 160c2 18 3 34 2 48M131 160c-2 18-3 34-2 48" stroke="#f0cf9b" stroke-width="1.5" opacity=".55"/>
+  <path d="M111 157l8 9 8-9" stroke="#0b1f1c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="108" y="178" width="23" height="19" rx="3.5" fill="#fbfdf9" stroke="#0b1f1c" stroke-width="2.2"/>
+  <g fill="#0b1f1c">
+    <rect x="111" y="181" width="5" height="5" rx="1"/>
+    <rect x="123" y="181" width="5" height="5" rx="1"/>
+    <rect x="111" y="189" width="5" height="5" rx="1"/>
+    <rect x="118" y="189" width="3" height="3" rx=".6" fill="#b8863f"/>
   </g>
 
-  <circle cx="116" cy="100" r="34" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3.4"/>
+  <path d="M95 162c-13-2-23-11-27-23" stroke="#0b1f1c" stroke-width="14" stroke-linecap="round"/>
+  <path d="M95 162c-13-2-23-11-27-23" stroke="url(#pwShirt)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M91 159c-9-3-16-9-19-17" stroke="#d6e2d5" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+  <circle cx="65" cy="134" r="10.5" fill="url(#pwSkin)" stroke="#0b1f1c" stroke-width="3"/>
+  <path d="M57 129c-2-4-1-7 1-9M61 126c-1-4 0-7 2-8M66 125c0-4 1-6 3-7" stroke="#0b1f1c" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M55 138c-3 1-5 3-5 5" stroke="#0b1f1c" stroke-width="2.2" stroke-linecap="round"/>
 
-  <path d="M89 90V76c0-6 5-11 11-11h32c6 0 11 5 11 11v14Z" fill="#0d1a12"/>
-  <path d="M87 88h58" stroke="#f5a524" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M145 161c13 3 20 9 23 18" stroke="#0b1f1c" stroke-width="14" stroke-linecap="round"/>
+  <path d="M145 161c13 3 20 9 23 18" stroke="url(#pwShirt)" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="168" cy="180" r="9.5" fill="url(#pwSkin)" stroke="#0b1f1c" stroke-width="3"/>
 
-  <circle cx="83" cy="102" r="5" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3"/>
-  <circle cx="149" cy="102" r="5" fill="#f6f0e2" stroke="#0d1a12" stroke-width="3"/>
+  <circle cx="84" cy="104" r="7" fill="url(#pwSkin)" stroke="#0b1f1c" stroke-width="2.8"/>
+  <circle cx="150" cy="104" r="7" fill="url(#pwSkin)" stroke="#0b1f1c" stroke-width="2.8"/>
+  <circle cx="118" cy="103" r="37" fill="url(#pwSkin)" stroke="#0b1f1c" stroke-width="3.4"/>
+  <path d="M88 94c-4 1-6 5-5 9M147 94c4 1 6 5 5 9" stroke="#0b1f1c" stroke-width="2.2" stroke-linecap="round" opacity=".65"/>
 
-  <path d="M100 90c3-3 8-3 11 0M122 90c3-3 8-3 11 0" stroke="#0d1a12" stroke-width="3" stroke-linecap="round"/>
+  <path d="M84 88c0-18 15-31 34-31s34 13 34 31v6H84Z" fill="#132419" stroke="#0b1f1c" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M84 88h68" stroke="#b8863f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M96 64c6-5 13-7 22-7" stroke="#2f8f6b" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <path d="M90 84c7-3 17-4 28-4s21 1 28 4" stroke="#0b1f1c" stroke-width="2" opacity=".45"/>
 
-  <path d="M101 101c2.6 3 7.4 3 10 0" stroke="#0d1a12" stroke-width="3.2" stroke-linecap="round"/>
-  <circle cx="128" cy="101" r="4.4" fill="#0d1a12"/>
-  <circle cx="129.6" cy="99.6" r="1.5" fill="#fffdf7"/>
+  <path d="M99 94c4-4 9-4 13-1M124 93c4-3 9-3 13 1" stroke="#0b1f1c" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="105" cy="103" rx="5.6" ry="6.2" fill="#0b1f1c"/>
+  <ellipse cx="131" cy="103" rx="5.6" ry="6.2" fill="#0b1f1c"/>
+  <circle cx="107" cy="101" r="1.8" fill="#fbfdf9"/>
+  <circle cx="133" cy="101" r="1.8" fill="#fbfdf9"/>
+  <path d="M118 106c-2 3-3 5-1 6.5h3c2-1.5 1-3.5-2-6.5Z" fill="#d89a6a" stroke="#0b1f1c" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M104 116c4-4 9-4 14 0 5-4 10-4 14 0" stroke="#0b1f1c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M108 124c6 6 14 6 20 0" stroke="#0b1f1c" stroke-width="3" stroke-linecap="round"/>
+  <path d="M113 127c4 3 8 3 12 0" stroke="#c9542a" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+  <circle cx="97" cy="115" r="6" fill="#c9542a" opacity=".16"/>
+  <circle cx="139" cy="115" r="6" fill="#c9542a" opacity=".16"/>
+  <path d="M96 110c-3 0-5 1-6 3M140 110c3 0 5 1 6 3" stroke="#b8863f" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>
 
-  <path d="M104 110c4-4 8-4 12 0 4-4 8-4 12 0" stroke="#0d1a12" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-  <path d="M108 118c5 5 12 5 17 0" stroke="#0d1a12" stroke-width="3.2" stroke-linecap="round"/></g>
+  <g transform="rotate(9 174 139)">
+    <rect x="154" y="107" width="45" height="67" rx="10" fill="url(#pwPhone)" stroke="#0b1f1c" stroke-width="3"/>
+    <rect x="160" y="114" width="33" height="53" rx="5" fill="#fbfdf9"/>
+    <rect x="174" y="110" width="7" height="2.5" rx="1.2" fill="#2f8f6b"/>
+    <g fill="#0b1f1c">
+      <rect x="164" y="118" width="10" height="10" rx="1.5"/>
+      <rect x="180" y="118" width="10" height="10" rx="1.5"/>
+      <rect x="164" y="134" width="10" height="10" rx="1.5"/>
+      <rect x="180" y="134" width="5" height="5" rx="1"/>
+      <rect x="187" y="139" width="4" height="4" rx=".8"/>
+      <rect x="164" y="149" width="5" height="5" rx="1"/>
+      <rect x="171" y="149" width="5" height="5" rx="1"/>
+      <rect x="180" y="149" width="10" height="5" rx="1"/>
+    </g>
+    <g fill="#fbfdf9">
+      <rect x="166" y="120" width="3" height="3"/>
+      <rect x="182" y="120" width="3" height="3"/>
+      <rect x="166" y="136" width="3" height="3"/>
+    </g>
+    <rect x="182" y="136" width="3" height="3" fill="#b8863f"/>
+    <rect x="173" y="157" width="8" height="3" rx="1.5" fill="#b8863f"/>
+  </g>
+  <path d="M158 166c3-2 7-1 9 2l4 5c2 3 1 6-2 7-3 1-6-1-8-4l-4-5c-1-2 0-4 1-5Z" fill="url(#pwSkin)" stroke="#0b1f1c" stroke-width="2.6"/>
+  <path d="M162 170l6 3M160 174l6 3" stroke="#0b1f1c" stroke-width="1.8" stroke-linecap="round"/>
 
-
-  <path d="M188 62l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#f5a524"/>
-  <circle cx="58" cy="80" r="4" fill="#3ba55d"/>
+  <path d="M193 66l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8Z" fill="#d2a35c"/>
+  <path d="M51 84l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" fill="#e7c68f" opacity=".8"/>
+  <circle cx="204" cy="126" r="3" fill="#2f8f6b"/>
+  <circle cx="38" cy="132" r="2.2" fill="#d2a35c" opacity=".7"/>
 </svg>

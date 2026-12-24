@@ -745,7 +745,7 @@ const App = (() => {
       onBuka: (box) => {
         const canvas = UI.q('#qrMenuCanvas', box);
         try {
-          QR.draw(canvas, url, { size: 260, ecc: 'M', dark: '#0d1a12' });
+          QR.draw(canvas, url, { size: 260, ecc: 'M', dark: '#0b1f1c' });
         } catch (e) {
           UI.q('#qrMenuCanvas', box).outerHTML = `<p class="badge badge--merah">QR gagal dibuat: ${UI.esc(e.message)}</p>`;
         }
@@ -928,7 +928,7 @@ const App = (() => {
       <style>
         @page { size: A5; margin: 12mm; }
         body { font-family: system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; }
-        .kartu { border: 3px solid #0d1a12; border-radius: 22px; padding: 30px 34px; text-align: center; max-width: 420px; }
+        .kartu { border: 3px solid #0b1f1c; border-radius: 22px; padding: 30px 34px; text-align: center; max-width: 420px; }
         .brand { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #b3730a; font-weight: 700; }
         h1 { font-size: 27px; margin: 9px 0 4px; letter-spacing: -.02em; }
         .sub { color: #4a574f; font-size: 13px; margin-bottom: 20px; }

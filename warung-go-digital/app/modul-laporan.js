@@ -305,9 +305,9 @@
       <title>Laporan ${lap.label} — Warung Go Digital</title>
       <style>
         @page { size: A4; margin: 15mm; }
-        body { font-family: system-ui, sans-serif; color: #0d1a12; margin: 0; font-size: 12.5px; line-height: 1.6; }
-        .head { display: flex; align-items: center; gap: 14px; border-bottom: 4px solid #f5a524; padding-bottom: 16px; margin-bottom: 22px; }
-        .logo { width: 50px; height: 50px; border-radius: 13px; background: #f5a524; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+        body { font-family: system-ui, sans-serif; color: #0b1f1c; margin: 0; font-size: 12.5px; line-height: 1.6; }
+        .head { display: flex; align-items: center; gap: 14px; border-bottom: 4px solid #b8863f; padding-bottom: 16px; margin-bottom: 22px; }
+        .logo { width: 50px; height: 50px; border-radius: 13px; background: #b8863f; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
         h1 { font-size: 21px; margin: 0; }
         .sub { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #888; }
         .periode { margin-left: auto; text-align: right; font-size: 12px; color: #666; }
@@ -322,10 +322,10 @@
         .num { text-align: right; font-variant-numeric: tabular-nums; }
         .chart { display: flex; align-items: flex-end; gap: 9px; height: 130px; margin-top: 10px; }
         .chart > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; height: 100%; }
-        .bar { width: 100%; max-width: 46px; background: linear-gradient(180deg, #f5a524, #dd8b09); border-radius: 4px 4px 0 0; }
+        .bar { width: 100%; max-width: 46px; background: linear-gradient(180deg, #b8863f, #a86f2c); border-radius: 4px 4px 0 0; }
         .lbl { font-size: 10px; color: #666; }
-        .catatan { border-left: 3px solid #3ba55d; background: #f4faf6; padding: 11px 14px; border-radius: 0 8px 8px 0; margin-top: 8px; }
-        .catatan.warn { border-color: #f5a524; background: #fdf8ee; }
+        .catatan { border-left: 3px solid #2f8f6b; background: #f4faf6; padding: 11px 14px; border-radius: 0 8px 8px 0; margin-top: 8px; }
+        .catatan.warn { border-color: #b8863f; background: #fdf8ee; }
         .catatan.info { border-color: #3b82f6; background: #f2f7ff; }
         .foot { margin-top: 34px; padding-top: 12px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #888; display: flex; justify-content: space-between; }
         .two { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }

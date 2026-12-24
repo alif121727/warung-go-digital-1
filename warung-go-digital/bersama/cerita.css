@@ -34,7 +34,7 @@
   position: absolute; inset: auto -20% -30% auto;
   width: 70%; aspect-ratio: 1;
   background: radial-gradient(circle at 50% 50%,
-    rgba(245,165,36,.20), rgba(224,107,60,.10) 42%, transparent 70%);
+    rgba(210,163,92,.20), rgba(181,106,74,.10) 42%, transparent 70%);
   filter: blur(12px);
   pointer-events: none;
 }
@@ -55,7 +55,7 @@
 }
 .cerita__nomor::after {
   content: ""; flex: 1; min-width: 40px; height: 1px;
-  background: linear-gradient(90deg, rgba(245,165,36,.5), transparent);
+  background: linear-gradient(90deg, rgba(210,163,92,.5), transparent);
 }
 .cerita__adegan h3 {
   font-size: clamp(1.4rem, 3vw, 2rem);
@@ -74,7 +74,7 @@
 
 /* Kalimat tokoh ditandai garis di kiri, seperti kutipan. */
 .cerita__ucap {
-  border-left: 3px solid rgba(245,165,36,.55);
+  border-left: 3px solid rgba(210,163,92,.55);
   padding-left: .95rem;
   font-style: italic;
   color: var(--t-onDark) !important;
@@ -96,7 +96,7 @@
 .cerita__adegan video {
   width: 100%; height: auto; display: block;
   border-radius: var(--r-lg);
-  background: #0d1a12; /* letterbox sebelum video siap */
+  background: #0b1f1c; /* letterbox sebelum video siap */
 }
 /* Poster dan bingkai video dibuat sama tinggi supaya tata letak tidak
    melompat saat video mulai berjalan. */
@@ -132,7 +132,7 @@
   justify-self: center;
   border-radius: var(--r-lg);
   overflow: hidden;
-  background: #0d1a12;
+  background: #0b1f1c;
   box-shadow: 0 30px 60px -30px rgba(0,0,0,.75);
 }
 .cerita--panggung .cerita__gambar img,
@@ -202,7 +202,7 @@
 .cerita__langkah button[aria-current="true"]::before {
   background: var(--amber);
   width: 54px;
-  box-shadow: 0 0 16px -2px rgba(245,165,36,.8);
+  box-shadow: 0 0 16px -2px rgba(210,163,92,.8);
 }
 .cerita__langkah button:hover::before { background: rgba(219,229,220,.45); }
 .cerita__langkah button[aria-current="true"]:hover::before { background: var(--amber); }
@@ -238,7 +238,7 @@
   color: var(--ink);
   display: grid; place-items: center;
   margin-bottom: .7rem;
-  box-shadow: 0 18px 40px -18px rgba(245,165,36,.85);
+  box-shadow: 0 18px 40px -18px rgba(210,163,92,.85);
   animation: cerita-lambang 4.5s var(--ax-ease, ease-in-out) infinite;
 }
 .cerita__lambang svg { width: 32px; height: 32px; }
@@ -285,20 +285,20 @@
    Ditulis di berkas ini karena `cerita.css` dimuat SETELAH `styles.css`;
    aturan terang di `styles.css` akan kalah oleh aturan gelap di sini.
    ══════════════════════════════════════════════════════════ */
-.cerita { background: linear-gradient(180deg, #f4f9f6, #edf5f0); color: var(--t-body); }
+.cerita { background: linear-gradient(180deg, #f5faf6, #edf5ef); color: var(--t-body); }
 .cerita__aurora { opacity: .35; }
 .cerita__head h2 { color: var(--ink); }
 .cerita__head p { color: var(--t-muted); }
-.cerita__nomor { color: #a96500; }
+.cerita__nomor { color: #8a5a1f; }
 .cerita__nomor::after { background: linear-gradient(90deg, rgba(169, 101, 0, .35), transparent); }
 .cerita__adegan h3 { color: var(--ink); }
 .cerita__adegan p { color: var(--t-body); }
-.cerita__adegan strong { color: #8a4f00; }
+.cerita__adegan strong { color: #7a4e16; }
 .cerita__ucap { color: var(--t-strong) !important; border-left-color: rgba(169, 101, 0, .45); }
-.cerita__langkah button::before { background: rgba(13, 26, 18, .16); }
-.cerita__langkah button:hover::before { background: rgba(13, 26, 18, .32); }
-.cerita__jalur { background: rgba(13, 26, 18, .12); }
-.cerita__penutup { background: #fff; border: 1px solid rgba(13, 26, 18, .10); border-radius: 24px; box-shadow: 0 24px 60px -40px rgba(13, 26, 18, .35); }
+.cerita__langkah button::before { background: rgba(11, 31, 28, .16); }
+.cerita__langkah button:hover::before { background: rgba(11, 31, 28, .32); }
+.cerita__jalur { background: rgba(11, 31, 28, .12); }
+.cerita__penutup { background: #fff; border: 1px solid rgba(11, 31, 28, .10); border-radius: 24px; box-shadow: 0 24px 60px -40px rgba(11, 31, 28, .35); }
 .cerita__judul-akhir { color: var(--ink); }
 .cerita__semboyan { color: var(--t-muted); }
-.cerita .eyebrow, .cerita .eyebrow--amber { color: #8a4f00; }
+.cerita .eyebrow, .cerita .eyebrow--amber { color: #7a4e16; }

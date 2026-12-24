@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Panduan Penggunaan — Warung Go Digital</title>
+<meta name="description" content="Panduan Warung Go Digital: pasang aplikasi, masuk pertama kali, catat penjualan, terima pesanan QR, dan kirim laporan. Lihat contoh tampilan aplikasi." />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href="https://alif121727.github.io/warung-go-digital-1/panduan.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="Warung Go Digital" />
+<meta property="og:locale" content="id_ID" />
+<meta property="og:title" content="Panduan Penggunaan — Warung Go Digital" />
+<meta property="og:description" content="Dari pasang aplikasi sampai kirim laporan: panduan bergambar untuk pemilik warung dan pengelola." />
+<meta property="og:url" content="https://alif121727.github.io/warung-go-digital-1/panduan.html" />
+<meta property="og:image" content="https://alif121727.github.io/warung-go-digital-1/gambar/panduan/pemilik-dasbor.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="theme-color" content="#0b1f1c" />
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="logo/favicon.ico" sizes="48x48" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png" />
+<link rel="preload" href="font/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="bersama/font-lokal.css">
+<link rel="stylesheet" href="styles.css" />
+<link rel="stylesheet" href="panduan.css" />
+<link rel="stylesheet" href="bersama/animasi.css" />
+</head>
+<body>
+
+<div class="fx-grain" aria-hidden="true"></div>
+<a class="skip" href="#langkah">Lewati ke panduan</a>
+
+<aside class="situs-side" id="situsSide" aria-label="Navigasi panduan">
+  <a class="situs-side__brand" href="index.html">
+    <span class="situs-side__mark" aria-hidden="true">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l3.5 5.5h-21z"/><path d="M4 9.5v10h16v-10"/><path d="M8.5 19.5V15h7v4.5"/></svg>
+    </span>
+    <span><b>Warung Go</b><small>Digital</small></span>
+  </a>
+  <p class="situs-side__label">Panduan</p>
+  <nav class="situs-side__nav">
+    <a class="on" href="#top"><span class="situs-side__ic">⌂</span><span>Mulai</span></a>
+    <a href="#langkah"><span class="situs-side__ic">1</span><span>Langkah Cepat</span></a>
+    <a href="#galeri"><span class="situs-side__ic">▣</span><span>Contoh Aplikasi</span></a>
+    <a href="#pasang"><span class="situs-side__ic">↓</span><span>Pasang</span></a>
+    <a href="#masuk"><span class="situs-side__ic">→</span><span>Masuk</span></a>
+    <a href="#catat"><span class="situs-side__ic">+</span><span>Catat</span></a>
+    <a href="#pesanan"><span class="situs-side__ic">◷</span><span>Pesanan</span></a>
+    <a href="#laporan"><span class="situs-side__ic">↗</span><span>Laporan</span></a>
+    <a href="#tanya"><span class="situs-side__ic">?</span><span>Tanya Jawab</span></a>
+  </nav>
+  <div class="situs-side__bawah">
+    <a class="situs-side__akun" href="unduh.html">
+      <span class="situs-side__avatar">↓</span>
+      <span><b>Unduh aplikasi</b><small>Android &amp; iPhone</small></span>
+    </a>
+    <a class="btn btn--amber btn--full" href="pemilik/">Buka Panel Pemilik</a>
+  </div>
+</aside>
+
+<header class="topbar" id="topbar">
+  <div class="topbar__inner">
+    <a class="logo" href="index.html">
+      <span class="logo__mark" aria-hidden="true">
+        <img src="logo/lambang-putih.svg" width="21" height="21" alt="" />
+      </span>
+      <span class="logo__word">Warung<b>Go</b>Digital</span>
+    </a>
+
+    <div class="topbar__situs">
+      <b>Panduan Penggunaan</b>
+      <small>Dari pasang sampai laporan</small>
+    </div>
+
+    <nav class="menu" aria-label="Navigasi utama">
+      <a href="index.html">Beranda</a>
+      <a href="#langkah">Langkah Cepat</a>
+      <a href="#galeri">Contoh Aplikasi</a>
+      <a href="#pasang">Pasang</a>
+      <a href="#masuk">Masuk</a>
+      <a href="#tanya">Tanya Jawab</a>
+    </nav>
+
+    <a class="btn btn--outline btn--xs" href="unduh.html">Unduh APK</a>
+    <a class="btn btn--amber btn--xs" href="pemilik/">Buka Aplikasi</a>
+
+    <button class="burger" id="burger" aria-label="Buka menu" aria-expanded="false" aria-controls="menuPanel">
+      <span></span><span></span>
+    </button>
+  </div>
+
+  <nav class="menu-panel" id="menuPanel" aria-label="Navigasi seluler">
+    <a href="index.html">Beranda</a>
+    <a href="#langkah">Langkah Cepat</a>
+    <a href="#galeri">Contoh Aplikasi</a>
+    <a href="#pasang">Pasang Aplikasi</a>
+    <a href="#masuk">Masuk &amp; Tutorial</a>
+    <a href="#catat">Catat Penjualan</a>
+    <a href="#pesanan">Pesanan &amp; Pembayaran</a>
+    <a href="#laporan">Kirim Laporan</a>
+    <a href="#tanya">Tanya Jawab</a>
+    <a href="unduh.html">Unduh APK</a>
+    <a class="btn btn--amber btn--full" href="pemilik/">Buka Panel Pemilik</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- ══ HERO ══════════════════════════════════════════════ -->
+<section class="panduan-hero">
+  <div class="wrap panduan-hero__inner">
+    <div>
+      <span class="eyebrow eyebrow--amber">Panduan penggunaan</span>
+      <h1>Cara pakai <em>Warung Go Digital</em>, dari awal sampai laporan.</h1>
+      <p class="panduan-hero__lead">Tidak perlu bolak-balik mencari petunjuk. Semua langkah ada di
+        halaman ini: memasang aplikasi, membuat akun, mencatat penjualan, menerima pesanan QR,
+        dan mengirim laporan ke pengelola.</p>
+      <div class="panduan-hero__aksi">
+        <a class="btn btn--amber" href="unduh.html">Unduh aplikasi</a>
+        <a class="btn btn--outline" href="pemilik/">Buka Panel Pemilik</a>
+        <a class="btn btn--ink" href="#galeri">Lihat contoh tampilan</a>
+      </div>
+      <p class="panduan-hero__catatan"><b>Tutorial pertama kali</b> muncul otomatis di dalam aplikasi
+        setelah Anda masuk. Bisa dibuka lagi lewat tombol <b>Bantuan</b> di bilah atas.</p>
+    </div>
+
+    <div class="panduan-hero__visual" aria-label="Contoh tampilan aplikasi Warung Go Digital">
+      <figure class="hp hp--belakang">
+        <img src="gambar/panduan/pemilik-menu.png" alt="Contoh tampilan tab Menu di aplikasi pemilik warung" loading="eager" />
+      </figure>
+      <figure class="hp hp--tengah">
+        <img src="gambar/panduan/pemilik-pesanan.png" alt="Contoh tampilan pesanan dan pembayaran di aplikasi pemilik warung" loading="eager" />
+      </figure>
+      <figure class="hp hp--depan">
+        <img src="gambar/panduan/pemilik-catat.png" alt="Contoh tampilan kasir cepat di aplikasi pemilik warung" loading="eager" />
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LANGKAH CEPAT ═════════════════════════════════════ -->
+<section class="sec sec--light panduan-section" id="langkah" aria-labelledby="judul-langkah">
+  <div class="wrap">
+    <header class="head">
+      <span class="eyebrow eyebrow--leaf">Enam langkah</span>
+      <h2 id="judul-langkah">Urutan yang paling mudah diikuti</h2>
+      <p>Mulai dari pasang aplikasi. Setelah warung lengkap, catat penjualan tiap hari.
+        Pengelola akan menerima laporan yang Anda kirim.</p>
+    </header>
+
+    <div class="panduan-grid">
+      <article class="langkah">
+        <span class="langkah__no">1</span>
+        <div class="langkah__isi">
+          <h3>Pasang aplikasinya</h3>
+          <p>Android: unduh APK dari halaman unduh. iPhone: buka Safari, ketuk Bagikan,
+            lalu <b>Tambahkan ke Layar Utama</b>.</p>
+          <span class="langkah__kode">Tersedia offline setelah dipasang</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">2</span>
+        <div class="langkah__isi">
+          <h3>Buat akun &amp; masuk</h3>
+          <p>Pilih <b>Buat akun</b>, isi nama pengguna dan kata sandi sendiri. Tidak ada akun
+            bawaan dan tidak ada kata sandi yang dibagikan di layar masuk.</p>
+          <span class="langkah__kode">Kata sandi tidak pernah disimpan apa adanya</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">3</span>
+        <div class="langkah__isi">
+          <h3>Ikuti tutorial singkat</h3>
+          <p>Saat pertama kali masuk, aplikasi menampilkan panduan langkah demi langkah.
+            Anda bisa melewatinya, lalu membukanya lagi dari tombol <b>Bantuan</b>.</p>
+          <span class="langkah__kode">Sekali tampil, tidak mengganggu lagi</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">4</span>
+        <div class="langkah__isi">
+          <h3>Lengkapi data warung</h3>
+          <p>Isi nama warung, alamat, nomor WhatsApp, dan menu. Data ini dipakai untuk
+            halaman menu QR yang dibuka pelanggan.</p>
+          <span class="langkah__kode">Tab Warung → simpan</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">5</span>
+        <div class="langkah__isi">
+          <h3>Catat penjualan</h3>
+          <p>Pakai kasir cepat: ketuk menu, masukkan ke keranjang, pilih metode bayar,
+            lalu simpan. Stok berkurang otomatis.</p>
+          <span class="langkah__kode">Tab Catat → Kasir cepat</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">6</span>
+        <div class="langkah__isi">
+          <h3>Kirim laporan</h3>
+          <p>Di tab Kirim, pilih periode lalu kirim lewat WhatsApp atau unduh berkas JSON.
+            Pengelola menggabungkannya ke rekap mitra.</p>
+          <span class="langkah__kode">Tab Kirim → pilih cara kirim</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ GALERI ════════════════════════════════════════════ -->
+<section class="sec sec--cream panduan-section" id="galeri" aria-labelledby="judul-galeri">
+  <div class="wrap">
+    <header class="head">
+      <span class="eyebrow eyebrow--amber">Contoh tampilan</span>
+      <h2 id="judul-galeri">Lihat aplikasinya sebelum memasang</h2>
+      <p>Tangkapan layar di bawah diambil dari aplikasi yang sebenarnya, memakai data contoh.
+        Tampilan di HP Anda akan menyesuaikan ukuran layar.</p>
+    </header>
+
+    <div class="galeri__grup">
+      <h3>Aplikasi Pemilik <span>untuk pemilik warung</span></h3>
+      <div class="galeri">
+        <figure class="galeri__item galeri__item--lebar">
+          <div class="galeri__bingkai"><img src="gambar/panduan/pemilik-dasbor.png" alt="Dasbor aplikasi pemilik: ringkasan pendapatan, laba, transaksi, dan grafik tren" loading="lazy" /></div>
+          <figcaption><b>Dasbor warung</b><span>Pendapatan hari ini, laba, transaksi, tren 14 hari, dan komposisi pengeluaran.</span></figcaption>
+        </figure>
+        <figure class="galeri__item galeri__item--hp">
+          <div class="galeri__bingkai"><img src="gambar/panduan/pemilik-catat.png" alt="Tab Catat dengan kasir cepat, daftar menu, dan keranjang" loading="lazy" /></div>
+          <figcaption><b>Kasir cepat</b><span>Ketuk menu, atur jumlah, pilih Tunai/QRIS/Transfer, lalu simpan.</span></figcaption>
+        </figure>
+        <figure class="galeri__item galeri__item--hp">
+          <div class="galeri__bingkai"><img src="gambar/panduan/pemilik-pesanan.png" alt="Tab Pesanan dengan kartu pesanan pelanggan dan status pembayaran" loading="lazy" /></div>
+          <figcaption><b>Pesanan masuk</b><span>Pesanan dari QR menu, status bayar, dan penanda lewat 30 menit.</span></figcaption>
+        </figure>
+        <figure class="galeri__item galeri__item--hp">
+          <div class="galeri__bingkai"><img src="gambar/panduan/pemilik-menu.png" alt="Tab Menu untuk mengatur daftar menu, harga, dan stok" loading="lazy" /></div>
+          <figcaption><b>Menu &amp; stok</b><span>Atur nama, harga, stok, dan bahan baku. Menu tampil di QR pelanggan.</span></figcaption>
+        </figure>
+        <figure class="galeri__item galeri__item--hp">
+          <div class="galeri__bingkai"><img src="gambar/panduan/pemilik-kirim.png" alt="Tab Kirim laporan dengan pilihan periode dan cara mengirim" loading="lazy" /></div>
+          <figcaption><b>Kirim laporan</b><span>Pilih periode, lalu kirim lewat WhatsApp atau berkas.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="galeri__grup">
+      <h3>Panel Pengelola <span>untuk pengelola mitra</span></h3>
+      <div class="galeri">
+        <figure class="galeri__item galeri__item--lebar">
+          <div class="galeri__bingkai"><img src="gambar/panduan/admin-ringkasan.png" alt="Panel pengelola: ringkasan pendapatan semua mitra, tren, dan kontribusi omzet" loading="lazy" /></div>
+          <figcaption><b>Ringkasan mitra</b><span>Pendapatan gabungan, mitra aktif, tren, dan kontribusi tiap warung.</span></figcaption>
+        </figure>
+        <figure class="galeri__item galeri__item--lebar">
+          <div class="galeri__bingkai"><img src="gambar/panduan/admin-mitra.png" alt="Daftar mitra di panel pengelola beserta status laporan" loading="lazy" /></div>
+          <figcaption><b>Daftar mitra</b><span>Status laporan tiap warung, pencarian, dan impor laporan pemilik.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="galeri__grup">
+      <h3>Panel Mitra <span>etalase &amp; promosi</span></h3>
+      <div class="galeri">
+        <figure class="galeri__item galeri__item--lebar">
+          <div class="galeri__bingkai"><img src="gambar/panduan/panel-mitra-dasbor.png" alt="Panel Mitra: dasbor usaha dengan transaksi, katalog, rating, dan promosi" loading="lazy" /></div>
+          <figcaption><b>Dasbor Panel Mitra</b><span>Transaksi, katalog WhatsApp, rating, promosi, foto produk, dan laporan bulanan.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PASANG ════════════════════════════════════════════ -->
+<section class="sec sec--light panduan-section" id="pasang" aria-labelledby="judul-pasang">
+  <div class="wrap">
+    <header class="head">
+      <span class="eyebrow eyebrow--leaf">Langkah 1</span>
+      <h2 id="judul-pasang">Pasang di HP</h2>
+      <p>Aplikasi bisa dipasang di Android lewat APK, atau di iPhone lewat Safari.
+        Setelah terpasang, aplikasi bisa dibuka seperti aplikasi biasa.</p>
+    </header>
+
+    <div class="panduan-grid">
+      <article class="panduan-kartu">
+        <h3>Android — unduh APK</h3>
+        <p>Buka halaman unduh dari HP Android, lalu ketuk tombol unduh APK. Setelah selesai,
+          buka berkasnya dan izinkan pemasangan dari sumber ini bila diminta.</p>
+        <ul>
+          <li>APK resmi ada di halaman <b>Unduh</b>.</li>
+          <li>Tidak perlu akun Play Store.</li>
+          <li>Pembaruan dipasang dengan menimpa APK lama; data tetap tersimpan.</li>
+        </ul>
+        <a class="btn btn--amber" href="unduh.html">Buka halaman unduh</a>
+      </article>
+
+      <article class="panduan-kartu">
+        <h3>iPhone / iPad — tambah ke layar utama</h3>
+        <p>Buka situs ini di <b>Safari</b>, ketuk tombol <b>Bagikan</b>, lalu pilih
+          <b>Tambahkan ke Layar Utama</b>. Aplikasi akan muncul seperti aplikasi biasa.</p>
+        <ul>
+          <li>Hanya Safari yang bisa memasang ke layar utama di iOS.</li>
+          <li>Jika memakai Chrome/Firefox, buka tautannya di Safari lebih dulu.</li>
+          <li>Tidak perlu komputer.</li>
+        </ul>
+        <a class="btn btn--outline" href="unduh.html#pasang-ios">Panduan iPhone</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MASUK ═════════════════════════════════════════════ -->
+<section class="sec sec--cream panduan-section" id="masuk" aria-labelledby="judul-masuk">
+  <div class="wrap">
+    <header class="head">
+      <span class="eyebrow eyebrow--amber">Langkah 2</span>
+      <h2 id="judul-masuk">Masuk pertama kali &amp; tutorial</h2>
+      <p>Akun dibuat sendiri di perangkat Anda. Tidak ada akun bawaan, dan kata sandi
+        tidak pernah ditampilkan atau disimpan dalam bentuk asli.</p>
+    </header>
+
+    <div class="panduan-grid">
+      <article class="panduan-kartu">
+        <h3>Membuat akun</h3>
+        <ol>
+          <li>Buka aplikasi, lalu pilih <b>Buat akun</b>.</li>
+          <li>Isi nama pengguna dan kata sandi. Boleh huruf, angka, spasi, atau tanda baca.</li>
+          <li>Ketuk <b>Buat akun &amp; masuk</b>. Akun tersimpan di HP ini.</li>
+        </ol>
+        <p style="margin-top:1rem">Akun bersifat lokal: akun yang dibuat di aplikasi tidak otomatis
+          muncul di situs web, dan sebaliknya. Catat nama pengguna dan kata sandi Anda.</p>
+      </article>
+
+      <article class="panduan-kartu">
+        <h3>Tutorial otomatis di aplikasi</h3>
+        <p>Saat pertama kali masuk, aplikasi menampilkan <b>panduan cepat</b> berisi
+          langkah penting: melengkapi warung, menambah menu, mencatat penjualan, dan
+          mengirim laporan.</p>
+        <ul>
+          <li>Ketuk <b>Lanjut</b> untuk membaca tiap langkah.</li>
+          <li>Ketuk <b>Lewati</b> bila sudah paham.</li>
+          <li>Buka lagi kapan saja lewat tombol <b>Bantuan</b> (ikon <b>i</b>) di bilah atas.</li>
+        </ul>
+        <a class="btn btn--outline" href="pemilik/">Coba di Panel Pemilik</a>
+      </article>
+    </div>
+
+    <figure class="tutor-contoh">
+      <img src="gambar/panduan/tutorial-pemilik.png" alt="Tutorial pertama kali di aplikasi: langkah melengkapi data warung, dengan tombol Buka tab Warung, Lewati, dan Lanjut" loading="lazy" />
+      <figcaption>Tampilan tutorial saat pertama kali masuk. Bisa dilewati dan dibuka lagi dari tombol Bantuan.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ══ CATAT ═════════════════════════════════════════════ -->
+<section class="sec sec--light panduan-section" id="catat" aria-labelledby="judul-catat">
+  <div class="wrap">
+    <header class="head">
+      <span class="eyebrow eyebrow--leaf">Langkah 3</span>
+      <h2 id="judul-catat">Catat penjualan harian</h2>
+      <p>Ada dua cara: kasir cepat untuk penjualan dengan rincian menu, atau formulir manual
+        untuk koreksi dan omzet tanpa rincian.</p>
+    </header>
+
+    <div class="panduan-grid">
+      <article class="langkah">
+        <span class="langkah__no">A</span>
+        <div class="langkah__isi">
+          <h3>Kasir cepat</h3>
+          <p>Buka tab <b>Catat</b>, ketuk menu untuk memasukkan ke keranjang, atur jumlah,
+            isi diskon bila ada, pilih metode bayar, lalu ketuk <b>Simpan penjualan</b>.
+            Struk bisa langsung dicetak.</p>
+          <span class="langkah__kode">Stok berkurang otomatis</span>
+        </div>
+        <figure class="langkah__gambar"><img src="gambar/panduan/pemilik-catat.png" alt="Kasir cepat di tab Catat" loading="lazy" /></figure>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">B</span>
+        <div class="langkah__isi">
+          <h3>Formulir manual</h3>
+          <p>Gunakan formulir di bawah kasir untuk mengisi pendapatan, pengeluaran, dan
+            jumlah transaksi. Cocok untuk mencatat omzet harian yang tidak perlu rincian
+            per menu.</p>
+          <span class="langkah__kode">Untuk koreksi &amp; catatan lama</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">C</span>
+        <div class="langkah__isi">
+          <h3>Atur menu &amp; stok</h3>
+          <p>Di tab <b>Menu</b>, tambahkan nama, harga, dan stok. Bila stok menipis,
+            aplikasi memberi tanda. Pembelian dari pemasok bisa menambah stok tanpa
+            dihitung dua kali sebagai pengeluaran.</p>
+          <span class="langkah__kode">Tab Menu → tambah menu</span>
+        </div>
+        <figure class="langkah__gambar"><img src="gambar/panduan/pemilik-menu.png" alt="Daftar menu dan stok di aplikasi pemilik" loading="lazy" /></figure>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">D</span>
+        <div class="langkah__isi">
+          <h3>Lihat riwayat</h3>
+          <p>Tab <b>Riwayat</b> menampilkan rekap harian, barang terlaris, utang-piutang,
+            dan pengeluaran per kategori. Semua dihitung dari catatan yang Anda isi sendiri.</p>
+          <span class="langkah__kode">Tanpa klaim ramalan</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PESANAN ═══════════════════════════════════════════ -->
+<section class="sec sec--cream panduan-section" id="pesanan" aria-labelledby="judul-pesanan">
+  <div class="wrap">
+    <header class="head">
+      <span class="eyebrow eyebrow--amber">Langkah 4</span>
+      <h2 id="judul-pesanan">Pesanan dari QR menu</h2>
+      <p>Pelanggan memindai QR menu, memilih hidangan, lalu mengirim pesanan. Pemilik
+        menerima pesanan dan notifikasi pembayaran di tab Pesanan.</p>
+    </header>
+
+    <div class="panduan-grid">
+      <article class="langkah">
+        <span class="langkah__no">1</span>
+        <div class="langkah__isi">
+          <h3>Cetak QR menu</h3>
+          <p>Buka tab <b>Warung</b> atau <b>Menu</b>, lalu cetak QR. QR berisi alamat menu
+            publik warung Anda, bukan alamat di dalam aplikasi.</p>
+          <span class="langkah__kode">Tempel di meja atau etalase</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">2</span>
+        <div class="langkah__isi">
+          <h3>Pelanggan memesan</h3>
+          <p>Pelanggan membuka menu, memasukkan hidangan ke keranjang, memilih
+            makan di tempat/bawa pulang/antar, lalu mengirim pesanan.</p>
+          <span class="langkah__kode">Tanpa memasang aplikasi</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">3</span>
+        <div class="langkah__isi">
+          <h3>Pesanan masuk</h3>
+          <p>Pesanan muncul di tab <b>Pesanan</b>. Bila server sinkron aktif, aplikasi
+            membunyikan notifikasi khas dan mengucapkan jumlah pembayaran.</p>
+          <span class="langkah__kode">Periksa tiap 20 detik</span>
+        </div>
+        <figure class="langkah__gambar"><img src="gambar/panduan/pemilik-pesanan.png" alt="Daftar pesanan dan status pembayaran" loading="lazy" /></figure>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">4</span>
+        <div class="langkah__isi">
+          <h3>Pastikan uang masuk</h3>
+          <p>Setelah pelanggan menekan “saya sudah bayar”, status berubah menjadi
+            <b>menunggu dipastikan</b>. Ketuk <b>Uang sudah masuk</b> setelah dana benar-benar
+            diterima. Pesanan yang lewat 30 menit ditandai merah.</p>
+          <span class="langkah__kode">Status: menunggu → klaim → lunas</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LAPORAN ═══════════════════════════════════════════ -->
+<section class="sec sec--light panduan-section" id="laporan" aria-labelledby="judul-laporan">
+  <div class="wrap">
+    <header class="head">
+      <span class="eyebrow eyebrow--leaf">Langkah 5</span>
+      <h2 id="judul-laporan">Kirim laporan ke pengelola</h2>
+      <p>Pengelola tidak bisa membuka catatan Anda langsung. Data berpindah lewat laporan
+        yang Anda kirim, atau lewat server sinkron bila diaktifkan.</p>
+    </header>
+
+    <div class="panduan-grid">
+      <article class="langkah">
+        <span class="langkah__no">1</span>
+        <div class="langkah__isi">
+          <h3>Pilih periode</h3>
+          <p>Buka tab <b>Kirim</b>, pilih hari ini, minggu ini, bulan ini, atau semua catatan.</p>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">2</span>
+        <div class="langkah__isi">
+          <h3>Pilih cara kirim</h3>
+          <p><b>Lewat pesan</b> menyalin ringkasan ke WhatsApp — paling andal di dalam APK.
+            <b>Lewat berkas</b> mengunduh JSON untuk dilampirkan di WhatsApp.</p>
+          <span class="langkah__kode">Di APK, berkas disimpan lalu dibagikan</span>
+        </div>
+        <figure class="langkah__gambar"><img src="gambar/panduan/pemilik-kirim.png" alt="Tab Kirim laporan dengan pilihan periode" loading="lazy" /></figure>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">3</span>
+        <div class="langkah__isi">
+          <h3>Pengelola menggabungkan</h3>
+          <p>Pengelola membuka panel, mengimpor laporan, lalu melihat rekap semua mitra.
+            Mengirim ulang tanggal yang sama tidak menggandakan catatan.</p>
+          <span class="langkah__kode">Upsert per tanggal</span>
+        </div>
+      </article>
+
+      <article class="langkah">
+        <span class="langkah__no">4</span>
+        <div class="langkah__isi">
+          <h3>Cadangkan data</h3>
+          <p>Di tab <b>Warung</b>, unduh cadangan JSON secara berkala. Bila berganti HP,
+            pulihkan dari berkas cadangan agar catatan tidak hilang.</p>
+          <span class="langkah__kode">Cadangan ≠ laporan</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TANYA JAWAB ═══════════════════════════════════════ -->
+<section class="sec sec--cream panduan-section" id="tanya" aria-labelledby="judul-tanya">
+  <div class="wrap panduan-faq">
+    <header class="head">
+      <span class="eyebrow eyebrow--amber">Tanya jawab</span>
+      <h2 id="judul-tanya">Hal yang sering ditanyakan</h2>
+    </header>
+
+    <details class="soal">
+      <summary>Apakah data saya tersimpan di server?</summary>
+      <p>Tidak wajib. Aplikasi pemilik menyimpan data di HP Anda. Server sinkron hanya
+        dipakai bila pengelola mengaktifkannya untuk mengirim laporan atau pesanan.</p>
+    </details>
+    <details class="soal">
+      <summary>Bagaimana bila saya lupa kata sandi?</summary>
+      <p>Kata sandi tidak bisa dibaca kembali karena disimpan sebagai sidik (hash).
+        Jika akun tidak bisa dibuka, pengelola dapat membuatkan akun baru lewat panel
+        pengelola. Data warung tetap tersimpan di perangkat.</p>
+    </details>
+    <details class="soal">
+      <summary>Apakah tutorial muncul terus setiap membuka aplikasi?</summary>
+      <p>Tidak. Tutorial pertama kali muncul sekali setelah masuk. Setelah selesai atau
+        dilewati, tutorial tidak muncul lagi. Anda bisa membukanya kembali lewat tombol
+        <b>Bantuan</b> di bilah atas.</p>
+    </details>
+    <details class="soal">
+      <summary>Mengapa pesanan tidak masuk ke HP saya?</summary>
+      <p>Pesanan lintas perangkat membutuhkan server sinkron yang aktif. Tanpa server,
+        tab Pesanan akan menjelaskan apa yang perlu diatur. Pastikan alamat server dan
+        kunci sudah diisi di tab Sinkron.</p>
+    </details>
+    <details class="soal">
+      <summary>Bisakah aplikasi dipakai tanpa internet?</summary>
+      <p>Bisa untuk mencatat penjualan dan melihat data yang sudah tersimpan. Mengirim
+        pesanan, notifikasi pembayaran, dan sinkron laporan membutuhkan koneksi.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ══ CTA ═══════════════════════════════════════════════ -->
+<section class="sec panduan-cta" aria-labelledby="judul-cta">
+  <div class="wrap panduan-cta__inner">
+    <div>
+      <h2 id="judul-cta">Siap mencoba di warung Anda?</h2>
+      <p>Unduh aplikasinya, buat akun sendiri, dan ikuti tutorial singkat yang muncul
+        saat pertama kali masuk. Tidak perlu bolak-balik mencari petunjuk.</p>
+    </div>
+    <div class="panduan-cta__aksi">
+      <a class="btn btn--amber" href="unduh.html">Unduh aplikasi</a>
+      <a class="btn btn--outline-light" href="pemilik/">Buka Panel Pemilik</a>
+      <a class="btn btn--outline-light" href="index.html#kontak">Tanya pengelola</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div class="foot__brand">
+      <a class="logo logo--light" href="index.html">
+        <span class="logo__mark" aria-hidden="true"><img src="logo/lambang-putih.svg" width="21" height="21" alt="" /></span>
+        <span class="logo__word">Warung<b>Go</b>Digital</span>
+      </a>
+      <p>Etalase digital untuk warung dan UMKM. QR menu, katalog WhatsApp, Google Maps,
+        dan QR ulasan bintang.</p>
+    </div>
+    <div class="foot__col">
+      <h4>Panduan</h4>
+      <a href="#langkah">Langkah cepat</a>
+      <a href="#galeri">Contoh aplikasi</a>
+      <a href="#pasang">Pasang di HP</a>
+      <a href="#tanya">Tanya jawab</a>
+    </div>
+    <div class="foot__col">
+      <h4>Aplikasi</h4>
+      <a href="pemilik/">Panel Pemilik</a>
+      <a href="admin/">Panel Pengelola</a>
+      <a href="app/">Panel Mitra</a>
+      <a href="unduh.html">Unduh APK</a>
+    </div>
+    <div class="foot__col">
+      <h4>Kontak</h4>
+      <a href="https://wa.me/6281563324546">WhatsApp 0815-6332-4546</a>
+      <a href="index.html#kontak">Formulir kontak</a>
+      <a href="privasi.html">Privasi</a>
+    </div>
+  </div>
+  <div class="wrap foot__bar">
+    <span>© <span id="tahun">2026</span> Warung Go Digital — PKM-K Universitas Amikom Purwokerto.</span>
+    <span>Dibuat untuk warung yang ingin naik kelas.</span>
+  </div>
+</footer>
+
+<script src="bersama/animasi.js"></script>
+<script>
+(() => {
+  'use strict';
+  const burger = document.getElementById('burger');
+  const panel = document.getElementById('menuPanel');
+  if (burger && panel) {
+    burger.addEventListener('click', () => {
+      const buka = panel.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(buka));
+      burger.setAttribute('aria-label', buka ? 'Tutup menu' : 'Buka menu');
+    });
+    panel.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+      panel.classList.remove('open');
+      burger.setAttribute('aria-expanded', 'false');
+    }));
+  }
+  const tahun = document.getElementById('tahun');
+  if (tahun) tahun.textContent = new Date().getFullYear();
+})();
+</script>
+</body>
+</html>

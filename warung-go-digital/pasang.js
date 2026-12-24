@@ -80,23 +80,23 @@
         bottom:calc(16px + env(safe-area-inset-bottom,0px));
         display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);
         padding:10px 12px 10px 14px;border-radius:14px;border:1px solid #24412f;
-        background:#0d1a12;color:#f6f0e2;font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;
+        background:#0b1f1c;color:#f3f6f0;font:500 14px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;
         box-shadow:0 12px 30px rgba(13,26,18,.32);opacity:0;transform:translateX(-50%) translateY(12px);
         transition:opacity .28s ease,transform .28s ease}
       .wgd-pasang.tampil{opacity:1;transform:translateX(-50%) translateY(0)}
-      .wgd-pasang__ikon{width:30px;height:30px;border-radius:8px;flex:0 0 auto;background:#f5a524;
-        color:#0d1a12;display:grid;place-items:center;font-weight:800}
+      .wgd-pasang__ikon{width:30px;height:30px;border-radius:8px;flex:0 0 auto;background:#d2a35c;
+        color:#0b1f1c;display:grid;place-items:center;font-weight:800}
       .wgd-pasang__teks{min-width:0}
       .wgd-pasang__judul{font-weight:700;font-size:13.5px}
       .wgd-pasang__sub{font-size:11.5px;opacity:.72;margin-top:1px}
       .wgd-pasang__aksi{display:flex;gap:6px;margin-left:auto}
       .wgd-pasang button{font:inherit;font-size:13px;border-radius:9px;cursor:pointer;
         padding:8px 12px;border:1px solid transparent;min-height:38px}
-      .wgd-pasang__ya{background:#f5a524;color:#0d1a12;font-weight:700}
+      .wgd-pasang__ya{background:#d2a35c;color:#0b1f1c;font-weight:700}
       .wgd-pasang__ya:hover{background:#ffbe4d}
-      .wgd-pasang__nanti{background:transparent;color:#f6f0e2;border-color:#3a5344}
+      .wgd-pasang__nanti{background:transparent;color:#f3f6f0;border-color:#38544a}
       .wgd-pasang__nanti:hover{background:#16241b}
-      .wgd-tutup{background:transparent;color:#f6f0e2;border:none;font-size:18px;
+      .wgd-tutup{background:transparent;color:#f3f6f0;border:none;font-size:18px;
         line-height:1;padding:4px 6px;cursor:pointer;opacity:.6}
       .wgd-tutup:hover{opacity:1}
       @media (max-width:430px){

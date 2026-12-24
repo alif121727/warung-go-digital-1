@@ -128,7 +128,7 @@ dasbor di hero. Hanya sidebar dan footer yang tetap gelap; isi situs terang.
 - Font: **Bricolage Grotesque** (display), **Instrument Serif** (aksen italic),
   **JetBrains Mono** (label). Disajikan dari `font/` sendiri (lihat bagian
   "Huruf disajikan sendiri").
-- Palet: tinta `#0d1a12`, amber `#f5a524`, krem `#f6f0e2`, leaf `#3ba55d`, WA `#25d366`.
+- Palet terkini: spruce `#0b1f1c`, kuningan matte `#d2a35c`, krem `#f3f6f0`, emerald `#2f8f6b`, WA `#22c47a`. Arah visualnya "quiet futurism": pendar, bayangan, dan aksen dikurangi; kartu memakai garis rambut dan kaca tenang. Jangan mengembalikan amber neon lama.
 - Token warna/radius/shadow ada di `:root` di `styles.css`.
 - **Aplikasi bertema gelap, situs tetap terang.** Beranda, `unduh.html`, dan
   `privasi.html` tetap krem seperti aslinya (jangan diberi `color-scheme: dark`).
@@ -179,8 +179,12 @@ dasbor di hero. Hanya sidebar dan footer yang tetap gelap; isi situs terang.
   Dijaga `uji/uji-cerita.py`.
 - **Video pembuka dihapus (2026-12-18)**: lapisan intro, berkas `pembuka.css/js`, video `pembuka.mp4`/`pembuka-hd.mp4`, poster, dan pembuatnya sudah dihapus. Beranda langsung tampil tanpa lapisan video; jangan menambahkannya kembali tanpa keputusan pemilik.
 - **Maskot**: 4 ilustrasi SVG di `warung-go-digital/ilustrasi/` (Pak Warung,
-  Si QR, Mbak Es Teh, Si Meong). Buatan sendiri, duotone, berpelat gelap agar
-  terbaca di latar gelap maupun krem. Bebas dipakai untuk poster/stand QR.
+  Si QR, Mbak Es Teh, Si Meong), kini versi rinci: peci + celemek + ponsel QR
+  (Pak Warung), robot QR berantena + kartu menu (Si QR), gelas es teh dengan
+  sedotan/es batu/lemon (Mbak Es Teh), dan kucing bersyal + kalung QR + ekor
+  (Si Meong). Semuanya buatan sendiri, satu pelat gelap agar terbaca di latar
+  gelap maupun krem. Ukuran di kartu `clamp(132px, 17vw, 178px)`; jangan
+  diganti gambar stok. Bebas dipakai untuk poster/stand QR.
 - **Logo**: bentuk **warung** (tenda/kanopi + badan + konter), bukan huruf "W"
   lagi. Bentuknya satu sumber di ikon `warung` (`bersama/inti.js`, viewBox 24x24)
   dan disalin ke `styles.css`, `gaya-unduh.css`, `index.html`, `unduh.html`,
@@ -313,6 +317,42 @@ itu akan gagal sampai nomor versinya ikut diperbarui.
   bisa dipindai lewat `uji/decode-qr.js`).
 - Berisi rincian berkas (ukuran + SHA-256). **Perbarui angka ini setiap kali
   rilis naik versi**, jika tidak halaman akan berbohong.
+
+### Panduan penggunaan & tutorial pertama kali
+
+Calon pengguna harus bisa melihat contoh aplikasi dan cara pakainya tanpa mencari
+petunjuk ke mana-mana. Tiga bagian yang saling terhubung:
+
+- **`warung-go-digital/panduan.html`** (+ `panduan.css`) — halaman panduan bergambar:
+  langkah cepat, galeri tangkapan layar, pasang di HP, masuk/tutorial, kasir,
+  pesanan QR, kirim laporan, dan tanya jawab. Ditautkan dari sidebar/topbar/menu
+  seluler beranda dan dari `unduh.html`; tombol Bantuan aplikasi membuka tutorial.
+- **Bagian `#contoh` di beranda** — tiga tangkapan layar asli (dasbor, kasir,
+  pesanan) dan tombol menuju panduan. Sidebar beranda kini punya **11 tautan**
+  (sebelumnya 10), dijaga `uji/uji-landing.py`.
+- **`bersama/tutorial.js` + `bersama/tutorial.css`** — tutorial di dalam aplikasi.
+  Muncul **otomatis hanya di mode aplikasi** (`document.documentElement.classList
+  .contains('native')` dari `native.js`, atau `display-mode: standalone`), setelah
+  login pertama. Di peramban web biasa tidak muncul sendiri supaya tidak
+  mengganggu pengunjung; tombol **Bantuan** (ikon `i`) di bilah atas selalu bisa
+  membukanya. Status disimpan di `localStorage`:
+  `wgd-tutorial-pemilik-v1` / `wgd-tutorial-pengelola-v1` (`{selesai, versi, tanggal}`).
+  Tombol **Lewati**, **X**, klik latar, dan **Mulai pakai** menandai selesai;
+  **Lanjut/Kembali** berpindah langkah; tombol tab mengirim
+  `wgd-tutorial-pindah` yang ditangkap `pemilik/app.js` / `admin/app.js`.
+- Tangkapan layar dibuat dengan `python3 scripts/buat-tangkapan-panduan.py`
+  (server statis harus aktif). Skrip menyuntikkan data contoh, menyembunyikan
+  checklist panduan awal, lalu menyimpan ke `warung-go-digital/gambar/panduan/`
+  (9 berkas: dasbor, catat, menu, pesanan, kirim, ringkasan admin, mitra admin,
+  Panel Mitra, dan tutorial pemilik). Jangan menggambar ulang UI dengan gambar hiasan.
+- **`sw.js` v54** menyimpan `panduan.html`, `panduan.css`, `tutorial.css`, dan
+  `tutorial.js` di cache inti. Tangkapan layar tidak di-precache (ukurannya besar);
+  gambar memakai stale-while-revalidate seperti aset lain.
+
+Dijaga `python3 uji/uji-tutorial.py` (33 uji): halaman panduan tanpa galat,
+semua gambar termuat, anti-geser samping 9 lebar, tutorial otomatis di mode aplikasi,
+langkah maju/mundur, penanda selesai, tidak muncul lagi, buka ulang dari Bantuan,
+tutorial pengelola, dan tidak muncul sendiri di web biasa.
 
 ### Pemasangan di iPhone/iPad
 
@@ -711,7 +751,7 @@ dan tiap PNG seukuran namanya. Uji ini menemukan dua hal saat dibuat: hitam
 #0e100f yang berona hijau, dan `lambang-*` yang terpotong karena tinggi
 ditetapkan tanpa mempertimbangkan lambang 1,35 kali lebih lebar daripada tinggi.
 
-**Tema gelap** — jalankan `python3 uji/uji-tema-gelap.py` (19 uji). Menjaga
+**Tema gelap** — jalankan `python3 uji/uji-tema-gelap.py` (24 uji). Menjaga
 empat halaman aplikasi (`pemilik/`, `admin/`, `app/`, `app/menu.html`) benar-benar
 berlatar gelap, `color-scheme` gelap, teks kecil lolos kontras WCAG AA, tidak ada
 galat JS, dan kotak QR tetap putih agar bisa dipindai.
@@ -779,6 +819,10 @@ JS, dan tanpa geser samping di 390 px.
   di modul Warung, Transaksi, Katalog, dan Foto — tampak seperti logo raksasa yang
   "tidak sinkron". Perbaikan: `UI.icon()` selalu menyetel `width`/`height` (bawaan 18),
   dan `.search svg` diberi ukuran 15px sebagai jaring pengaman.
+- **Tombol panduan awal di dasbor harus punya penangan.** `renderDasbor` pernah
+  lupa memanggil `pasangPanduan(root)`, sehingga tombol "Sembunyikan panduan"
+  tampil tetapi tidak melakukan apa pun. Sekarang handler dipasang di akhir
+  `renderDasbor`, sama seperti tab Catat dan Warung. Dijaga `uji/uji-panduan.py`.
 - **Uji yang butuh data contoh harus memuatnya sendiri.** Kondisi awal aplikasi kini
   kosong. Uji yang memeriksa tabel terisi atau halaman menu harus memanggil
   `Store.muatContoh()` lebih dulu. Perhatikan juga: `b.new_page()` / `new_context()`

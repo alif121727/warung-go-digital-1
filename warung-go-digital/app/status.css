@@ -1,17 +1,17 @@
 * { box-sizing: border-box; }
 :root {
-  --ink: #0d1a12; --amber: #f5a524; --krem: #f6f0e2;
-  --t1: #eef4ef; --t2: #a9bdb0; --t3: #82978a;
-  --card: #14201a; --card-2: #1b2a21; --line: #27382e;
-  --bg: #0b1410;
-  --on-amber: #ffc65c; --on-leaf: #6ee08c; --on-merah: #ff9a9d; --on-biru: #8fbcff;
+  --ink: #0b1f1c; --amber: #d2a35c; --krem: #f3f6f0;
+  --t1: #eef7f2; --t2: #a5bdb4; --t3: #7f9b91;
+  --card: #0f2621; --card-2: #16352e; --line: #24443b;
+  --bg: #081916;
+  --on-amber: #e7c68f; --on-leaf: #6ee08c; --on-merah: #ff9a9d; --on-biru: #8fbcff;
   --r: 18px;
   color-scheme: dark;
 }
 body {
   margin: 0; min-height: 100dvh; background:
-    radial-gradient(700px 420px at 12% -8%, rgba(245,165,36,.08), transparent 62%),
-    radial-gradient(620px 380px at 100% 2%, rgba(59,165,93,.07), transparent 60%),
+    radial-gradient(700px 420px at 12% -8%, rgba(210,163,92,.08), transparent 62%),
+    radial-gradient(620px 380px at 100% 2%, rgba(47,143,107,.07), transparent 60%),
     var(--bg);
   color: var(--t1); font-family: Inter, system-ui, sans-serif; font-size: 15px; line-height: 1.6;
   -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
@@ -27,13 +27,13 @@ a { color: inherit; }
   font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 14px;
   letter-spacing: -.01em; text-decoration: none;
 }
-.merek__titik { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(245,165,36,.14); }
+.merek__titik { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(210,163,92,.14); }
 .menu-balik {
   font-size: 12.5px; font-weight: 700; text-decoration: none; color: var(--t2);
   border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 8px 13px;
   min-height: 40px; display: inline-flex; align-items: center;
 }
-.menu-balik:hover { color: var(--t1); border-color: #3a5044; }
+.menu-balik:hover { color: var(--t1); border-color: #38544a; }
 .wrap {
   max-width: 680px; margin: 0 auto; padding: 18px 18px 40px;
   padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
@@ -65,9 +65,9 @@ h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 25px; line-heigh
   border: 1px solid var(--line); color: var(--t2); background: var(--card-2);
 }
 .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.badge--menunggu { color: var(--on-amber); border-color: rgba(245,165,36,.35); background: rgba(245,165,36,.1); }
+.badge--menunggu { color: var(--on-amber); border-color: rgba(210,163,92,.35); background: rgba(210,163,92,.1); }
 .badge--dibayar-klaim { color: var(--on-biru); border-color: rgba(59,130,246,.35); background: rgba(59,130,246,.1); }
-.badge--lunas { color: var(--on-leaf); border-color: rgba(59,165,93,.35); background: rgba(59,165,93,.1); }
+.badge--lunas { color: var(--on-leaf); border-color: rgba(47,143,107,.35); background: rgba(47,143,107,.1); }
 .badge--batal { color: var(--on-merah); border-color: rgba(239,68,68,.35); background: rgba(239,68,68,.1); }
 .ringkas {
   display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;
@@ -89,13 +89,13 @@ h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 25px; line-heigh
   background: var(--card-2); color: var(--t1); font: inherit; font-size: 13.5px; font-weight: 800;
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
 }
-.tombol:hover { border-color: #3a5044; }
+.tombol:hover { border-color: #38544a; }
 .tombol--amber { background: var(--amber); border-color: var(--amber); color: var(--ink); }
 .tombol:disabled { opacity: .6; cursor: wait; }
 .catatan { margin-top: 14px; font-size: 12px; color: var(--t3); text-align: center; }
 .notis { border-radius: 12px; padding: 13px 14px; font-size: 13px; margin-top: 14px; }
 .notis--merah { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.32); color: var(--on-merah); }
-.notis--kuning { background: rgba(245,165,36,.12); border: 1px solid rgba(245,165,36,.32); color: var(--on-amber); }
+.notis--kuning { background: rgba(210,163,92,.12); border: 1px solid rgba(210,163,92,.32); color: var(--on-amber); }
 .kosong { text-align: center; padding: 26px 8px; }
 .kosong h2 { font-family: 'Bricolage Grotesque', sans-serif; font-size: 19px; margin: 0 0 6px; }
 .kosong p { color: var(--t2); font-size: 13.5px; margin: 0; }

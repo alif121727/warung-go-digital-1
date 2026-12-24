@@ -15,7 +15,7 @@
  * otomatis dibuang saat aktivasi.
  */
 
-const VERSI = 'wgd-v51';
+const VERSI = 'wgd-v54';
 const CACHE_INTI = `${VERSI}-inti`;
 const CACHE_ASET = `${VERSI}-aset`;
 
@@ -68,6 +68,8 @@ const KERANGKA = [
   './bersama/bunyi.js',
   './bersama/pesanan.js',
   './bersama/masuk.css',
+  './bersama/tutorial.css',
+  './bersama/tutorial.js',
   './bersama/cerita.css',
   './bersama/cerita.js',
 
@@ -85,6 +87,8 @@ const KERANGKA = [
   './admin/manifest.webmanifest',
   './manifest.webmanifest',
   './privasi.html',
+  './panduan.html',
+  './panduan.css',
 
   // Halaman unduh aplikasi
   './unduh.html',
@@ -172,7 +176,7 @@ self.addEventListener('fetch', (peristiwa) => {
           if (utama) return utama;
           return new Response(
             '<!doctype html><meta charset="utf-8"><title>Offline</title>' +
-              '<body style="font-family:system-ui;padding:2rem;background:#f7f5f0;color:#0d1a12">' +
+              '<body style="font-family:system-ui;padding:2rem;background:#f7fbf7;color:#0b1f1c">' +
               '<h1>Sedang offline</h1><p>Sambungkan internet lalu muat ulang halaman.</p></body>',
             { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
           );

@@ -1,0 +1,36 @@
+/* ══════════════════════════════════════════════════════════
+   tutorial.css — isi panduan singkat di dalam modal aplikasi.
+   ══════════════════════════════════════════════════════════ */
+
+.tutor { padding: 2px 0 0; }
+.tutor__atas { display: flex; align-items: center; gap: 13px; }
+.tutor__ikon {
+  width: 54px; height: 54px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  border-radius: 17px;
+  color: var(--on-amber);
+  background: linear-gradient(145deg, rgba(210, 163, 92, .24), rgba(210, 163, 92, .08));
+  border: 1px solid rgba(210, 163, 92, .32);
+}
+.tutor__label {
+  font-family: var(--f-mono); font-size: 10px; font-weight: 700;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--t3);
+}
+.tutor__atas h3 { margin: 3px 0 0; font-size: 17px; line-height: 1.25; color: var(--t1); }
+.tutor__teks {
+  margin: 16px 0 0; color: var(--t2); font-size: 14px; line-height: 1.65;
+}
+.tutor__buka { margin-top: 16px; }
+.tutor__progres { display: flex; gap: 6px; margin-top: 20px; }
+.tutor__progres span {
+  width: 22px; height: 3px; border-radius: 99px;
+  background: var(--line-2);
+  transition: background .2s, width .2s;
+}
+.tutor__progres span.on { width: 34px; background: var(--amber); }
+.tutor__progres span.lewat { background: rgba(47, 143, 107, .7); }
+
+@media (max-width: 420px) {
+  .tutor__atas h3 { font-size: 16px; }
+  .tutor__teks { font-size: 13.5px; }
+}

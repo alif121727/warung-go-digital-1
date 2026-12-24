@@ -84,8 +84,14 @@ with sync_playwright() as p:
         pg.evaluate("()=>document.documentElement.classList.contains('native')"))
     cek("aplikasi: pendengar tombol kembali terpasang",
         pg.evaluate("()=>typeof window.__catatan.backButton === 'function'"))
+    # Tutorial pertama kali otomatis tampil di mode aplikasi; tutup dulu agar
+    # uji tombol kembali menguji perilaku aplikasi, bukan dialog tutorial.
+    pg.wait_for_timeout(1200)
+    if pg.locator("#modal.open").count():
+        pg.click("#modal [data-tutup]")
+        pg.wait_for_timeout(300)
     cek("aplikasi: warna bilah status disetel",
-        pg.evaluate("()=>window.__catatan.status.some(s=>s[0]==='warna'&&s[1]==='#0d1a12')"))
+        pg.evaluate("()=>window.__catatan.status.some(s=>s[0]==='warna'&&s[1]==='#0b1f1c')"))
     cek("aplikasi: gaya bilah status gelap",
         pg.evaluate("()=>window.__catatan.status.some(s=>s[0]==='gaya'&&s[1]==='DARK')"))
 

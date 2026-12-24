@@ -251,9 +251,9 @@
       <title>Kuitansi ${UI.esc(t.ref)}</title>
       <style>
         @page { size: A5; margin: 14mm; }
-        body { font-family: system-ui, sans-serif; color: #0d1a12; margin: 0; }
-        .head { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #f5a524; padding-bottom: 14px; }
-        .logo { width: 46px; height: 46px; border-radius: 12px; background: #f5a524; display: grid; place-items: center; font-weight: 800; font-size: 22px; }
+        body { font-family: system-ui, sans-serif; color: #0b1f1c; margin: 0; }
+        .head { display: flex; align-items: center; gap: 12px; border-bottom: 3px solid #b8863f; padding-bottom: 14px; }
+        .logo { width: 46px; height: 46px; border-radius: 12px; background: #b8863f; display: grid; place-items: center; font-weight: 800; font-size: 22px; }
         h1 { font-size: 20px; margin: 0; }
         .sub { font-size: 11px; color: #666; letter-spacing: .1em; text-transform: uppercase; }
         .meta { display: flex; justify-content: space-between; margin: 22px 0; font-size: 13px; }
@@ -263,9 +263,9 @@
         td { padding: 11px; border-bottom: 1px solid #eee; }
         .num { text-align: right; }
         .total { margin-top: 18px; display: flex; justify-content: flex-end; }
-        .total div { background: #0d1a12; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 18px; font-weight: 700; }
+        .total div { background: #0b1f1c; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 18px; font-weight: 700; }
         .foot { margin-top: 34px; font-size: 11px; color: #888; border-top: 1px dashed #ddd; padding-top: 12px; display: flex; justify-content: space-between; }
-        .lunas { display: inline-block; border: 2px solid ${t.status === 'lunas' ? '#3ba55d' : '#e5484d'}; color: ${t.status === 'lunas' ? '#3ba55d' : '#e5484d'}; padding: 5px 14px; border-radius: 8px; font-weight: 800; letter-spacing: .1em; font-size: 12px; transform: rotate(-4deg); }
+        .lunas { display: inline-block; border: 2px solid ${t.status === 'lunas' ? '#2f8f6b' : '#c94f4f'}; color: ${t.status === 'lunas' ? '#2f8f6b' : '#c94f4f'}; padding: 5px 14px; border-radius: 8px; font-weight: 800; letter-spacing: .1em; font-size: 12px; transform: rotate(-4deg); }
       </style></head><body>
       <div class="head">
         <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l3.5 5.5h-21z"/><path d="M4 9.5v10h16v-10"/><path d="M8.5 19.5V15h7v4.5"/></svg></div>

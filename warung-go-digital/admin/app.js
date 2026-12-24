@@ -1094,6 +1094,13 @@
   const jalan = () => {
     S.load();
 
+    const tombolBantuan = Inti.q('#btnBantuan');
+    if (tombolBantuan) {
+      tombolBantuan.innerHTML = Inti.ikon('info', '', 16);
+      tombolBantuan.addEventListener('click', () => {
+        if (typeof Tutorial !== 'undefined') Tutorial.bantuan('pengelola');
+      });
+    }
     const tombolAkun = Inti.q('#btnAkun');
     tombolAkun.innerHTML = Inti.ikon('users', '', 16);
     tombolAkun.addEventListener('click', () => Masuk.panelAkun('pengelola'));
@@ -1134,6 +1141,14 @@
 
     Inti.cariCepat(TAB, pindah);
     render();
+
+    // Tutorial pertama kali hanya di aplikasi (APK/PWA), bukan di peramban web.
+    document.addEventListener('wgd-tutorial-pindah', (e) => {
+      if (e.detail && e.detail.peran === 'pengelola' && e.detail.tab) pindah(e.detail.tab);
+    });
+    if (typeof Tutorial !== 'undefined' && Tutorial.modeAplikasi()) {
+      setTimeout(() => Tutorial.mulai({ peran: 'pengelola' }), 650);
+    }
 
     // Sinkron otomatis: tarik laporan dari server secara berkala (bila alamat diisi).
     Sinkron.aturPeran('pengelola');
