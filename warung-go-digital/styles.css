@@ -1852,6 +1852,7 @@ body { background: var(--cream); }
     linear-gradient(180deg, #0c2a24, #071a16);
 }
 .situs-side__mark,
+.situs-side__avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; display: block; }
 .situs-side__avatar {
   background: var(--grad-amber);
   color: #221205;
