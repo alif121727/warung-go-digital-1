@@ -19,6 +19,7 @@ Syarat: Pillow, Playwright + Chromium
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -28,10 +29,10 @@ AKAR = Path(__file__).resolve().parent
 KELUAR = AKAR / "playstore"
 IKON = AKAR / "warung-go-digital" / "ikon" / "ikon-512.png"
 
-INK = (13, 26, 18)
-AMBER = (245, 165, 36)
-AMBER_2 = (255, 198, 92)
-CREAM = (246, 240, 226)
+INK = (20, 37, 31)
+AMBER = (247, 135, 27)
+AMBER_2 = (255, 192, 97)
+CREAM = (253, 248, 240)
 ON_DARK = (219, 229, 220)
 
 # Ukuran tangkapan layar yang diterima Play Store (rasio 9:16).
@@ -75,7 +76,7 @@ def feature_graphic() -> Path:
 
     # Lingkaran cahaya hangat di kanan.
     glow = Image.new("RGBA", (lebar, tinggi), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).ellipse((lebar - 460, -180, lebar + 180, 460), fill=(245, 165, 36, 46))
+    ImageDraw.Draw(glow).ellipse((lebar - 460, -180, lebar + 180, 460), fill=(247, 135, 27, 52))
     kanvas.alpha_composite(glow)
 
     # Ikon aplikasi di kiri.
@@ -89,9 +90,12 @@ def feature_graphic() -> Path:
     d.text((kiri, 196), "Catat penjualan warung, kirim laporan", font=font(30), fill=ON_DARK)
     d.text((kiri, 236), "ke pengelola. Tanpa internet.", font=font(30), fill=ON_DARK)
 
-    # Label kecil.
-    d.rounded_rectangle((kiri, 306, kiri + 470, 362), radius=28, fill=AMBER)
-    d.text((kiri + 26, 320), "QR menu · Katalog WhatsApp · UMKM", font=font(23, True), fill=INK)
+    # Label kecil; lebarnya mengikuti panjang teks agar tidak terpotong.
+    label = "QR menu · Katalog WhatsApp · UMKM"
+    f_label = font(22, True)
+    lebar_label = d.textlength(label, font=f_label)
+    d.rounded_rectangle((kiri, 306, kiri + lebar_label + 52, 362), radius=28, fill=AMBER)
+    d.text((kiri + 26, 322), label, font=f_label, fill=INK)
 
     jalur = KELUAR / "feature-graphic-1024x500.png"
     kanvas.convert("RGB").save(jalur, "PNG", optimize=True)
@@ -149,7 +153,8 @@ def ambil_tangkapan(alamat: str) -> list[Path]:
     folder.mkdir(parents=True, exist_ok=True)
 
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(executable_path=os.environ.get("CHROMIUM", "/usr/bin/chromium"),
+                              args=["--no-sandbox"])
         konteks = b.new_context(
             viewport={"width": int(HP["width"] / HP_SKALA), "height": int(HP["height"] / HP_SKALA)},
             device_scale_factor=HP_SKALA,
@@ -157,7 +162,20 @@ def ambil_tangkapan(alamat: str) -> list[Path]:
             has_touch=True,
         )
         halaman = konteks.new_page()
-        halaman.goto(f"{alamat}/pemilik/", wait_until="load")
+
+        # Aplikasi memakai gerbang akun: buat akun contoh dulu supaya dasbor
+        # bisa difoto. Tanpa ini layar yang tertangkap hanya formulir masuk.
+        for aplikasi, nama in (("pemilik", "bu-sari"), ("admin", "Admin")):
+            halaman.goto(f"{alamat}/{aplikasi}/", wait_until="load")
+            halaman.wait_for_timeout(600)
+            if halaman.locator(".gerbang").count():
+                halaman.click("#gbKeBuat")
+                halaman.fill("#gbBaruNama", nama)
+                halaman.fill("#gbBaruSandi", "rahasia-tangkapan-123")
+                halaman.fill("#gbUlangSandi", "rahasia-tangkapan-123")
+                halaman.click("#gbBuat button[type=submit]")
+                halaman.wait_for_timeout(1500)
+
         halaman.evaluate("(d) => localStorage.setItem('wgd-pemilik-v1', JSON.stringify(d))", db_pemilik)
         halaman.evaluate("(d) => localStorage.setItem('wgd-admin-v1', JSON.stringify(d))", db_admin)
 
@@ -175,6 +193,13 @@ def ambil_tangkapan(alamat: str) -> list[Path]:
                 halaman.fill("#trx", "55")
                 halaman.fill("#catatanHari", "Ramai karena ada hajatan")
                 halaman.wait_for_timeout(300)
+            # Panduan awal menutupi formulir pada akun baru: sembunyikan dulu.
+            if halaman.locator("#tutupPanduan").count():
+                halaman.click("#tutupPanduan")
+                halaman.wait_for_timeout(400)
+            # Formulir panjang: kembali ke atas agar judul dan kolom omzet ikut
+            # tertangkap, bukan bagian tengah daftar barang.
+            halaman.evaluate("window.scrollTo(0, 0)")
             halaman.wait_for_timeout(700)
             jalur = folder / f"{nama}.png"
             halaman.screenshot(path=str(jalur))

@@ -34,6 +34,15 @@ menghasilkan video promosi 1080p.
 
 - Bilah tab menu tidak lagi menutupi tombol aksi di layar ≤560 px.
 
+### Bahan Play Store
+
+- `buat-aset-playstore.py` diperbarui: memakai Chromium sistem, membuat akun
+  contoh lebih dulu (aplikasi kini bergerbang akun), menyembunyikan panduan
+  awal, dan menggulir ke atas sebelum memotret.
+- `playstore/feature-graphic-1024x500.png` memakai lambang baru dengan palet
+  merek; labelnya kini selebar teks agar tidak terpotong.
+- Lima tangkapan layar 1080×1920 dibuat ulang dari antarmuka terbaru.
+
 ### Pengujian
 
 - `uji/uji-hitung.py` — 51 uji rumus uang.
@@ -258,6 +267,15 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
   `9b9f90d173526545bf8acaa78bf6ce42efac69f18c00950c36174ee0b8f6b13a`.
 - IPA 1.5.1: 1.016.431 byte (0,97 MB), SHA-256
   `5cf30b3ba5d82bf56963ec1161ca0047e9b93e1606418d9a7aa65e49774b65cb`.
+
+### Bahan Play Store
+
+- `buat-aset-playstore.py` diperbarui: memakai Chromium sistem, membuat akun
+  contoh lebih dulu (aplikasi kini bergerbang akun), menyembunyikan panduan
+  awal, dan menggulir ke atas sebelum memotret.
+- `playstore/feature-graphic-1024x500.png` memakai lambang baru dengan palet
+  merek; labelnya kini selebar teks agar tidak terpotong.
+- Lima tangkapan layar 1080×1920 dibuat ulang dari antarmuka terbaru.
 
 ### Pengujian
 
