@@ -56,7 +56,7 @@ Tidak ada warna lain. Uji `uji/uji-logo.py` menolak rona di luar keluarga oren
 | `logo-mono-*.svg` | satu warna: cetak, cap, bordir, tanda air |
 | `lambang-bilah.svg` | lambang 100 × 100 untuk header situs dan aplikasi |
 | `favicon.svg`, `favicon.ico` | tab peramban |
-| `warung-go-digital/ikon/*` | manifest PWA + Capacitor (dibuat `buat-ikon.py`) |
+| `warung-go-digital/ikon/*` | manifest PWA + Capacitor (dibuat `buat-ikon.py`), termasuk `lambang-android-512.png` (lambang transparan) |
 
 ## Aturan pakai
 
@@ -100,8 +100,11 @@ aplikasi yang sama, sehingga tidak ada dua versi logo di dalam APK.
 python3 buat-logo.py      # SVG, PNG, favicon, ikon PWA, sinkron HTML
 python3 buat-ikon.py      # salin ikon ke warung-go-digital/ikon/
 node apk/siapkan.mjs      # segarkan apk/www
-python3 uji/uji-logo.py   # 118 pemeriksaan
+python3 uji/uji-logo.py   # 119 pemeriksaan
 ```
 
-Ikon Android (adaptif, bulat, splash) dibuat dari `ikon/ikon-maskable-512.png`
-oleh `apk/siapkan-aset-android.py` saat alur kerja CI membangun APK.
+Ikon Android (adaptif, bulat, splash) dibuat dari `ikon/lambang-android-512.png`
+— lambang transparan tanpa lencana — oleh `apk/siapkan-aset-android.py` saat
+alur kerja CI membangun APK. Latar ikon adaptif `#f7871b`, latar splash
+`#071a17`, sama dengan warna merek di web. `ikon/ikon-maskable-512.png` tetap
+dipakai untuk ikon PWA Android di peramban.

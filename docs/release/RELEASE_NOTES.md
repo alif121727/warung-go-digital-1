@@ -226,3 +226,44 @@ Ringkas: 0 galat konsol, 0 permintaan gagal, 0 overflow 320–1920 px,
   memuat aset pembuka.
 - `uji/uji-animasi.py`, `uji/uji-cerita.py`, dan `uji/uji-gerak-ringan.py`
   disesuaikan karena tidak ada lagi lapisan yang perlu dilewati.
+
+## 24. Logo baru & rilis 1.5.1 (2026-12-28)
+
+### Lambang
+
+- Lambang baru: tenda warung bergerigi, papan jendela putih, panah oren menembus
+  atap, konter hitam. Menggantikan lambang "jendela QR" sebelumnya.
+- Palet tetap: oren `#f7871b`, oren terang `#ffc061`, hitam `#111111`, putih.
+- Gagasan, geometri, aturan pakai, dan cara regenerasi di `docs/design/LOGO.md`.
+
+### Aset
+
+- `buat-logo.py` menggambar ulang semua SVG/PNG: lambang, bilah, mono satu
+  warna (`currentColor`), versi putih, tumpuk, dan lockup horizontal.
+- `ikon/` diperbarui: `ikon-192`, `ikon-512`, `ikon-maskable-512`,
+  `apple-touch-icon`, plus `lambang-android-512.png` (lambang transparan).
+- Ikon Android adaptif, ikon bulat, dan splash memakai lambang transparan itu
+  dengan latar oren merek; warna lama kuning `#f5a524` dan hijau `#0d1a12`
+  diganti `#f7871b` dan `#071a17`.
+- Header situs publik, aplikasi Pemilik, Panel Pengelola, dan layar pembuka APK
+  memakai lambang yang sama. Lambang di HTML disalin otomatis oleh
+  `sinkron_lambang_html()` (penanda `<!--LAMBANG:MULAI-->`).
+- Layar pembuka APK kini menampilkan ikon aplikasi asli, bukan lambang putih.
+
+### Versi
+
+- `1.4.6` → `1.5.0`: logo baru di seluruh kanal. Rilis APK/IPA dibuat CI.
+- `1.5.1`: perbaikan ikon Android (lambang penuh + warna merek).
+- APK 1.5.1: 4.664.848 byte (4,45 MB), SHA-256
+  `9b9f90d173526545bf8acaa78bf6ce42efac69f18c00950c36174ee0b8f6b13a`.
+- IPA 1.5.1: 1.016.431 byte (0,97 MB), SHA-256
+  `5cf30b3ba5d82bf56963ec1161ca0047e9b93e1606418d9a7aa65e49774b65cb`.
+
+### Pengujian
+
+- `uji-logo.py` diperluas menjadi 119 pemeriksaan: berkas SVG/PNG, palet,
+  rasio panah, mono satu warna, dan lambang bilah.
+- `uji-landing.py` membaca versi dari `apk/package.json`, jadi tautan unduhan
+  tidak perlu disunting tiap rilis.
+- Uji lain tetap hijau: landing 55, HP 190, PWA 22, tema gelap 24, audit 13,
+  native 19, QA rilis 34.
