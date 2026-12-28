@@ -196,6 +196,13 @@ jobs:
 
             Keduanya berfungsi tanpa internet dan tidak membuka peramban.
 
+            Versi 1.5.1:
+            - Ikon adaptif Android (termasuk ikon bulat dan splash) kini memakai
+              lambang penuh: papan jendela putih dan panah oren ikut tampil,
+              sama seperti ikon web.
+            - Warna ikon Android disamakan dengan merek: latar #f7871b, splash
+              #071a17. Sebelumnya masih memakai kuning dan hijau versi lama.
+
             Versi 1.5.0:
             - Lambang baru untuk web dan aplikasi: tenda warung, papan jendela,
               dan panah omzet yang menembus atap. Bentuknya tetap terbaca di

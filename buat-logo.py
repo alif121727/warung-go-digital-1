@@ -466,6 +466,13 @@ def main() -> None:
     raster(maskable, PNG / "apple-touch-icon.png", 180)
     print("  png/ikon-maskable-512.png, png/apple-touch-icon.png")
 
+    # Lambang transparan (tanpa lencana) untuk ikon Android: lapisan depan ikon
+    # adaptif, ikon bulat, dan splash. Papan jendela putih serta panah oren ikut
+    # terbawa, jadi hasilnya sama dengan ikon web.
+    transparan = bungkus(512, 512, lambang(256, 256, 512 * 0.9))
+    raster(transparan, PNG / "lambang-android-512.png", 512)
+    print("  png/lambang-android-512.png")
+
     print(f"\nSelesai. Aset di {KELUARAN.relative_to(AKAR)}/")
 
 

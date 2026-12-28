@@ -174,6 +174,11 @@ wajib diungkapkan sebagai pengumpulan data otomatis.
 
 ## 6. Catatan rilis
 
+### Versi 1.5.1 (versionCode 10501)
+
+- Ikon adaptif Android, ikon bulat, dan splash memakai lambang penuh (papan
+  jendela putih + panah oren) dengan latar oren merek #f7871b.
+
 ### Versi 1.5.0 (versionCode 10500)
 
 - Lambang baru untuk web dan aplikasi: tenda warung, papan jendela, dan panah

@@ -9,6 +9,7 @@ disalin ke `warung-go-digital/ikon/` dengan nama yang dipakai manifest:
     ikon-512.png            ikon biasa 512x512
     ikon-maskable-512.png   untuk Android (latar penuh, isi di zona aman)
     apple-touch-icon.png    180x180 untuk iOS (tanpa sudut membulat)
+    lambang-android-512.png lambang transparan untuk ikon adaptif Android
 
 Jalankan:  python3 buat-logo.py   (lebih dulu, bila aset belum ada)
            python3 buat-ikon.py
@@ -35,6 +36,7 @@ RENCANA = [
     ("logo-lambang-512.png", "ikon-512.png", (512, 512)),
     ("ikon-maskable-512.png", "ikon-maskable-512.png", (512, 512)),
     ("apple-touch-icon.png", "apple-touch-icon.png", (180, 180)),
+    ("lambang-android-512.png", "lambang-android-512.png", (512, 512)),
 ]
 
 

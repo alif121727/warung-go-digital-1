@@ -19,10 +19,14 @@ from PIL import Image, ImageDraw
 AKAR = Path(__file__).resolve().parent.parent
 RES = AKAR / "apk" / "android" / "app" / "src" / "main" / "res"
 SUMBER = AKAR / "warung-go-digital" / "ikon" / "ikon-maskable-512.png"
+# Lambang transparan (tanpa lencana) dari `buat-logo.py`. Dipakai untuk ikon
+# adaptif, ikon bulat, dan splash agar papan jendela putih serta panah oren ikut
+# tampil — sama dengan ikon web dan APK.
+SUMBER_LAMBANG = AKAR / "warung-go-digital" / "ikon" / "lambang-android-512.png"
 
-# Warna merek (sama dengan --ink dan --amber di gaya.css).
-INK = (13, 26, 18, 255)      # hijau gelap
-AMBER = (245, 165, 36, 255)  # kuning merek
+# Warna merek (sama dengan --ink dan --oren di gaya.css).
+INK = (20, 37, 31, 255)      # hijau tinta
+OREN = (247, 135, 27, 255)   # oren merek
 
 # Ukuran ikon per kerapatan layar (mengikuti template Capacitor).
 DENSITAS = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
@@ -37,7 +41,12 @@ SPLASH_LAND = {k: (t[1], t[0]) for k, t in SPLASH_TEGAK.items()}
 
 
 def ambil_logo(dasar: Image.Image) -> Image.Image:
-    """Memisahkan lambang gelap dari latar kuning menjadi gambar transparan."""
+    """Cadangan: memisahkan lambang gelap dari lencana oren.
+
+    Hanya dipakai bila `ikon/lambang-android-512.png` belum ada. Hasilnya
+    kehilangan papan putih dan panah oren, jadi jalur utama tetap berkas
+    transparan hasil `buat-logo.py`.
+    """
     rgba = dasar.convert("RGBA")
     px = rgba.load()
     lebar, tinggi = rgba.size
@@ -65,7 +74,7 @@ def tempel_di_tengah(kanvas: Image.Image, gambar: Image.Image, skala: float) -> 
 
 
 def bulat(logo: Image.Image, warna: tuple) -> Image.Image:
-    """Ikon bulat: lingkaran warna merek dengan lambang di tengahnya."""
+    """Ikon bulat: lingkaran oren merek dengan lambang di tengahnya."""
     sisi = KANVAS_ADAPTIF_MAKS
     kanvas = Image.new("RGBA", (sisi, sisi), (0, 0, 0, 0))
     ImageDraw.Draw(kanvas).ellipse((0, 0, sisi - 1, sisi - 1), fill=warna)
@@ -73,11 +82,11 @@ def bulat(logo: Image.Image, warna: tuple) -> Image.Image:
 
 
 def splash(warna_latar: tuple, logo: Image.Image, ukuran: tuple) -> Image.Image:
-    """Layar pembuka: latar gelap dengan logo kuning di tengah."""
+    """Layar pembuka: latar gelap dengan lambang di kotak oren."""
     kanvas = Image.new("RGBA", ukuran, warna_latar)
-    # Logo di dalam kotak kuning membulat agar tetap terlihat di latar gelap.
+    # Lambang di dalam kotak oren membulat agar tetap terlihat di latar gelap.
     sisi = int(min(ukuran) * 0.26)
-    kotak = Image.new("RGBA", (sisi, sisi), AMBER)
+    kotak = Image.new("RGBA", (sisi, sisi), OREN)
     kotak = tempel_di_tengah(kotak, logo, 0.62)
     topeng = Image.new("L", (sisi, sisi), 0)
     ImageDraw.Draw(topeng).rounded_rectangle((0, 0, sisi - 1, sisi - 1), radius=sisi // 5, fill=255)
@@ -96,7 +105,11 @@ def main() -> int:
         )
 
     dasar = Image.open(SUMBER).convert("RGBA")
-    logo = ambil_logo(dasar)
+    if SUMBER_LAMBANG.exists():
+        logo = Image.open(SUMBER_LAMBANG).convert("RGBA")
+    else:
+        print(f"Catatan: {SUMBER_LAMBANG.name} belum ada, memakai lambang hasil potong.")
+        logo = ambil_logo(dasar)
     jumlah = 0
 
     for nama, px in DENSITAS.items():
@@ -105,7 +118,7 @@ def main() -> int:
 
         persegi = dasar.resize((px, px), Image.LANCZOS)
         persegi.save(folder / "ic_launcher.png", "PNG", optimize=True)
-        bulat(logo, AMBER).resize((px, px), Image.LANCZOS).save(
+        bulat(logo, OREN).resize((px, px), Image.LANCZOS).save(
             folder / "ic_launcher_round.png", "PNG", optimize=True
         )
 
@@ -115,11 +128,11 @@ def main() -> int:
         kanvas.save(folder / "ic_launcher_foreground.png", "PNG", optimize=True)
         jumlah += 3
 
-    # Ikon adaptif memakai latar kuning merek, bukan putih bawaan.
+    # Ikon adaptif memakai latar oren merek, bukan putih bawaan.
     (RES / "values" / "ic_launcher_background.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         "<resources>\n"
-        '    <color name="ic_launcher_background">#F5A524</color>\n'
+        '    <color name="ic_launcher_background">#F7871B</color>\n'
         "</resources>\n",
         encoding="utf-8",
     )
@@ -129,10 +142,10 @@ def main() -> int:
     (RES / "values" / "colors.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n'
         "<resources>\n"
-        '    <color name="splash_bg">#0D1A12</color>\n'
-        '    <color name="colorPrimary">#0D1A12</color>\n'
-        '    <color name="colorPrimaryDark">#0D1A12</color>\n'
-        '    <color name="colorAccent">#F5A524</color>\n'
+        '    <color name="splash_bg">#071A17</color>\n'
+        '    <color name="colorPrimary">#071A17</color>\n'
+        '    <color name="colorPrimaryDark">#071A17</color>\n'
+        '    <color name="colorAccent">#F7871B</color>\n'
         "</resources>\n",
         encoding="utf-8",
     )
