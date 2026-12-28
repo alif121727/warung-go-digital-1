@@ -73,7 +73,7 @@
   width: 44px; height: 44px;
   display: grid; place-items: center;
   border-radius: 14px;
-  background: linear-gradient(145deg, #e7c68f, #d2a35c);
+  background: linear-gradient(145deg, #ffb457, #f7871b);
   color: var(--ink);
   font-family: var(--f-display); font-weight: 800; font-size: 1.05rem;
 }

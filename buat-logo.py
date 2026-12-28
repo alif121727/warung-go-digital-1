@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Membuat logo Warung Go Digital — oren dominan, dengan hitam dan putih.
 
-Gagasan lambang: **warung yang jendelanya memindai**. Bentuknya mengikuti ikon
-`warung` di `warung-go-digital/bersama/inti.js` (tenda bergaris + badan), tetapi
-jendelanya digambar sebagai pola temukan QR (kotak-cincin-inti, rasio 1:1:3:1:1).
-Jadi satu bentuk membawa dua arti: warung, dan digital.
+Gagasan lambang: **warung yang omzetnya menembus atap**. Satu tenda warung
+bergelombang, satu papan jendela putih, dan satu panah oren yang naik dari
+papan itu lalu menembus tenda. Bentuknya membawa tiga arti sekaligus: warung
+(tenda + konter), digital (papan sebagai layar), dan hasil (panah naik).
+
+Kenapa berubah dari lambang lama (ponsel + pola QR + cincin): pada 16–32 px
+cincin, tiang, dan pola QR saling menumpuk sehingga lambang terbaca sebagai
+gumpalan. Versi baru hanya memakai empat bentuk besar — tenda, konter, papan,
+panah — jadi tetap terbaca di favicon, ikon aplikasi, dan bilah atas.
 
 Hasil (di `warung-go-digital/logo/`):
 
@@ -21,8 +26,13 @@ Hasil (di `warung-go-digital/logo/`):
     logo-tumpuk-gelap.svg       kunci bertumpuk, latar gelap
     logo-mono-hitam.svg         satu warna, hitam (cetak/watermark)
     logo-mono-putih.svg         satu warna, putih
+    lambang-bilah.svg           lambang mandiri untuk bilah atas situs
     favicon.svg, favicon.ico
     png/…                       ekspor PNG untuk app icon, Play Store, dokumen
+
+Selain menulis aset, skrip ini menyegarkan lambang inline di berkas HTML
+(blok di antara `<!--LAMBANG:MULAI-->` dan `<!--LAMBANG:AKHIR-->`) supaya
+header situs dan header aplikasi selalu memakai bentuk yang sama.
 
 Semua teks diubah jadi kurva memakai font merek (Bricolage Grotesque untuk
 "Warung", JetBrains Mono untuk "GO DIGITAL"), jadi SVG-nya mandiri — tidak
@@ -64,53 +74,75 @@ HITAM = "#111111"          # netral; bukan #0e100f yang berona hijau
 PUTIH = "#ffffff"
 
 PETAK = 100.0
-TENDA_X0, TENDA_X1 = 20.0, 80.0      # tepi kiri/kanan tenda
-TENDA_ATAS, TENDA_BAWAH = 20.0, 33.0  # puncak atap dan garis dasar tenda
-SCALLOP_N = 5                          # jumlah gelombang
-PILAR_X = (27.0, 68.0)
-PILAR_W, PILAR_ATAS, PILAR_BAWAH = 5.0, 36.0, 74.0
-KONTER_Y, KONTER_H = 72.0, 10.0
-PONSEL_W, PONSEL_H, PONSEL_Y = 31.0, 35.0, 38.5
-LINGKARAN_R = 38.0
-GARIS = 3.0                            # tebal garis dalam petak 100
+TENDA_X0, TENDA_X1 = 12.0, 88.0      # tepi kiri/kanan tenda
+TENDA_ATAS, TENDA_BAWAH = 16.0, 34.0  # puncak atap dan garis dasar tenda
+GELOMBANG_TURUN = 6.5                  # dalamnya gelombang tenda
+SCALLOP_N = 3                          # tiga gelombang — cukup besar di 16 px
+KONTER_X, KONTER_W = 12.0, 76.0
+KONTER_Y, KONTER_H = 74.0, 9.0
+JENDELA_X0, JENDELA_Y0 = 21.0, 43.0
+JENDELA_X1, JENDELA_Y1 = 79.0, 71.0
+JENDELA_R = 5.0
+GARIS = 3.4                            # tebal garis dalam petak 100
+PANAH_TEBAL = 7.4
+PANAH_TITIK = (31.0, 65.0)
+PANAH_JEJAK = ((31.0, 65.0), (43.0, 52.0), (52.0, 58.0), (68.0, 34.0))
 
-def _busur_gelombang(x0: float, x1: float, n: int, r: float) -> str:
+
+def _busur_gelombang(x0: float, x1: float, n: int, r: float,
+                     ry: float | None = None) -> str:
     """Busur bergelombang (scallop) dari x0 ke x1, menggantung ke bawah.
 
     Dipanggil sebagai (kanan, kiri, …), jadi `lebar` bernilai negatif dan
     busurnya berjalan ke kiri. Sweep 1 membuatnya melengkung ke bawah.
     """
     lebar = (x1 - x0) / n
-    return "".join(f" a{r:.2f} {r:.2f} 0 0 1 {lebar:.2f} 0" for _ in range(n))
+    ry = r if ry is None else ry
+    return "".join(f" a{r:.2f} {ry:.2f} 0 0 1 {lebar:.2f} 0" for _ in range(n))
 
 
-def _penanda_qr(x: float, y: float, sisi: float, warna: str = OREN) -> str:
-    """Tiga pola temukan QR di dalam kotak `sisi`, bersudut `warna`.
+def _tenda() -> str:
+    return (f'M{TENDA_X0:g} {TENDA_BAWAH:g} V{TENDA_ATAS:g} H{TENDA_X1:g} '
+            f'V{TENDA_BAWAH:g}'
+            + _busur_gelombang(TENDA_X1, TENDA_X0, SCALLOP_N,
+                               (TENDA_X1 - TENDA_X0) / (2 * SCALLOP_N),
+                               GELOMBANG_TURUN) + ' Z')
 
-    Tiap penanda tiga lapis: kotak (3p) → cincin (2p) → inti (p). Pola inilah
-    yang membuat sebuah kotak terbaca sebagai QR, bukan sekadar kotak kecil.
+
+def _panah(warna: str, tebal: float = PANAH_TEBAL, kelas: str = "") -> str:
+    """Panah omzet: satu garis naik, ujung panah, dan titik awal.
+
+    Ujungnya sengaja keluar dari papan jendela dan masuk ke tenda, supaya
+    terbaca sebagai "tumbuh menembus atap", bukan sekadar grafik di dalam kotak.
     """
-    p = sisi / 7.0
-    keluar = ""
-    for dx, dy in ((0, 0), (sisi - 3 * p, 0), (0, sisi - 3 * p)):
-        bx, by = x + dx, y + dy
-        keluar += (
-            f'<rect x="{bx:.2f}" y="{by:.2f}" width="{3 * p:.2f}" height="{3 * p:.2f}" fill="{warna}"/>'
-            f'<rect x="{bx + p:.2f}" y="{by + p:.2f}" width="{2 * p:.2f}" height="{2 * p:.2f}" fill="{PUTIH}"/>'
-            f'<rect x="{bx + 2 * p:.2f}" y="{by + 2 * p:.2f}" width="{p:.2f}" height="{p:.2f}" fill="{warna}"/>')
-    return keluar
+    atribut = f' class="{kelas}"' if kelas else ""
+    x, y = PANAH_JEJAK[-1]
+    d = "M" + " L".join(f"{px:g} {py:g}" for px, py in PANAH_JEJAK)
+    return (f'<path{atribut} d="{d}" fill="none" stroke="{warna}" '
+            f'stroke-width="{tebal:g}" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path{atribut} d="M{x - 11:g} {y:g} H{x:g} V{y + 11:g}" fill="none" '
+            f'stroke="{warna}" stroke-width="{tebal:g}" stroke-linecap="round" '
+            f'stroke-linejoin="round"/>'
+            f'<circle{atribut} cx="{PANAH_TITIK[0]:g}" cy="{PANAH_TITIK[1]:g}" '
+            f'r="{tebal * 0.82:.2f}" fill="{warna}"/>')
 
 
-def _ikon_wifi(cx: float, cy: float, skala: float, warna: str, tebal: float) -> str:
-    """Ikon sinyal wifi: dua busur dan satu titik, di atas layar ponsel."""
-    keluar = ""
-    for jari in (skala * 0.55, skala * 1.05):
-        keluar += (f'<path d="M{cx - jari:.2f} {cy + jari * 0.36:.2f} A{jari:.2f} {jari:.2f} '
-                   f'0 0 1 {cx + jari:.2f} {cy + jari * 0.36:.2f}" fill="none" stroke="{warna}" '
-                   f'stroke-width="{tebal:.2f}" stroke-linecap="round"/>')
-    keluar += (f'<circle cx="{cx:.2f}" cy="{cy + skala * 0.52:.2f}" r="{skala * 0.20:.2f}" '
-               f'fill="{warna}"/>')
-    return keluar
+def _bentuk(struktur: str, isi: str = "none", garis: str = HITAM,
+            bingkai: bool = True) -> str:
+    """Tenda, konter, dan papan jendela — tanpa panah."""
+    W = (f'stroke="{garis}" stroke-width="{GARIS:g}" stroke-linejoin="round" '
+         f'stroke-linecap="round"')
+    isi_atribut = f'fill="{isi}"' if isi and isi != "none" else 'fill="none"'
+    papan = ""
+    if bingkai:
+        papan = (f'<rect x="{JENDELA_X0:g}" y="{JENDELA_Y0:g}" '
+                 f'width="{JENDELA_X1 - JENDELA_X0:g}" '
+                 f'height="{JENDELA_Y1 - JENDELA_Y0:g}" rx="{JENDELA_R:g}" '
+                 f'{isi_atribut} {W}/>')
+    return (f'<path d="{_tenda()}" fill="{struktur}" {W}/>'
+            f'<rect x="{KONTER_X:g}" y="{KONTER_Y:g}" width="{KONTER_W:g}" '
+            f'height="{KONTER_H:g}" rx="3" fill="{struktur}" {W}/>'
+            + papan)
 
 
 FONT_BRICOLAGE = ("https://github.com/google/fonts/raw/main/ofl/bricolagegrotesque/"
@@ -161,44 +193,19 @@ def teks_ke_kurva(font, ukuran: float, x: float, baseline: float, isi: str,
     return f'<g fill="{warna}">{"".join(bagian)}</g>'
 
 
-def lambang(cx, cy, sisi, warna_tenda, warna_ponsel, warna_layar,
-            garis=HITAM, cincin=True, uid="L", warna_konter=None,
-            wifi=True, warna_penanda=None) -> str:
-    """Warung berponsel QR, digambar dalam petak 100 lalu dipusatkan di (cx, cy).
+def lambang(cx, cy, sisi, struktur=HITAM, isi=PUTIH, tanda=OREN,
+            garis=HITAM, bingkai=True, kelas="") -> str:
+    """Warung + panah omzet, digambar dalam petak 100 lalu dipusatkan di (cx, cy).
 
-    `sisi` adalah panjang sisi kotak 100 yang dipetakan; jadi satu angka mengatur
-    besar-kecilnya tanpa membuat bentuknya gepeng.
+    `sisi` adalah panjang sisi kotak 100 yang dipetakan; satu angka mengatur
+    besar-kecilnya tanpa membuat bentuknya gepeng. `isi="none"` membuat papan
+    jendela tembus pandang (dipakai varian satu warna).
     """
     s = sisi / PETAK
     ox, oy = cx - PETAK * s / 2, cy - PETAK * s / 2
     tr = f"translate({ox:.2f} {oy:.2f}) scale({s:.5f})"
-    W = (f'stroke="{garis}" stroke-width="{GARIS}" stroke-linejoin="round" '
-         f'stroke-linecap="round"')
-    isi = ""
-    if cincin:
-        isi += (f'<circle cx="50" cy="50" r="{LINGKARAN_R}" fill="{warna_tenda}" {W}/>')
-    tenda = (f'M{TENDA_X0:g} {TENDA_BAWAH:g} V{TENDA_ATAS:g} H{TENDA_X1:g} V{TENDA_BAWAH:g}'
-             + _busur_gelombang(TENDA_X1, TENDA_X0, SCALLOP_N,
-                                (TENDA_X1 - TENDA_X0) / (2 * SCALLOP_N)) + ' Z')
-    isi += f'<path d="{tenda}" fill="{warna_tenda}" {W}/>'
-    for x in PILAR_X:
-        isi += (f'<rect x="{x:g}" y="{PILAR_ATAS:g}" width="{PILAR_W:g}" '
-                f'height="{PILAR_BAWAH - PILAR_ATAS:g}" fill="{warna_layar}" {W}/>')
-    isi += (f'<rect x="{TENDA_X0:g}" y="{KONTER_Y:g}" width="{TENDA_X1 - TENDA_X0:g}" '
-            f'height="{KONTER_H:g}" rx="1.4" fill="{warna_konter or warna_tenda}" {W}/>')
-    px = 50 - PONSEL_W / 2
-    isi += (f'<rect x="{px:.2f}" y="{PONSEL_Y:g}" width="{PONSEL_W:g}" height="{PONSEL_H:g}" '
-            f'rx="3" fill="{warna_ponsel}" {W}/>')
-    layar_x, layar_y = px + 2.6, PONSEL_Y + 2.6
-    layar_w, layar_h = PONSEL_W - 5.2, PONSEL_H - 5.2
-    isi += (f'<rect x="{layar_x:.2f}" y="{layar_y:.2f}" width="{layar_w:g}" height="{layar_h:g}" '
-            f'rx="1.4" fill="{warna_layar}"/>')
-    if wifi:
-        isi += _ikon_wifi(50, layar_y + 3.0, 3.8, warna_penanda or OREN, 1.35)
-    # Penanda QR selebar layar: inilah gagasan "digital", jadi harus terbaca
-    # bahkan di 16 px — bukan kotak kecil yang tenggelam di tengah layar.
-    isi += _penanda_qr(layar_x + 0.7, layar_y + 8.2, layar_w - 1.4, warna_penanda or OREN)
-    return f'<g transform="{tr}">{isi}</g>'
+    return (f'<g transform="{tr}">{_bentuk(struktur, isi, garis, bingkai)}'
+            f'{_panah(tanda, kelas=kelas)}</g>')
 
 
 def bungkus(w: float, h: float, isi: str) -> str:
@@ -234,33 +241,40 @@ def rapatkan(isi: str, cw: int, ch: int, latar: str | None = None, pad: int = 8)
     return bungkus(w, h, dalam)
 
 
-def lencana_lambang(ukuran=512, sudut=112, latar=OREN, rel=0.88, uid="L",
-                    warna_tenda=PUTIH, warna_ponsel=HITAM, warna_layar=PUTIH,
-                    garis=HITAM, cincin=True, **warna) -> str:
+def lencana_lambang(ukuran=512, sudut=112, latar=OREN, rel=0.92, uid="L",
+                    **warna) -> str:
     """Lambang dalam lencana bersudut membulat — untuk ikon dan avatar."""
     isi = f'<rect width="{ukuran}" height="{ukuran}" rx="{sudut}" fill="{latar}"/>'
-    isi += lambang(ukuran / 2, ukuran / 2, ukuran * rel, warna_tenda, warna_ponsel,
-                   warna_layar, garis, cincin, uid, **warna)
+    isi += lambang(ukuran / 2, ukuran / 2, ukuran * rel, **warna)
     return bungkus(ukuran, ukuran, isi)
 
 
-def lambang_telanjang(warna_tenda, warna_ponsel, warna_layar=PUTIH, garis=HITAM,
-                      cincin=True, uid="T", **warna) -> str:
+def lambang_telanjang(struktur=OREN, isi=PUTIH, tanda=OREN_TUA, garis=HITAM,
+                      bingkai=True, uid="T", **warna) -> str:
     """Lambang tanpa lencana, dipangkas rapat — untuk latar apa pun."""
     kanvas = 512
-    isi = lambang(kanvas / 2, kanvas / 2, kanvas * 0.94, warna_tenda, warna_ponsel,
-                  warna_layar, garis, cincin, uid, **warna)
-    return rapatkan(isi, kanvas, kanvas)
+    isi_lambang = lambang(kanvas / 2, kanvas / 2, kanvas * 0.96, struktur, isi,
+                          tanda, garis, bingkai, **warna)
+    return rapatkan(isi_lambang, kanvas, kanvas)
+
+
+def _lencana_di(cx: float, cy: float, sisi: float, **warna) -> str:
+    """Lencana oren berisi lambang, dipakai kunci merek."""
+    return (f'<rect x="{cx - sisi / 2:.2f}" y="{cy - sisi / 2:.2f}" '
+            f'width="{sisi:g}" height="{sisi:g}" rx="{sisi * 0.22:.2f}" '
+            f'fill="{OREN}"/>'
+            + lambang(cx, cy, sisi * 0.9, **warna))
 
 
 def kunci(latar=None, tumpuk=False, uid="L", tinta=HITAM, aksen=OREN_TUA,
-          warna_tenda=OREN, warna_ponsel=HITAM, warna_layar=PUTIH, garis=HITAM,
-          cincin=True, **warna) -> str:
-    """Kunci merek: lambang + "Warung" + "GO DIGITAL".
+          **warna) -> str:
+    """Kunci merek: lencana lambang + "Warung" + "GO DIGITAL".
 
-    Lambangnya persegi (petak 100), jadi satu ukuran `TL` cukup untuk lebar dan
-    tinggi — tidak ada lagi perkalian rasio yang membuat bentuknya gepeng.
+    Lencana selalu oren, jadi kunci tetap utuh di latar terang maupun gelap;
+    `tinta` hanya mengatur warna tulisan.
     """
+    warna_lambang = {"struktur": HITAM, "isi": PUTIH, "tanda": OREN}
+    warna_lambang.update(warna)
     if not tumpuk:
         TL, U1, U2, BL = 150, 132, 40, 52
         x1 = 60 + TL + 52
@@ -269,8 +283,7 @@ def kunci(latar=None, tumpuk=False, uid="L", tinta=HITAM, aksen=OREN_TUA,
         tt = U1 * 0.72 + BL + U2 * 0.28
         tengah = 60 + max(TL, tt) / 2
         b1 = tengah + tt / 2 - (BL + U2 * 0.28)
-        isi = lambang(60 + TL / 2, tengah, TL, warna_tenda, warna_ponsel,
-                      warna_layar, garis, cincin, uid, **warna)
+        isi = _lencana_di(60 + TL / 2, tengah, TL, **warna_lambang)
         isi += teks_ke_kurva(FONT_B, U1, x1, b1, "Warung", tinta)
         isi += teks_ke_kurva(FONT_M, U2, x1 + 3, b1 + BL, "GO DIGITAL", aksen, spasi=5)
         return rapatkan(isi, 1500, 1500, latar)
@@ -279,64 +292,80 @@ def kunci(latar=None, tumpuk=False, uid="L", tinta=HITAM, aksen=OREN_TUA,
     lt2 = lebar_teks(FONT_M, "GO DIGITAL") / 1000 * U2 + 9 * 5
     pusat = 60 + max(TL, lt1, lt2) / 2
     b1 = 60 + TL + 72 + U1 * 0.72
-    isi = lambang(pusat, 60 + TL / 2, TL, warna_tenda, warna_ponsel,
-                  warna_layar, garis, cincin, uid, **warna)
+    isi = _lencana_di(pusat, 60 + TL / 2, TL, **warna_lambang)
     isi += teks_ke_kurva(FONT_B, U1, pusat - lt1 / 2, b1, "Warung", tinta)
     isi += teks_ke_kurva(FONT_M, U2, pusat - lt2 / 2, b1 + BL, "GO DIGITAL", aksen, spasi=5)
     return rapatkan(isi, 1500, 1400, latar)
 
 
 def mono(warna, latar=None, ukuran=512, rel=0.78, uid="mono") -> str:
-    """Satu warna: siluet warung utuh, layar QR dilubangi.
+    """Satu warna: siluet warung utuh, panah dicetak dengan warna latar.
 
     Dipakai untuk cetak satu warna, cap, bordir, dan tanda air — tempat warna
-    kedua tidak tersedia. Bentuknya tetap bentuk merek, bukan bentuk lain.
+    kedua tidak tersedia. Papan dipisahkan dari tenda oleh garis setebal latar,
+    dan panah digambar dengan warna latar, jadi arahnya tetap terbaca tanpa
+    menambah tinta kedua.
     """
     sisi = ukuran * rel
     s = sisi / PETAK
-    ox, oy = ukuran / 2 - sisi / 2, ukuran / 2 - sisi / 2
+    ox = oy = ukuran / 2 - sisi / 2
     tr = f"translate({ox:.2f} {oy:.2f}) scale({s:.5f})"
-    tenda = (f'M{TENDA_X0:g} {TENDA_BAWAH:g} V{TENDA_ATAS:g} H{TENDA_X1:g} V{TENDA_BAWAH:g}'
-             + _busur_gelombang(TENDA_X1, TENDA_X0, SCALLOP_N,
-                                (TENDA_X1 - TENDA_X0) / (2 * SCALLOP_N)) + ' Z')
-    px = 50 - PONSEL_W / 2
-    layar_x, layar_y = px + 3, PONSEL_Y + 3.5
-    layar_w = PONSEL_W - 6
-    # Lubang: layar jadi kosong, lalu penanda QR diisi kembali.
-    lubang = (f'<rect x="{layar_x:.2f}" y="{layar_y:.2f}" width="{layar_w:g}" '
-              f'height="{PONSEL_H - 7:g}" rx="1.6" fill="#000"/>')
-    p7 = layar_w / 7.0
-    qy = layar_y + 7.5
-    for dx, dy in ((0, 0), (layar_w - 3 * p7, 0), (0, layar_w - 3 * p7)):
-        lubang += (f'<rect x="{layar_x + dx:.2f}" y="{qy + dy:.2f}" width="{3 * p7:.2f}" '
-                   f'height="{3 * p7:.2f}" fill="#fff"/>')
+    latar_panah = latar or PUTIH
+    papan = (f'<rect x="{JENDELA_X0:g}" y="{JENDELA_Y0:g}" '
+             f'width="{JENDELA_X1 - JENDELA_X0:g}" height="{JENDELA_Y1 - JENDELA_Y0:g}" '
+             f'rx="{JENDELA_R:g}" fill="{warna}" stroke="{latar_panah}" '
+             f'stroke-width="{GARIS:g}"/>')
+    bentuk = (f'<path d="{_tenda()}" fill="{warna}"/>'
+              f'<rect x="{KONTER_X:g}" y="{KONTER_Y:g}" width="{KONTER_W:g}" '
+              f'height="{KONTER_H:g}" rx="3" fill="{warna}"/>'
+              + papan)
     isi = f'<rect width="{ukuran}" height="{ukuran}" rx="112" fill="{latar}"/>' if latar else ""
-    isi += (f'<mask id="lubang-{uid}"><rect width="{ukuran}" height="{ukuran}" fill="#fff"/>{lubang}</mask>'
-            f'<g transform="{tr}" mask="url(#lubang-{uid})">'
-            f'<path d="{tenda}" fill="{warna}"/>'
-            f'<rect x="{PILAR_X[0]:g}" y="{PILAR_ATAS:g}" width="{PILAR_W:g}" '
-            f'height="{PILAR_BAWAH - PILAR_ATAS:g}" fill="{warna}"/>'
-            f'<rect x="{PILAR_X[1]:g}" y="{PILAR_ATAS:g}" width="{PILAR_W:g}" '
-            f'height="{PILAR_BAWAH - PILAR_ATAS:g}" fill="{warna}"/>'
-            f'<rect x="{TENDA_X0:g}" y="{KONTER_Y:g}" width="{TENDA_X1 - TENDA_X0:g}" '
-            f'height="{KONTER_H:g}" fill="{warna}"/>'
-            f'<rect x="{px:.2f}" y="{PONSEL_Y:g}" width="{PONSEL_W:g}" height="{PONSEL_H:g}" '
-            f'rx="3" fill="{warna}"/></g>')
+    isi += f'<g transform="{tr}">{bentuk}{_panah(latar_panah)}</g>'
     return bungkus(ukuran, ukuran, isi)
 
 
-def lambang_bilah(ukuran=512, rel=0.98, uid="bilah") -> str:
-    """Lambang untuk bilah atas situs, satu warna memakai `currentColor`.
+def lambang_bilah() -> str:
+    """Lambang untuk bilah atas situs dan header aplikasi.
 
-    Sengaja tanpa kotak: kotaknya sudah disediakan `.logo__mark` di gaya.css
-    (gelap di header, oren di footer). Jadi lambangnya mengikuti warna teks dan
-    otomatis benar di tema terang maupun gelap. Layar ponsel dilubangi dan
-    penanda QR digambar sebagai cincin, supaya tetap terbaca di 20 px.
+    Memakai lambang penuh yang sama dengan ikon aplikasi, hanya diperbesar
+    sedikit di dalam petak 100 (rel 0.94) agar tepi lencana tetap terlihat.
+    Lencana oren sudah termasuk di dalam SVG, jadi warnanya sama di tema terang
+    maupun gelap. Berkas inilah yang disalin ke HTML oleh
+    `sinkron_lambang_html()`.
     """
-    return mono("currentColor", ukuran=ukuran, rel=rel, uid=uid)
+    return lencana_lambang(ukuran=100, sudut=22, rel=0.94, uid="bilah")
 
 
-# ── raster ──────────────────────────────────────────────────
+# ── sinkron lambang inline di HTML ──────────────────────────
+HTML_LAMBANG = (
+    "warung-go-digital/index.html",
+    "warung-go-digital/pemilik/index.html",
+    "warung-go-digital/admin/index.html",
+    "warung-go-digital/app/index.html",
+)
+POLA_LAMBANG = re.compile(r"(<!--LAMBANG:MULAI-->).*?(<!--LAMBANG:AKHIR-->)", re.S)
+
+
+def sinkron_lambang_html(svg: str) -> int:
+    """Ganti isi blok lambang di HTML dengan lambang mandiri yang baru.
+
+    Bentuknya identik di semua berkas dan tidak memakai `id`, jadi aman
+    ditempel beberapa kali dalam satu halaman.
+    """
+    jumlah = 0
+    for nama in HTML_LAMBANG:
+        berkas = AKAR / nama
+        if not berkas.exists():
+            continue
+        teks = berkas.read_text(encoding="utf-8")
+        baru, n = POLA_LAMBANG.subn(lambda m: f"{m.group(1)}{svg}{m.group(2)}", teks)
+        if n and baru != teks:
+            berkas.write_text(baru, encoding="utf-8")
+            print(f"  inline/{nama}: {n} lambang")
+        jumlah += n
+    return jumlah
+
+
 def ukuran_viewbox(svg: str):
     v = re.search(r'viewBox="([\d.\- ]+)"', svg).group(1).split()
     return float(v[2]), float(v[3])
@@ -370,35 +399,25 @@ def main() -> None:
     FONT_M = muat_font(ambil_font(FONT_JETBRAINS, "jetbrains.ttf"), {"wght": 700})
 
     svg = {
-        # lambang berlencana — konter selalu oren seperti acuan
-        "logo-lambang.svg": lencana_lambang(uid="1", warna_konter=OREN,
-                                            warna_penanda=OREN),
+        # lambang berlencana — lencana oren, warung hitam, papan putih
+        "logo-lambang.svg": lencana_lambang(uid="1"),
         "logo-lambang-hitam.svg": lencana_lambang(
-            uid="2", latar=HITAM, warna_tenda=OREN, warna_ponsel=HITAM,
-            warna_layar=PUTIH, warna_konter=OREN, warna_penanda=OREN),
+            uid="2", latar=HITAM, struktur=OREN, isi=PUTIH, tanda=HITAM),
         "logo-lambang-putih.svg": lencana_lambang(
-            uid="3", latar=PUTIH, warna_tenda=OREN, warna_ponsel=HITAM,
-            warna_layar=PUTIH, warna_konter=OREN, warna_penanda=OREN),
+            uid="3", latar=PUTIH, struktur=OREN, isi=PUTIH, tanda=HITAM),
         # lambang telanjang
-        "lambang-oren.svg": lambang_telanjang(OREN, HITAM, PUTIH, HITAM, True, "T1",
-                                              warna_konter=OREN, warna_penanda=OREN),
-        "lambang-putih.svg": lambang_telanjang(PUTIH, HITAM, PUTIH, HITAM, False, "T2",
-                                               warna_konter=OREN, warna_penanda=OREN),
-        "lambang-hitam.svg": lambang_telanjang(HITAM, OREN, PUTIH, HITAM, False, "T3",
-                                               warna_konter=OREN, warna_penanda=OREN),
+        "lambang-oren.svg": lambang_telanjang(OREN, OREN, HITAM, HITAM, True, "T1"),
+        "lambang-putih.svg": lambang_telanjang(PUTIH, OREN, PUTIH, HITAM, True, "T2"),
+        "lambang-hitam.svg": lambang_telanjang(HITAM, OREN, HITAM, HITAM, True, "T3"),
         # kunci merek
-        "logo-utama.svg": kunci(uid="H1", warna_konter=OREN, warna_penanda=OREN),
-        "logo-utama-gelap.svg": kunci(HITAM, uid="H2", tinta=PUTIH, aksen=OREN_TERANG,
-                                      warna_tenda=OREN, warna_konter=OREN,
-                                      warna_penanda=OREN),
-        "logo-utama-putih.svg": kunci(PUTIH, uid="H3", warna_konter=OREN,
-                                      warna_penanda=OREN),
-        "logo-tumpuk.svg": kunci(tumpuk=True, uid="V1", warna_konter=OREN,
-                                 warna_penanda=OREN),
+        "logo-utama.svg": kunci(uid="H1"),
+        "logo-utama-gelap.svg": kunci(HITAM, uid="H2", tinta=PUTIH,
+                                      aksen=OREN_TERANG),
+        "logo-utama-putih.svg": kunci(PUTIH, uid="H3"),
+        "logo-tumpuk.svg": kunci(tumpuk=True, uid="V1"),
         "logo-tumpuk-gelap.svg": kunci(HITAM, tumpuk=True, uid="V2", tinta=PUTIH,
-                                       aksen=OREN_TERANG, warna_tenda=OREN,
-                                       warna_konter=OREN, warna_penanda=OREN),
-        # untuk bilah atas situs (menggantikan ikon inline 24x24)
+                                       aksen=OREN_TERANG),
+        # untuk bilah atas situs dan header aplikasi (juga disalin ke HTML)
         "lambang-bilah.svg": lambang_bilah(),
         # monokrom
         "logo-mono-hitam.svg": mono(HITAM),
@@ -407,6 +426,8 @@ def main() -> None:
     for nama, isi in svg.items():
         (KELUARAN / nama).write_text(isi)
         print(f"  svg/{nama}")
+
+    sinkron_lambang_html(svg["lambang-bilah.svg"])
 
     # favicon: lambang penuh untuk 32 px ke atas, versi ringkas untuk 16 px
     (KELUARAN / "favicon.svg").write_text(svg["logo-lambang.svg"])
@@ -440,7 +461,7 @@ def main() -> None:
             print(f"  png/{nama}")
 
     # ikon Android/iOS: latar penuh, isi diperkecil ke zona aman
-    maskable = lencana_lambang(ukuran=512, sudut=0, rel=0.60, uid="M1")
+    maskable = lencana_lambang(ukuran=512, sudut=0, rel=0.66, uid="M1")
     raster(maskable, PNG / "ikon-maskable-512.png", 512)
     raster(maskable, PNG / "apple-touch-icon.png", 180)
     print("  png/ikon-maskable-512.png, png/apple-touch-icon.png")

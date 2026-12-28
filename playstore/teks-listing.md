@@ -174,6 +174,18 @@ wajib diungkapkan sebagai pengumpulan data otomatis.
 
 ## 6. Catatan rilis
 
+### Versi 1.5.0 (versionCode 10500)
+
+- Lambang baru untuk web dan aplikasi: tenda warung, papan jendela, dan panah
+  omzet yang menembus atap. Ikon aplikasi, splash, dan header memakai lambang
+  yang sama.
+- Palet dirapikan (oren #f7871b, zamrud #0e9b72, krem #fdf8f0) di seluruh
+  halaman web dan aplikasi.
+- Kalkulator omzet dan kartu target harian di Dasbor Pemilik, dengan geser
+  nilai berarea sentuh 44 px.
+- Perbaikan tata letak tombol kalkulator di layar sempit dan pengurangan
+  bayangan teks yang membebani CPU.
+
 ### Versi 1.4.6 (versionCode 10406)
 
 - Target omzet bulanan di Dasbor Pemilik: atur target, lihat progres, dan

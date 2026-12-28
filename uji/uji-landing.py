@@ -15,6 +15,7 @@ Jalankan: python3 uji/uji-landing.py
 Perlu server aktif di http://localhost:12000/warung-go-digital/
 """
 import base64
+import json
 import os
 import subprocess
 import sys
@@ -24,10 +25,15 @@ from playwright.sync_api import sync_playwright
 LANDING = "http://localhost:12000/warung-go-digital/"
 UNDUH = LANDING + "unduh.html"
 DIR_UJI = os.path.dirname(os.path.abspath(__file__))
+# Tautan unduhan mengikuti versi aplikasi, bukan angka tetap: setiap rilis baru
+# membuat tag baru, jadi uji ini membaca apk/package.json agar tidak usang.
+VERSI = json.load(
+    open(os.path.join(DIR_UJI, "..", "apk", "package.json"), encoding="utf-8")
+)["version"]
 APK = ("https://github.com/alif121727/warung-go-digital-1/releases/download/"
-       "v1.4.6/warung-go-digital.apk")
+       f"v{VERSI}/warung-go-digital.apk")
 IPA = ("https://github.com/alif121727/warung-go-digital-1/releases/download/"
-       "ios-v1.4.5/warung-go-digital.ipa")
+       f"ios-v{VERSI}/warung-go-digital.ipa")
 QR_DIHARAP = "https://alif121727.github.io/warung-go-digital-1/unduh.html"
 UKURAN = [320, 360, 390, 430, 600, 768, 1024, 1440, 1920]
 MASKOT = ["ilustrasi/pak-warung.svg", "ilustrasi/si-qr.svg",

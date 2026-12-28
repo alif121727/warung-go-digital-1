@@ -203,17 +203,28 @@ h1 em, h2 em, .contact__head h2 em {
    di bawah lambang — di header, footer, maupun halaman unduh. */
 .logo { display: inline-flex; flex-direction: column; align-items: center; gap: .22rem; font-family: var(--f-display); font-weight: 700; font-size: .88rem; letter-spacing: -.03em; color: var(--t-strong); }
 .logo__mark {
-  width: 30px; height: 30px; border-radius: 10px;
-  background: var(--ink); color: var(--amber);
+  width: 32px; height: 32px; border-radius: 7px;
   display: grid; place-items: center; flex-shrink: 0;
-  transition: transform .35s var(--ease), background .3s;
+  position: relative; overflow: hidden;
+  transition: transform .35s var(--ease);
 }
-.logo__mark svg { width: 21px; height: 21px; }
-.logo:hover .logo__mark { transform: rotate(-8deg) scale(1.07); }
+.logo__mark svg { width: 100%; height: 100%; display: block; }
+.logo__mark::after {
+  content: ""; position: absolute; inset: -35%; pointer-events: none;
+  background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.55) 50%, transparent 58%);
+  transform: translateX(-150%) rotate(6deg);
+}
+.logo:hover .logo__mark { transform: translateY(-2px) rotate(-4deg) scale(1.05); }
+.logo:hover .logo__mark::after { animation: logo-pindai .75s var(--ease); }
+@keyframes logo-pindai { to { transform: translateX(150%) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .logo__mark, .logo:hover .logo__mark { transition: none; transform: none; }
+  .logo:hover .logo__mark::after { animation: none; }
+}
 .logo__word { white-space: nowrap; text-align: center; }
 .logo__word b { color: var(--clay); }
 .logo--light { color: var(--cream); }
-.logo--light .logo__mark { background: var(--amber); color: var(--ink); }
+
 .logo--light .logo__word b { color: var(--amber); }
 
 .menu { display: flex; gap: 1.6rem; margin-left: auto; font-size: .92rem; font-weight: 500; }
@@ -424,9 +435,9 @@ main { counter-reset: bagian; }
 .glowcard__items b { font-size: .73rem; font-weight: 600; color: var(--cream); flex: 1; line-height: 1.2; }
 .glowcard__items i { font-size: .7rem; font-style: normal; font-weight: 700; color: var(--amber); }
 .swatch { width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0; }
-.swatch--a { background: linear-gradient(135deg,#d2a35c,#b56a4a); }
-.swatch--b { background: linear-gradient(135deg,#7bd3a3,#2f8f6b); }
-.swatch--c { background: linear-gradient(135deg,#e7c68f,#a4551f); }
+.swatch--a { background: linear-gradient(135deg,#f7871b,#b56a4a); }
+.swatch--b { background: linear-gradient(135deg,#7bd3a3,#0e9b72); }
+.swatch--c { background: linear-gradient(135deg,#ffb457,#a4551f); }
 
 .glowcard__foot { display: flex; gap: .5rem; margin-top: .85rem; }
 .tag-wa, .tag-qris, .tag-maps {
@@ -884,7 +895,7 @@ main { counter-reset: bagian; }
   --glass:      rgba(255, 253, 247, .07);
   --glass-2:    rgba(255, 253, 247, .13);
   --glass-line: rgba(255, 255, 255, .16);
-  --ring:       conic-gradient(from 0deg, #d2a35c, #b56a4a 30%, #2f8f6b 55%, #e7c68f 78%, #d2a35c);
+  --ring:       conic-gradient(from 0deg, #f7871b, #b56a4a 30%, #0e9b72 55%, #ffb457 78%, #f7871b);
   --fx-glow:    0 0 42px -10px rgba(210, 163, 92, .55);
 }
 
@@ -937,7 +948,7 @@ main { counter-reset: bagian; }
 
 /* ── Teks bergradasi ──────────────────────────────────── */
 .fx-grad {
-  background: linear-gradient(96deg, #1f6b52 0%, #2f8f6b 44%, #b8863f 100%);
+  background: linear-gradient(96deg, #1f6b52 0%, #0e9b72 44%, #b8863f 100%);
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
 }
@@ -960,7 +971,7 @@ main { counter-reset: bagian; }
   content: ""; position: absolute; inset: -2px; z-index: 3;
   border-radius: inherit; padding: 2px; pointer-events: none;
   background: conic-gradient(from var(--fx-ang, 0deg),
-    #d2a35c, #b56a4a 22%, #2f8f6b 44%, #e7c68f 66%, #d2a35c);
+    #f7871b, #b56a4a 22%, #0e9b72 44%, #ffb457 66%, #f7871b);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
           mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
@@ -1202,7 +1213,6 @@ main { counter-reset: bagian; }
   box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .8);
 }
 .topbar .logo { color: var(--cream); }
-.topbar .logo__mark { background: var(--amber); color: var(--ink); }
 .topbar .logo__word b { color: var(--amber); }
 .topbar .menu a { color: rgba(255, 255, 255, .72); }
 .topbar .menu a:hover { color: #fff; }
@@ -1594,7 +1604,7 @@ body { background: var(--cream); }
   border-right-color: rgba(255, 255, 255, .07);
 }
 .situs-side__mark {
-  background: linear-gradient(145deg, #e7c68f, #d2a35c);
+  background: linear-gradient(145deg, #ffb457, #f7871b);
   color: #0b1f1c;
   box-shadow: 0 10px 24px -16px rgba(210, 163, 92, .55);
 }
@@ -1607,7 +1617,7 @@ body { background: var(--cream); }
   background: rgba(210, 163, 92, .16);
   color: #f1dfc4;
 }
-.situs-side__avatar { background: linear-gradient(145deg, #e7c68f, #d2a35c); color: #0b1f1c; }
+.situs-side__avatar { background: linear-gradient(145deg, #ffb457, #f7871b); color: #0b1f1c; }
 
 .hero {
   background:
@@ -1685,7 +1695,7 @@ body { background: var(--cream); }
 }
 .glowcard:hover { transform: rotate(0) translateY(-4px); }
 .dashmock__side { background: linear-gradient(180deg, #092422, #061816); }
-.dashmock__mark { background: linear-gradient(145deg, #e7c68f, #d2a35c); color: #0b1f1c; }
+.dashmock__mark { background: linear-gradient(145deg, #ffb457, #f7871b); color: #0b1f1c; }
 .dashmock__nav.on {
   background: rgba(210, 163, 92, .13);
   color: #f0d8b8;
@@ -1697,13 +1707,13 @@ body { background: var(--cream); }
 }
 .dashmock__delta { background: #fff; border-color: #cfe6da; color: #1d6b52; }
 .glowcard__live { color: #1d6b52; }
-.glowcard__live i { background: #2f8f6b; box-shadow: 0 0 0 3px rgba(47, 143, 107, .14); }
+.glowcard__live i { background: #0e9b72; box-shadow: 0 0 0 3px rgba(47, 143, 107, .14); }
 .glowcard__foot .tag-wa { background: #e8f5ee; color: #1d6b52; border-color: #cfe6da; }
 .glowcard__foot .tag-qris { background: #fbf4e8; color: #7a4e16; border-color: #e6d3b2; }
 .qrfloat { box-shadow: 0 24px 48px -32px rgba(11, 31, 28, .45); }
 
 .btn--amber {
-  background: linear-gradient(135deg, #e0b978, #d2a35c 58%, #c18f49);
+  background: linear-gradient(135deg, #e0b978, #f7871b 58%, #c18f49);
   border-color: transparent;
   color: #0b1f1c;
   box-shadow: 0 10px 24px -18px rgba(210, 163, 92, .8);

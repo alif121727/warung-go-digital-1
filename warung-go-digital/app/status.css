@@ -1,10 +1,10 @@
 * { box-sizing: border-box; }
 :root {
-  --ink: #0b1f1c; --amber: #d2a35c; --krem: #f3f6f0;
+  --ink: #0b1f1c; --amber: #f7871b; --krem: #fdf8f0;
   --t1: #eef7f2; --t2: #a5bdb4; --t3: #7f9b91;
   --card: #0f2621; --card-2: #16352e; --line: #24443b;
   --bg: #081916;
-  --on-amber: #e7c68f; --on-leaf: #6ee08c; --on-merah: #ff9a9d; --on-biru: #8fbcff;
+  --on-amber: #ffb457; --on-leaf: #34d6a0; --on-merah: #ff9a9d; --on-biru: #8fbcff;
   --r: 18px;
   color-scheme: dark;
 }

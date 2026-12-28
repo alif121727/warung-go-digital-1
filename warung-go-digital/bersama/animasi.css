@@ -32,7 +32,7 @@
 .ax-progress {
   position: fixed; inset: 0 0 auto; height: 3px; z-index: 950;
   transform-origin: 0 50%; transform: scaleX(0);
-  background: linear-gradient(90deg, #d2a35c, #b56a4a 38%, #2f8f6b 72%, #e7c68f);
+  background: linear-gradient(90deg, #f7871b, #b56a4a 38%, #0e9b72 72%, #ffb457);
   box-shadow: 0 0 14px rgba(210,163,92,.55);
   pointer-events: none;
   will-change: transform;
@@ -122,7 +122,7 @@
    Gradasi merek yang bergeser perlahan, memberi kesan "hidup". */
 .ax-shimmer {
   background: linear-gradient(100deg,
-    #1f6b52 0%, #7ce0b0 18%, #2f8f6b 38%, #b8863f 58%,
+    #1f6b52 0%, #7ce0b0 18%, #0e9b72 38%, #b8863f 58%,
     #7ce0b0 78%, #1f6b52 100%);
   background-size: 260% 100%;
   -webkit-background-clip: text; background-clip: text;

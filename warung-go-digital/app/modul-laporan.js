@@ -324,7 +324,7 @@
         .chart > div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 5px; height: 100%; }
         .bar { width: 100%; max-width: 46px; background: linear-gradient(180deg, #b8863f, #a86f2c); border-radius: 4px 4px 0 0; }
         .lbl { font-size: 10px; color: #666; }
-        .catatan { border-left: 3px solid #2f8f6b; background: #f4faf6; padding: 11px 14px; border-radius: 0 8px 8px 0; margin-top: 8px; }
+        .catatan { border-left: 3px solid #0e9b72; background: #f4faf6; padding: 11px 14px; border-radius: 0 8px 8px 0; margin-top: 8px; }
         .catatan.warn { border-color: #b8863f; background: #fdf8ee; }
         .catatan.info { border-color: #3b82f6; background: #f2f7ff; }
         .foot { margin-top: 34px; padding-top: 12px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #888; display: flex; justify-content: space-between; }

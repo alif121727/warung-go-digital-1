@@ -265,7 +265,7 @@
         .total { margin-top: 18px; display: flex; justify-content: flex-end; }
         .total div { background: #0b1f1c; color: #fff; padding: 12px 20px; border-radius: 10px; font-size: 18px; font-weight: 700; }
         .foot { margin-top: 34px; font-size: 11px; color: #888; border-top: 1px dashed #ddd; padding-top: 12px; display: flex; justify-content: space-between; }
-        .lunas { display: inline-block; border: 2px solid ${t.status === 'lunas' ? '#2f8f6b' : '#c94f4f'}; color: ${t.status === 'lunas' ? '#2f8f6b' : '#c94f4f'}; padding: 5px 14px; border-radius: 8px; font-weight: 800; letter-spacing: .1em; font-size: 12px; transform: rotate(-4deg); }
+        .lunas { display: inline-block; border: 2px solid ${t.status === 'lunas' ? '#0e9b72' : '#c94f4f'}; color: ${t.status === 'lunas' ? '#0e9b72' : '#c94f4f'}; padding: 5px 14px; border-radius: 8px; font-weight: 800; letter-spacing: .1em; font-size: 12px; transform: rotate(-4deg); }
       </style></head><body>
       <div class="head">
         <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l3.5 5.5h-21z"/><path d="M4 9.5v10h16v-10"/><path d="M8.5 19.5V15h7v4.5"/></svg></div>

@@ -66,8 +66,11 @@ await writeFile(
   body { margin:0; min-height:100vh; display:grid; place-items:center; padding:28px;
          font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:radial-gradient(420px 320px at 0% 0%,rgba(247,135,27,.16),transparent 66%),radial-gradient(420px 320px at 100% 100%,rgba(14,155,114,.16),transparent 68%),#fdf8f0; color:#14251f; }
   .kartu { width:100%; max-width:380px; text-align:center; }
-  .logo { width:64px; height:64px; border-radius:18px; background:linear-gradient(145deg,#ffb457,#f7871b); color:#221205; box-shadow:0 14px 30px -18px rgba(247,135,27,.8);
-          display:grid; place-items:center; font-weight:800; font-size:32px; margin:0 auto 18px; }
+  .logo { display:block; width:88px; height:88px; margin:0 auto 16px;
+          filter:drop-shadow(0 18px 30px rgba(247,135,27,.32));
+          animation:logo-muncul .6s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes logo-muncul { from { opacity:0; transform:scale(.86) translateY(6px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .logo { animation:none; } }
   h1 { font-size:21px; margin:0 0 6px; }
   p { color:#4d6157; font-size:14px; margin:0 0 26px; }
   a { display:flex; align-items:center; justify-content:center; gap:9px; min-height:52px;
@@ -79,7 +82,7 @@ await writeFile(
 </head>
 <body>
   <div class="kartu">
-    <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14l3.5 5.5h-21z"/><path d="M4 9.5v10h16v-10"/><path d="M8.5 19.5V15h7v4.5"/></svg></div>
+    <img class="logo" src="ikon/ikon-192.png" alt="Lambang Warung Go Digital" width="88" height="88">
     <h1>Warung Go Digital</h1>
     <p>Pilih aplikasi yang ingin dibuka.</p>
     <a class="p1" href="pemilik/index.html">Aplikasi Warung (Pemilik)</a>

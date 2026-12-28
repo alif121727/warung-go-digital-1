@@ -158,10 +158,9 @@ for nama in SVG:
     elif "mono" in nama:
         cek(f"monokrom benar-benar satu warna: {nama}", porsi == 0, f"oren {porsi*100:.1f}%")
     elif nama == "lambang-bilah.svg":
-        # Lambang bilah atas memakai `currentColor`: warnanya datang dari CSS
-        # bilah (gelap di header, oren di footer), jadi saat dirender sendiri ia
-        # memakai warna teks bawaan — satu warna, bukan berona.
-        cek(f"lambang bilah satu warna (ikut CSS): {nama}", porsi == 0,
+        # Lambang bilah kini mandiri: lencana oren sudah termasuk di dalam SVG,
+        # jadi rupanya sama di header situs, header aplikasi, dan APK.
+        cek(f"lambang bilah mandiri beroren: {nama}", porsi > 0.40,
             f"oren {porsi*100:.1f}%")
     elif nama.startswith(("logo-lambang", "lambang-", "favicon")):
         # Varian alternatif (lencana hitam/putih) memang berlatar netral.
@@ -169,11 +168,11 @@ for nama in SVG:
     else:                                   # kunci merek: oren jadi aksen
         cek(f"oren sebagai aksen (5-60%): {nama}", 0.05 <= porsi <= 0.60, f"oren {porsi*100:.1f}%")
 
-# ── 3b. lambang bilah mengikuti warna CSS ───────────────────
-# Warna tetap akan membuatnya salah di salah satu tema; `currentColor` membuat
-# satu berkas benar untuk header (gelap) sekaligus footer (oren).
-cek("lambang bilah memakai currentColor",
-    "currentColor" in baca("lambang-bilah.svg"))
+# ── 3b. lambang bilah mandiri ───────────────────────────────
+# Dulu warna lambang datang dari CSS (`currentColor`). Sekarang lencana oren
+# menjadi bagian dari SVG, sehingga satu berkas tampil sama di tema apa pun.
+cek("lambang bilah tidak bergantung warna teks",
+    "currentColor" not in baca("lambang-bilah.svg"))
 
 # ── 4. terbaca di ukuran kecil ──────────────────────────────
 lambang = baca("logo-lambang.svg")

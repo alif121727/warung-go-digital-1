@@ -9,12 +9,12 @@
   --ink:      #0b1f1c;
   --ink-2:    #102b27;
   --ink-3:    #173a34;
-  --cream:    #f3f6f0;
+  --cream:    #fdf8f0;
   --paper:    #fbfdf9;
-  --amber:    #d2a35c;
-  --amber-2:  #e7c68f;
-  --leaf:     #2f8f6b;
-  --wa:       #22c47a;
+  --amber:    #f7871b;
+  --amber-2:  #ffb457;
+  --leaf:     #0e9b72;
+  --wa:       #1fbf76;
   --clay:     #b56a4a;
   --line:     #d8e1da;
   --t-strong: #0b1f1c;
@@ -67,7 +67,7 @@ h3 { font-size: 1.08rem; }
 em.serif { font-family: var(--f-serif); font-style: italic; font-weight: 400; }
 
 .fx-grad {
-  background: linear-gradient(96deg, #d2a35c 0%, #b56a4a 42%, #2f8f6b 100%);
+  background: linear-gradient(96deg, #f7871b 0%, #b56a4a 42%, #0e9b72 100%);
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
 }

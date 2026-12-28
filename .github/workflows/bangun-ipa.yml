@@ -201,29 +201,23 @@ jobs:
 
             Keduanya berfungsi tanpa internet dan tidak membuka peramban.
 
-            Versi 1.4.6:
-            - Login memakai nama pengguna & kata sandi bebas (1–40 / 1–128
-              karakter), tetap di-hash PBKDF2 310.000 putaran dan tidak pernah
-              disimpan apa adanya.
-            - Akun pertama bisa dibuat langsung dari layar masuk; sesi
-              "Tetap masuk" berlaku 30 hari dan bertahan saat aplikasi dibuka lagi.
-            - Percobaan masuk dibatasi, sesi terikat ke akun, dan login Google
-              diverifikasi ke server Google (tidak lagi percaya token mentah).
-            - Dasbor baru untuk Pemilik dan Pengelola: kartu analitik, tren
-              pendapatan halus 7/14/30 hari, donat komposisi, peringkat, dan
-              saran usaha dari catatan sendiri.
-            - Tab Dasbor di aplikasi Pemilik menampilkan omzet/laba hari ini,
-              stok menipis, utang-piutang, menu terlaris, serta status sistem.
-            - Target omzet bulanan bisa diatur langsung dari Dasbor; progresnya
-              tampil sebagai bilah dan persentase.
-            - Daftar catatan terbaru dan tombol Cadangkan/Atur sinkron ada di
-              Dasbor tanpa perlu berpindah tab.
-            - Tampilan aplikasi bertema gelap, senada versi web, dengan warna
-              aksen asli tetap dipakai untuk tombol dan lencana.
-            - Beberapa sentuhan percantik: kilau halus di tepi kartu, semburat
-              amber pada tab aktif, dan bayangan lebih dalam pada modal.
-            - Kotak QR tetap putih agar bisa dipindai kamera, dan dokumen
-              cetak (nota, laporan) tetap terang agar hemat tinta.
+            Versi 1.5.0:
+            - Lambang baru untuk web dan aplikasi: tenda warung, papan jendela,
+              dan panah omzet yang menembus atap. Bentuknya tetap terbaca di
+              favicon 16 px, ikon aplikasi, dan bilah atas.
+            - Ikon aplikasi, splash Android, dan lambang di header situs,
+              aplikasi Pemilik, serta Panel Pengelola kini memakai lambang yang
+              sama — tidak ada lagi dua versi logo yang berbeda.
+            - Layar pembuka APK menampilkan ikon aplikasi yang sebenarnya
+              dengan animasi muncul halus (dimatikan bila pengguna memilih
+              kurangi gerak).
+            - Sapuan kilau halus pada lambang saat kursor menyentuh logo di web.
+            - Palet dirapikan: oren #f7871b, zamrud #0e9b72, krem #fdf8f0, dan
+              tinta #14251f dipakai konsisten di seluruh halaman.
+            - Dasbor Pemilik mendapat kalkulator omzet dan kartu target harian;
+              geser nilai memakai area sentuh 44 px agar mudah di HP.
+            - Perbaikan kecil: tombol kalkulator tidak lagi meluber di layar
+              sempit, dan bayangan teks berlebih di judul dihapus agar hemat CPU.
 
             Android: unduh berkas .apk, buka di HP, izinkan pemasangan dari sumber ini.
             iPhone: berkas .ipa belum ditandatangani Apple. Pasang lewat Sideloadly
