@@ -64,16 +64,16 @@ await writeFile(
 <title>Warung Go Digital</title>
 <style>
   body { margin:0; min-height:100vh; display:grid; place-items:center; padding:28px;
-         font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:#f7f5f0; color:#0d1a12; }
+         font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:radial-gradient(420px 320px at 0% 0%,rgba(247,135,27,.16),transparent 66%),radial-gradient(420px 320px at 100% 100%,rgba(14,155,114,.16),transparent 68%),#fdf8f0; color:#14251f; }
   .kartu { width:100%; max-width:380px; text-align:center; }
-  .logo { width:64px; height:64px; border-radius:18px; background:#f5a524; color:#0d1a12;
+  .logo { width:64px; height:64px; border-radius:18px; background:linear-gradient(145deg,#ffb457,#f7871b); color:#221205; box-shadow:0 14px 30px -18px rgba(247,135,27,.8);
           display:grid; place-items:center; font-weight:800; font-size:32px; margin:0 auto 18px; }
   h1 { font-size:21px; margin:0 0 6px; }
-  p { color:#4a574f; font-size:14px; margin:0 0 26px; }
+  p { color:#4d6157; font-size:14px; margin:0 0 26px; }
   a { display:flex; align-items:center; justify-content:center; gap:9px; min-height:52px;
       margin-bottom:12px; border-radius:13px; text-decoration:none; font-weight:700; font-size:15px; }
-  .p1 { background:#0d1a12; color:#fff; }
-  .p2 { background:#fff; color:#0d1a12; border:1px solid #e6e2d8; }
+  .p1 { background:linear-gradient(135deg,#ffa63f,#f7871b 55%,#e06d05); color:#221205; box-shadow:0 14px 30px -18px rgba(247,135,27,.65); }
+  .p2 { background:#fff; color:#14251f; border:1px solid #e8dccb; }
   small { color:#8a948d; font-size:11.5px; display:block; margin-top:18px; }
 </style>
 </head>

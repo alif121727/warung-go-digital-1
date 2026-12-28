@@ -112,6 +112,8 @@ tanpa menguji ulang seluruh tata letak.
 | Pencarian | — | `.cari` (direktori), `.cariMenu` (menu publik) |
 | Tabel | — | `UI.tabelResponsif` |
 | Cetak | `@media print` | `bukaCetak()` |
+| Kalkulator | `.kalku__card`, `.kalku__field` | — |
+| Fokus harian | — | `.dash-fokus`, `.dash-fokus__card` |
 
 Belum ada: skeleton loading standar dan katalog komponen visual. Jangan
 mengklaim keduanya ada.
@@ -128,3 +130,15 @@ minimal 40 px; input minimal 16 px di perangkat sentuh.
 3. Ikon SVG wajib punya `width`/`height`.
 4. Satu atribut `data-*` hanya untuk satu fungsi.
 5. Tabel di layar sempit menjadi kartu, bukan digeser ke samping.
+
+## Fitur bantu 2026-12-28
+
+| Fitur | Letak | Perilaku |
+|---|---|---|
+| Kalkulator omzet | beranda, `#kalkulator` | Tiga slider (porsi, harga, kenaikan). Hasil dianimasikan 420 ms dan diumumkan lewat `aria-live`; angka awal bisa dihitung dari nol, tanpa data warung. |
+| Target harian | dasbor Pemilik | Target bulanan dibagi jumlah hari di bulan berjalan. Bilah progres dan pesan jalur (di atas/di bawah) muncul di bawah hero. |
+| Rentetan mencatat | dasbor Pemilik | Menghitung hari berturut-turut yang punya catatan, dimulai dari hari ini atau kemarin. |
+| Perayaan target | dasbor Pemilik | Kanvas `konfeti` selama 2,6 detik, sekali per hari (`localStorage`). Tidak dipasang saat `prefers-reduced-motion: reduce`. |
+
+Slider memakai jalur 8 px di dalam kotak sentuh 44 px. Kalkulator menyebut
+dirinya simulasi dan tidak menjanjikan pendapatan.

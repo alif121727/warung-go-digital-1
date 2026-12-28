@@ -6,16 +6,16 @@
 
 :root {
   /* Warna merek */
-  --ink: #0b1f1c;
-  --ink-2: #102b27;
-  --ink-3: #173a34;
-  --amber: #d2a35c;
-  --amber-2: #e7c68f;
-  --amber-dim: rgba(210, 163, 92, 0.14);
-  --krem: #f3f6f0;
-  --leaf: #2f8f6b;
-  --leaf-dim: rgba(47, 143, 107, 0.12);
-  --wa: #22c47a;
+  --ink: #14251f;
+  --ink-2: #1b3a31;
+  --ink-3: #245044;
+  --amber: #f7871b;
+  --amber-2: #ffb457;
+  --amber-dim: rgba(247, 135, 27, 0.15);
+  --krem: #fdf8f0;
+  --leaf: #0e9b72;
+  --leaf-dim: rgba(14, 155, 114, 0.14);
+  --wa: #1fbf76;
   --wa-dark: #128c4a;
   --merah: #d95f5f;
   --merah-dim: rgba(229, 72, 77, 0.12);
@@ -27,21 +27,21 @@
   /* Permukaan */
   /* Tema gelap, senada bilah sisi yang memang sudah gelap sejak awal.
      Permukaan berundak (bg → card → card-2) memberi kedalaman. */
-  --bg: #081916;
-  --card: #0f2621;
-  --card-2: #16352e;
-  --line: #24443b;
-  --line-2: #1b3830;
+  --bg: #071a17;
+  --card: #0e2822;
+  --card-2: #153a31;
+  --line: #245248;
+  --line-2: #1a3d35;
 
   /* Teks */
-  --t1: #eef7f2;
-  --t2: #a5bdb4;
-  --t3: #7f9b91;
+  --t1: #eefaf4;
+  --t2: #a8c6ba;
+  --t3: #83a498;
 
   /* Teks berwarna di atas permukaan gelap. Warna aksen mentah terlalu gelap
      untuk teks kecil (rasio < 4,5:1), jadi tiap aksen punya versi terang. */
-  --on-amber: #e7c68f;
-  --on-leaf: #7ce0b0;
+  --on-amber: #ffc47e;
+  --on-leaf: #5fe0b0;
   --on-merah: #ff9a9d;
   --on-biru: #7cb3ff;
   --on-ungu: #c4a8ff;
@@ -1324,3 +1324,25 @@ body {
 
 /* Lencana notifikasi diberi cahaya agar langsung terlihat. */
 .badge-count, .tabbar__badge { box-shadow: 0 0 0 3px rgba(198, 45, 51, 0.18); }
+
+
+/* Penyegaran visual 2026-12-28: oren merek + zamrud. */
+body {
+  background:
+    radial-gradient(900px 520px at 8% -8%, rgba(247, 135, 27, 0.09), transparent 62%),
+    radial-gradient(760px 520px at 100% 4%, rgba(14, 155, 114, 0.10), transparent 60%),
+    var(--bg);
+  background-repeat: no-repeat;
+}
+.btn--pri {
+  background-color: #f7871b;
+  background-image: linear-gradient(135deg, #ffa63f, #f7871b 55%, #e06d05);
+  border-color: transparent;
+  color: #221205;
+  box-shadow: 0 16px 36px -20px rgba(247, 135, 27, 0.55);
+}
+.btn--pri:hover {
+  background: linear-gradient(135deg, #ffb357, #ff932b 56%, #ef7d10);
+  border-color: transparent;
+  color: #221205;
+}

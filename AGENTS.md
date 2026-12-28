@@ -128,7 +128,7 @@ dasbor di hero. Hanya sidebar dan footer yang tetap gelap; isi situs terang.
 - Font: **Bricolage Grotesque** (display), **Instrument Serif** (aksen italic),
   **JetBrains Mono** (label). Disajikan dari `font/` sendiri (lihat bagian
   "Huruf disajikan sendiri").
-- Palet terkini: spruce `#0b1f1c`, kuningan matte `#d2a35c`, krem `#f3f6f0`, emerald `#2f8f6b`, WA `#22c47a`. Arah visualnya "quiet futurism": pendar, bayangan, dan aksen dikurangi; kartu memakai garis rambut dan kaca tenang. Jangan mengembalikan amber neon lama.
+- Palet terkini (2026-12-28): tinta `#14251f`, oren merek `#f7871b`, zamrud `#0e9b72`, krem hangat `#fdf8f0`, WA `#1fbf76`. Aksen kuningan matte sudah pensiun. Gradien oren–zamrud dipakai hemat pada hero dan CTA, selalu dengan `background-color` solid; teks kecil memakai `--on-*`, bukan warna aksen mentah. Rincian di `docs/design/COLOR_PALETTE.md`.
 - Token warna/radius/shadow ada di `:root` di `styles.css`.
 - **Aplikasi bertema gelap, situs tetap terang.** Beranda, `unduh.html`, dan
   `privasi.html` tetap krem seperti aslinya (jangan diberi `color-scheme: dark`).

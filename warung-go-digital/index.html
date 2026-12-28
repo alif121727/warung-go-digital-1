@@ -29,7 +29,7 @@
 <meta name="twitter:title" content="Warung Go Digital — Etalase Digital untuk Warung &amp; UMKM" />
 <meta name="twitter:description" content="QR menu, katalog WhatsApp, profil Google Maps, dan QR ulasan bintang untuk warung dan UMKM." />
 <meta name="twitter:image" content="https://alif121727.github.io/warung-go-digital-1/ikon/ikon-512.png" />
-<meta name="theme-color" content="#0b1f1c" />
+<meta name="theme-color" content="#0b231d" />
 <link rel="icon" href="logo/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="logo/favicon.ico" sizes="48x48" />
 <!-- Agar bisa dipasang sebagai aplikasi di HP -->
@@ -602,10 +602,65 @@
     </div>
 
     <p class="fineprint">Harga uji coba awal: Rp 10.000, Rp 45.000, dan Rp 90.000 per 30 hari. Masa layanan dimulai setelah materi mitra disetujui; perpanjangan sukarela, tanpa perpanjangan otomatis. Biaya cetak fisik diinformasikan terpisah.</p>
+
+    <div class="plans__coba">
+      <a class="btn btn--ink" href="#kalkulator">
+        Hitung potensi omzet warung Anda
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
   </div>
 </section>
 
 <!-- ══ TABEL FITUR ═══════════════════════════════════════ -->
+<!-- ══ KALKULATOR SIMULASI ══════════════════════════════ -->
+<section class="sec sec--light sec--wash-leaf" id="kalkulator" aria-labelledby="judul-kalkulator">
+  <div class="wrap kalku__wrap">
+    <div class="kalku__copy">
+      <span class="eyebrow eyebrow--leaf">Simulasi cepat</span>
+      <h2 id="judul-kalkulator">Berapa tambahan omzet yang bisa Anda raih?</h2>
+      <p>Menu digital membuat pelanggan lebih mudah menemukan dan memesan.
+        Geser tiga angka sesuai kondisi warung Anda untuk melihat gambaran kasarnya.</p>
+      <ul class="kalku__poin">
+        <li>Hitung dari porsi yang benar-benar terjual, bukan angka karangan.</li>
+        <li>Kenaikan pesanan bisa berasal dari QR menu, katalog WhatsApp, dan Google Maps.</li>
+        <li>Tidak ada biaya tersembunyi — paket mulai Rp 10.000 per 30 hari.</li>
+      </ul>
+      <div class="kalku__chips" aria-hidden="true">
+        <span>tanpa langganan otomatis</span>
+        <span>bisa diubah kapan saja</span>
+        <span>cukup dari HP</span>
+      </div>
+    </div>
+
+    <div class="kalku__card">
+      <div class="kalku__field">
+        <label for="kPorsi">Porsi terjual per hari <output id="kPorsiOut" for="kPorsi">40</output></label>
+        <input type="range" id="kPorsi" min="5" max="200" step="5" value="40" aria-describedby="kCatatan">
+      </div>
+      <div class="kalku__field">
+        <label for="kHarga">Harga rata-rata per porsi <output id="kHargaOut" for="kHarga">Rp 15.000</output></label>
+        <input type="range" id="kHarga" min="5000" max="50000" step="1000" value="15000" aria-describedby="kCatatan">
+      </div>
+      <div class="kalku__field">
+        <label for="kNaik">Perkiraan kenaikan pesanan <output id="kNaikOut" for="kNaik">15%</output></label>
+        <input type="range" id="kNaik" min="0" max="40" step="1" value="15" aria-describedby="kCatatan">
+      </div>
+
+      <div class="kalku__hasil" role="status" aria-live="polite">
+        <span>Perkiraan tambahan omzet per bulan</span>
+        <strong id="kHasil">Rp 2.700.000</strong>
+        <div class="kalku__sub">Omzet sekarang <b id="kAwal">Rp 18.000.000</b> per bulan ·
+          setara <b id="kHarian">Rp 90.000</b> per hari</div>
+      </div>
+
+      <a class="btn btn--amber" href="#kontak">Mulai dari Rp 10.000</a>
+      <p class="kalku__note" id="kCatatan">Angka ini simulasi sederhana (porsi × harga × 30 hari × kenaikan),
+        bukan janji pendapatan. Hasil nyata berbeda tiap warung.</p>
+    </div>
+  </div>
+</section>
+
 <section class="sec sec--light sec--wash-clay" id="fitur">
   <div class="wrap">
     <header class="head">

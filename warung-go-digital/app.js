@@ -274,3 +274,63 @@ if (cariSitus && hasilSitus && navSitus.length) {
   }, { passive: true });
   tandai();
 }
+
+/* ── Kalkulator simulasi omzet di beranda ───────────────── */
+(() => {
+  const porsi = document.getElementById("kPorsi");
+  if (!porsi) return;
+  const harga = document.getElementById("kHarga");
+  const naik = document.getElementById("kNaik");
+  const out = {
+    porsi: document.getElementById("kPorsiOut"),
+    harga: document.getElementById("kHargaOut"),
+    naik: document.getElementById("kNaikOut"),
+  };
+  const hasil = document.getElementById("kHasil");
+  const awalEl = document.getElementById("kAwal");
+  const harianEl = document.getElementById("kHarian");
+  const rupiah = new Intl.NumberFormat("id-ID", {
+    style: "currency", currency: "IDR", maximumFractionDigits: 0,
+  });
+  const kurangi = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let angkaTerakhir = 0;
+
+  const isiSlider = (el) => {
+    const min = Number(el.min) || 0;
+    const max = Number(el.max) || 100;
+    el.style.setProperty("--isi", ((Number(el.value) - min) / (max - min)) * 100 + "%");
+  };
+
+  const tulisAngka = (dari, ke) => {
+    const mulai = performance.now();
+    const durasi = kurangi ? 0 : 420;
+    const langkah = (t) => {
+      const p = durasi ? Math.min(1, (t - mulai) / durasi) : 1;
+      const nilai = Math.round(dari + (ke - dari) * (1 - Math.pow(1 - p, 3)));
+      hasil.textContent = rupiah.format(nilai);
+      if (p < 1) requestAnimationFrame(langkah);
+    };
+    if (durasi) requestAnimationFrame(langkah);
+    else hasil.textContent = rupiah.format(ke);
+  };
+
+  const hitung = () => {
+    const jmlPorsi = Number(porsi.value);
+    const jmlHarga = Number(harga.value);
+    const jmlNaik = Number(naik.value);
+    const omzetAwal = jmlPorsi * jmlHarga * 30;
+    const tambahan = Math.round((omzetAwal * jmlNaik) / 100);
+
+    out.porsi.textContent = String(jmlPorsi);
+    out.harga.textContent = rupiah.format(jmlHarga);
+    out.naik.textContent = jmlNaik + "%";
+    awalEl.textContent = rupiah.format(omzetAwal);
+    harianEl.textContent = rupiah.format(Math.round(tambahan / 30));
+    tulisAngka(angkaTerakhir, tambahan);
+    angkaTerakhir = tambahan;
+    [porsi, harga, naik].forEach(isiSlider);
+  };
+
+  [porsi, harga, naik].forEach((el) => el.addEventListener("input", hitung));
+  hitung();
+})();

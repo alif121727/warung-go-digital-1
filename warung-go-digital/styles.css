@@ -6,30 +6,30 @@
 
 :root {
   /* surfaces */
-  --ink:       #0b1f1c;
-  --ink-2:     #102b27;
-  --ink-3:     #173a34;
-  --cream:     #f3f6f0;
-  --cream-2:   #e7eee8;
-  --paper:     #fbfdf9;
+  --ink:       #14251f;
+  --ink-2:     #1b3a31;
+  --ink-3:     #245044;
+  --cream:     #fdf8f0;
+  --cream-2:   #f5ecdf;
+  --paper:     #fffdf9;
 
   /* text */
-  --t-strong:  #0b1f1c;
-  --t-body:    #384a44;
+  --t-strong:  #14251f;
+  --t-body:    #3d4f47;
   /* Abu-hijau untuk teks pendukung. Diperpekat dari #5f746d karena nilai
      lamanya hanya 3,5:1 di atas semburat bagian yang paling pekat. */
-  --t-muted:   #5a6f68;
+  --t-muted:   #5b6f65;
   --t-onDark:  #dce9e2;
   --t-onDark-2:#9fb6ad;
 
   /* accents */
-  --amber:     #d2a35c;
-  --amber-2:   #e7c68f;
-  --leaf:      #2f8f6b;
-  --wa:        #22c47a;
-  --clay:      #b56a4a;
-  --line:      #d8e1da;
-  --line-dark: rgba(210,163,92,.22);
+  --amber:     #f7871b;
+  --amber-2:   #ffb457;
+  --leaf:      #0e9b72;
+  --wa:        #1fbf76;
+  --clay:      #e2643f;
+  --line:      #e8dccb;
+  --line-dark: rgba(247,135,27,.24);
 
   --r-sm: 10px;
   --r:    16px;
@@ -1808,4 +1808,348 @@ body { background: var(--cream); }
   .contoh__grid { grid-template-columns: 1fr; }
   .contoh__kartu:first-child { grid-column: auto; }
   .contoh__kartu--hp .contoh__bingkai { padding: 16px 28px; }
+}
+
+/* ══════════════════════════════════════════════════════════
+   PENYEGARAN VISUAL 2026-12-28 — "warung segar"
+   Aksen kuningan matte diganti oren merek (#f7871b, sama dengan
+   logo) dan hijau zamrud. Krem dibuat lebih hangat. Efek:
+   pendar dua warna, tombol bercahaya, kartu terangkat saat
+   disorot, dan angka simulasi yang menghitung naik.
+   ══════════════════════════════════════════════════════════ */
+:root {
+  --grad-brand: linear-gradient(100deg, #c94f16 0%, #f7871b 42%, #0b7d5c 78%, #0e9b72 100%);
+  --grad-amber: linear-gradient(135deg, #ffa63f 0%, #f7871b 55%, #e06d05 100%);
+  --grad-leaf: linear-gradient(135deg, #34d6a0 0%, #0e9b72 60%, #087a5a 100%);
+  --glow-amber: 0 18px 44px -22px rgba(247, 135, 27, .55);
+  --glow-leaf: 0 18px 44px -24px rgba(14, 155, 114, .45);
+  --hairline-warm: rgba(20, 37, 31, .10);
+}
+
+html { background: var(--cream); }
+body { background: var(--cream); }
+::selection { background: rgba(247, 135, 27, .26); color: var(--ink); }
+
+/* ── Bilah atas & sidebar ───────────────────────────────── */
+.topbar {
+  background: rgba(10, 31, 26, .94);
+  border-bottom-color: rgba(255, 255, 255, .08);
+}
+.situs-side {
+  background:
+    radial-gradient(520px 360px at 0% 0%, rgba(247, 135, 27, .16), transparent 68%),
+    radial-gradient(420px 320px at 100% 100%, rgba(14, 155, 114, .18), transparent 70%),
+    linear-gradient(180deg, #0c2a24, #071a16);
+}
+.situs-side__mark,
+.situs-side__avatar {
+  background: var(--grad-amber);
+  color: #221205;
+  box-shadow: 0 10px 26px -14px rgba(247, 135, 27, .65);
+}
+.situs-side__nav a.on {
+  background: linear-gradient(90deg, rgba(247, 135, 27, .18), rgba(14, 155, 114, .08));
+  color: #ffe7c7;
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+.situs-side__nav a.on .situs-side__ic { background: rgba(247, 135, 27, .22); color: #ffd7a3; }
+.situs-side__nav a { transition: background .2s, color .2s, padding-left .2s; }
+.situs-side__nav a:hover { background: rgba(255, 255, 255, .05); color: #fff; }
+
+/* ── Hero: jaring warna hangat + zamrud ─────────────────── */
+.hero {
+  background:
+    radial-gradient(46% 58% at 102% -8%, rgba(14, 155, 114, .20), transparent 64%),
+    radial-gradient(44% 54% at -6% 2%, rgba(247, 135, 27, .22), transparent 66%),
+    radial-gradient(60% 70% at 48% 118%, rgba(226, 100, 63, .12), transparent 72%),
+    linear-gradient(150deg, #fffaf3 0%, #fdf8f0 44%, #f2fbf6 100%);
+}
+.hero__glow {
+  background: radial-gradient(circle at 50% 50%, rgba(247, 135, 27, .30), rgba(14, 155, 114, .14) 46%, transparent 70%);
+  opacity: .55;
+}
+.hero .pill {
+  color: #8a4306;
+  background: rgba(255, 255, 255, .66);
+  border-color: rgba(247, 135, 27, .34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 10px 24px -22px rgba(20, 37, 31, .45);
+}
+.hero .pill__dot { background: var(--amber); box-shadow: 0 0 0 3px rgba(247, 135, 27, .18); }
+.hero__title { letter-spacing: -.04em; }
+.hero__title em,
+.hero__title .fx-grad {
+  background: var(--grad-brand);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent; -webkit-text-fill-color: transparent;
+}
+.hero__title em::after {
+  background: linear-gradient(90deg, #e2760f, rgba(226, 100, 63, .7), rgba(14, 155, 114, .5), transparent);
+  box-shadow: 0 0 20px -2px rgba(247, 135, 27, .55);
+}
+.hero__lead strong { color: var(--ink); background: linear-gradient(transparent 62%, rgba(247, 135, 27, .22) 62%); padding: 0 .12em; }
+.hero__stats {
+  background: rgba(255, 255, 255, .62);
+  border-color: rgba(247, 135, 27, .18);
+  box-shadow: 0 22px 44px -40px rgba(20, 37, 31, .55);
+}
+.hero__stats dt { color: var(--ink); }
+.hero__stats > div { border-left-color: rgba(247, 135, 27, .16); }
+
+/* Kartu dasbor di hero */
+.glowcard {
+  border-color: rgba(20, 37, 31, .12);
+  box-shadow: 0 34px 74px -44px rgba(20, 37, 31, .55), 0 1px 0 rgba(255, 255, 255, .85) inset;
+}
+.dashmock__mark { background: var(--grad-amber); color: #221205; }
+.dashmock__nav.on {
+  background: rgba(247, 135, 27, .16);
+  color: #ffe0b8;
+  box-shadow: inset 2px 0 0 var(--amber);
+}
+.glowcard__banner {
+  background: linear-gradient(120deg, #f0fbf5, #ffeed8);
+  border-color: #d8ecdf;
+}
+.dashmock__delta { color: #0a7355; border-color: #cfe6da; }
+.glowcard__live { color: #0a7355; }
+.glowcard__live i { background: var(--leaf); box-shadow: 0 0 0 3px rgba(14, 155, 114, .16); }
+
+/* ── Tombol ─────────────────────────────────────────────── */
+.btn--amber {
+  background: var(--grad-amber);
+  color: #221205;
+  border-color: transparent;
+  box-shadow: var(--glow-amber), inset 0 1px 0 rgba(255, 255, 255, .45);
+}
+.btn--amber:hover {
+  background: linear-gradient(135deg, #ffb357 0%, #ff932b 55%, #ef7d10 100%);
+  border-color: transparent;
+  box-shadow: 0 20px 48px -20px rgba(247, 135, 27, .7), inset 0 1px 0 rgba(255, 255, 255, .5);
+}
+.btn--ink { background: var(--ink); }
+.btn--ink:hover { background: #1d3a31; box-shadow: var(--glow-leaf); }
+.btn--outline:hover { background: var(--ink); border-color: var(--ink); }
+.btn:focus-visible { outline-color: var(--amber); }
+.topbar .btn--amber { box-shadow: 0 8px 22px -16px rgba(247, 135, 27, .8); }
+
+/* ── Bagian & kartu ─────────────────────────────────────── */
+.eyebrow { color: #a04b08; }
+.eyebrow::before { background: var(--grad-amber); }
+.sec--light { background-color: #fdf9f2; }
+.sec--cream { background-color: #f6efe3; }
+.sec--wash-leaf {
+  background-color: #fdf9f2;
+  background-image: radial-gradient(120% 100% at 100% 0%, rgba(14, 155, 114, .10), transparent 62%);
+}
+.sec--wash-clay {
+  background-color: #fdf9f2;
+  background-image: radial-gradient(120% 100% at 0% 0%, rgba(226, 100, 63, .09), transparent 62%);
+}
+.sec--wash-amber {
+  background-color: #f6efe3;
+  background-image: radial-gradient(120% 110% at 100% 10%, rgba(247, 135, 27, .13), transparent 60%);
+}
+.sec--dark,
+.sec--dark.sec--wash-leaf,
+.sec--dark.sec--wash-clay {
+  background-color: #f7fbf7;
+  background-image:
+    radial-gradient(80% 70% at 0% 0%, rgba(247, 135, 27, .06), transparent 60%),
+    linear-gradient(180deg, #f7fbf7, #eef8f2);
+}
+.sec--dark .inno__card,
+.sec--dark .maskot__card,
+.sec--dark .stat {
+  background:
+    radial-gradient(60% 38% at 50% 32%, rgba(247, 135, 27, .13), transparent 74%),
+    rgba(255, 255, 255, .9);
+  border-color: rgba(247, 135, 27, .16);
+}
+.sec--dark .inno__card:hover,
+.sec--dark .maskot__card:hover {
+  border-color: var(--amber);
+  box-shadow: var(--glow-amber);
+}
+.price { border-color: var(--line); background: var(--paper); }
+.price:hover {
+  border-color: var(--amber);
+  box-shadow: 0 26px 54px -30px rgba(247, 135, 27, .42);
+}
+.price--feature {
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(247, 135, 27, .30), transparent 58%),
+    radial-gradient(100% 80% at 0% 100%, rgba(14, 155, 114, .28), transparent 62%),
+    #10231d;
+  border-color: rgba(247, 135, 27, .35);
+}
+.price__badge { background: var(--grad-amber); color: #221205; box-shadow: 0 8px 20px -12px rgba(247, 135, 27, .8); }
+.price--feature .price__tag { color: #ffc47e; }
+.price__tag { color: #9c4b09; }
+.price--feature .price__num b { color: #fff6ea; }
+.price--feature h3 { color: #fff6ea; }
+.contoh__kartu { transition: transform .3s var(--ease), box-shadow .3s, border-color .3s; }
+.contoh__kartu:hover {
+  transform: translateY(-5px);
+  border-color: var(--amber);
+  box-shadow: 0 28px 54px -34px rgba(247, 135, 27, .45);
+}
+.contoh__bingkai { background: linear-gradient(160deg, #1b3a31, #0a1b16); }
+.ftable tbody tr { transition: background .18s; }
+.ftable tbody tr:hover { background: rgba(247, 135, 27, .07); }
+.ftable .y { color: #087a5a; font-weight: 800; }
+.flow__n { background: var(--grad-amber); color: #221205; }
+.ticker { background: rgba(255, 255, 255, .68); border-color: rgba(247, 135, 27, .18); }
+.ticker__track i { color: var(--amber); }
+.ke-atas { background: var(--ink); }
+.ke-atas:hover { background: var(--amber); color: #221205; }
+.qrfloat { box-shadow: 0 24px 50px -30px rgba(20, 37, 31, .5); }
+.fab { background: var(--wa); }
+
+/* ── Kalkulator simulasi omzet ──────────────────────────── */
+.kalku__wrap {
+  display: grid;
+  grid-template-columns: 1.02fr .98fr;
+  gap: clamp(1.6rem, 4vw, 3.4rem);
+  align-items: center;
+}
+.kalku__copy h2 { margin-bottom: .9rem; }
+.kalku__copy p { color: var(--t-muted); }
+.kalku__poin { display: grid; gap: .55rem; margin-top: 1.3rem; }
+.kalku__poin li { position: relative; padding-left: 1.6rem; font-size: .92rem; color: var(--t-body); }
+.kalku__poin li::before {
+  content: "✓"; position: absolute; left: 0; top: 0;
+  color: #087a5a; font-weight: 800;
+}
+.kalku__card {
+  position: relative;
+  padding: clamp(1.3rem, 3vw, 2rem);
+  border-radius: var(--r-xl);
+  background: linear-gradient(160deg, #fffdf9, #fff5e8 62%, #eefaf4);
+  border: 1px solid rgba(247, 135, 27, .26);
+  box-shadow: 0 34px 70px -44px rgba(20, 37, 31, .45);
+}
+.kalku__field { margin-bottom: 1.05rem; }
+.kalku__field label {
+  display: flex; justify-content: space-between; align-items: baseline; gap: .8rem;
+  font-size: .86rem; font-weight: 700; color: var(--ink); margin-bottom: .5rem;
+}
+.kalku__field output {
+  font-family: var(--f-mono); font-size: .82rem; font-weight: 700;
+  color: #8a4306; background: rgba(247, 135, 27, .13);
+  border-radius: 999px; padding: .2rem .6rem;
+}
+.kalku__field input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 9px; border-radius: 999px; outline: none;
+  background: linear-gradient(90deg, var(--amber) 0%, var(--amber) var(--isi, 40%), #efe2cf var(--isi, 40%), #efe2cf 100%);
+  cursor: pointer;
+}
+.kalku__field input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--amber);
+  box-shadow: 0 6px 16px -6px rgba(247, 135, 27, .8);
+  transition: transform .15s;
+}
+.kalku__field input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.08); }
+.kalku__field input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; border: 3px solid var(--amber);
+}
+.kalku__hasil {
+  margin-top: 1.25rem; padding: 1.1rem 1.2rem;
+  border-radius: var(--r-lg);
+  background: linear-gradient(135deg, #10231d, #123a30 62%, #0d4a3a);
+  color: #ffe9cd; position: relative; overflow: hidden;
+}
+.kalku__hasil::after {
+  content: ""; position: absolute; inset: auto -20% -60% auto;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(247, 135, 27, .45), transparent 68%);
+  pointer-events: none;
+}
+.kalku__hasil span { display: block; font-size: .76rem; letter-spacing: .08em; text-transform: uppercase; color: rgba(255, 233, 205, .74); }
+.kalku__hasil strong {
+  display: block; margin: .18rem 0 .1rem;
+  font-family: var(--f-display); font-size: clamp(1.8rem, 4.4vw, 2.55rem);
+  font-weight: 800; letter-spacing: -.03em; color: #ffc061;
+  font-variant-numeric: tabular-nums;
+}
+.kalku__sub { font-size: .84rem; color: rgba(255, 233, 205, .84); }
+.kalku__sub b { color: #fff; }
+.kalku__card .btn { margin-top: 1.15rem; width: 100%; }
+.kalku__note { margin: .8rem 0 0; font-size: .72rem; line-height: 1.5; color: var(--t-muted); text-align: center; }
+.kalku__chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .7rem; }
+.kalku__chips span {
+  font-family: var(--f-mono); font-size: .64rem; letter-spacing: .06em;
+  padding: .3rem .6rem; border-radius: 999px;
+  background: rgba(14, 155, 114, .10); border: 1px solid rgba(14, 155, 114, .22); color: #0a6b50;
+}
+
+@media (max-width: 900px) {
+  .kalku__wrap { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .kalku__card { border-radius: var(--r-lg); }
+  .kalku__field label { flex-wrap: wrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kalku__field input[type="range"]::-webkit-slider-thumb { transition: none; }
+  .contoh__kartu, .price { transition: none; }
+}
+
+.plans__coba { display: flex; justify-content: center; margin-top: 1.5rem; }
+.plans__coba .btn { gap: .5rem; max-width: 100%; white-space: normal; text-align: center; }
+
+/* Slider kalkulator: jalur setebal 8px, tetapi area sentuh 44px. */
+.kalku__field input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.kalku__field input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--amber), var(--leaf)) 0 / var(--isi, 30%) 100% no-repeat,
+    rgba(20, 37, 31, 0.12);
+}
+.kalku__field input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(20, 37, 31, 0.12);
+}
+.kalku__field input[type="range"]::-moz-range-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--amber), var(--leaf));
+}
+.kalku__field input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 3px solid var(--amber);
+  box-shadow: 0 3px 10px rgba(214, 106, 12, 0.35);
+}
+.kalku__field input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 3px solid var(--amber);
+  box-shadow: 0 3px 10px rgba(214, 106, 12, 0.35);
+}
+.kalku__field input[type="range"]:focus-visible {
+  outline: 3px solid rgba(247, 135, 27, 0.45);
+  outline-offset: 3px;
+  border-radius: 999px;
 }

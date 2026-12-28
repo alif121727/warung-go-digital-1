@@ -2456,6 +2456,54 @@
 
 
   /* ═══════════════ TAB: DASBOR ═══════════════ */
+  // Perayaan kecil saat target harian tercapai — sekali per hari, dan
+  // dimatikan saat pengguna meminta kurangi gerak.
+  const rayakanTarget = (capai, hari) => {
+    if (capai < 100 || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const kunci = 'wgd-rayakan-target-' + hari;
+    try {
+      if (localStorage.getItem(kunci)) return;
+      localStorage.setItem(kunci, '1');
+    } catch (e) { return; }
+    const c = document.createElement('canvas');
+    c.className = 'konfeti';
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    document.body.appendChild(c);
+    const g = c.getContext('2d');
+    if (!g) { c.remove(); return; }
+    const warna = ['#f7871b', '#ffc061', '#0e9b72', '#34d6a0', '#fdf8f0'];
+    const butir = Array.from({ length: 110 }, () => ({
+      x: Math.random() * c.width,
+      y: -18 - Math.random() * c.height * 0.4,
+      w: 5 + Math.random() * 7,
+      h: 8 + Math.random() * 9,
+      vy: 2.4 + Math.random() * 3.4,
+      vx: -1.6 + Math.random() * 3.2,
+      rot: Math.random() * Math.PI,
+      vr: -0.16 + Math.random() * 0.32,
+      warna: warna[(Math.random() * warna.length) | 0],
+    }));
+    const mulai = performance.now();
+    const gambar = (t) => {
+      const umur = t - mulai;
+      g.clearRect(0, 0, c.width, c.height);
+      butir.forEach((b) => {
+        b.x += b.vx; b.y += b.vy; b.rot += b.vr;
+        g.save();
+        g.translate(b.x, b.y);
+        g.rotate(b.rot);
+        g.globalAlpha = Math.max(0, 1 - umur / 2600);
+        g.fillStyle = b.warna;
+        g.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+        g.restore();
+      });
+      if (umur < 2600) requestAnimationFrame(gambar);
+      else c.remove();
+    };
+    requestAnimationFrame(gambar);
+  };
+
   const renderDasbor = (root) => {
     const w = warung();
     if (!w) {
@@ -2524,6 +2572,32 @@
     const salam = jam < 11 ? 'Selamat pagi' : jam < 15 ? 'Selamat siang' : jam < 19 ? 'Selamat sore' : 'Selamat malam';
     const tanggal = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+    // Target harian diturunkan dari target bulanan agar pemilik punya
+    // sasaran kecil yang bisa dikejar tiap hari, bukan angka bulanan saja.
+    const hariBulan = new Date(Number(bulanIni.slice(0, 4)), Number(bulanIni.slice(5, 7)), 0).getDate();
+    const hariKe = Number(hariIni.slice(8, 10));
+    const targetHarian = target ? Math.round(target / hariBulan) : 0;
+    const capaiHarian = targetHarian ? Math.min(100, Math.round((omzetHari / targetHarian) * 100)) : 0;
+    const paceBulan = target ? rb.totalOmzet - (target * hariKe) / hariBulan : 0;
+    const catatTarget = !target
+      ? 'Atur target bulanan agar target harian muncul di sini.'
+      : capaiHarian >= 100
+        ? 'Target hari ini tercapai. Kerja bagus!'
+        : paceBulan >= 0
+          ? 'Sedikit di atas jalur bulan ini. Pertahankan.'
+          : 'Sedikit di bawah jalur bulan ini. Satu pesanan lagi bisa mengejar.';
+    const tglTercatat = new Set(daftar.map((c) => String(c.tgl)));
+    let rentet = 0;
+    let tglHitung = tglTercatat.has(hariIni) ? hariIni : Inti.geserHari(hariIni, -1);
+    while (tglTercatat.has(tglHitung)) { rentet += 1; tglHitung = Inti.geserHari(tglHitung, -1); }
+    const pesanRentet = rentet === 0
+      ? 'Catat penjualan hari ini untuk memulai rentetan.'
+      : rentet >= 7
+        ? 'Sepekan penuh tercatat. Laporan bulan ini akan rapi.'
+        : rentet === 1
+          ? 'Awal bagus. Catat lagi besok agar rentetan bertambah.'
+          : 'Terus catat tiap hari supaya tren makin akurat.';
+
     const warnaDonut = ['var(--amber)', 'var(--leaf)', 'var(--biru)'];
     const kategori = Data.pengeluaranPerKategori(daftar, bulanIni);
     const totalKategori = kategori.reduce((s, x) => s + x.jumlah, 0);
@@ -2586,6 +2660,21 @@
             <div><span>Hari tercatat</span><b>${Inti.angka(r.hariTercatat)}</b></div>
           </div>
         </section>
+
+        <div class="dash-fokus">
+          <div class="dash-fokus__card">
+            <div class="dash-fokus__label"><span>Target hari ini</span>${Inti.ikon('chart', '', 15)}</div>
+            <div class="dash-fokus__big">${targetHarian ? Inti.rupiah(omzetHari) : 'Belum diatur'}${targetHarian ? `<small>dari ${Inti.rupiah(targetHarian)}</small>` : ''}</div>
+            <div class="dash-fokus__bar"><i style="width:${capaiHarian}%"></i></div>
+            <p class="dash-fokus__note">${Inti.esc(catatTarget)}</p>
+          </div>
+          <div class="dash-fokus__card dash-fokus__card--rentet">
+            <div class="dash-fokus__label"><span>Rentetan mencatat</span>${Inti.ikon('flame', '', 15)}</div>
+            <div class="dash-fokus__big">${Inti.angka(rentet)} hari<small>${rentet >= 2 ? 'berturut-turut' : ''}</small></div>
+            <div class="dash-fokus__bar"><i style="width:${Math.min(100, Math.round((rentet / 7) * 100))}%"></i></div>
+            <p class="dash-fokus__note">${Inti.esc(pesanRentet)}</p>
+          </div>
+        </div>
 
         <div class="dash-stats">
           ${kartu({ ikon: 'wallet', warna: 'amber', label: 'Pendapatan hari ini', nilai: Inti.rupiah(omzetHari), sub: `${Inti.angka(trxHari)} transaksi hari ini`, kaki: '<span class="dash-stat__badge">Hari ini</span>' })}
@@ -2755,6 +2844,7 @@
       Inti.toast('Cadangan diunduh', 'ok');
     });
     pasangPanduan(root);
+    rayakanTarget(capaiHarian, hariIni);
   };
 
   const bukaTarget = () => {
